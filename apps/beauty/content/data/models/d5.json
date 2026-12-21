@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "D5",
+  "name": "D5 Evening fragrance",
+  "category": "category-d",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Fragrance",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "香氛"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "50 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "Unisex",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "男女通用"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Glow",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "焕亮光泽"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Amber notes",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "琥珀调"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/d5.webp",
+  "seoTitle": "D5 Fragrance for unisex — 50 ml",
+  "seoDescription": "D5 is a fragrance in fragrance with 50 ml pack size, unisex suitability and amber notes as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "D5 晚间香水",
+      "seoTitle": "D5 fragrance — 50 ml，通用适用",
+      "seoDescription": "D5 是香氛系列的香水，规格 50 ml，适用于通用，核心成分为琥珀调。本页列出完整参数与采购信息。"
+    }
+  }
+}

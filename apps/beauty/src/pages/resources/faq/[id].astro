@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../../layouts/PageShell.astro';
+import FaqDetailBody from '../../../components/pages/FaqDetailBody.astro';
+import { faqRoutes, isDefaultLocale, lastSegment } from '../../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  (await faqRoutes())
+    .filter((route) => isDefaultLocale(route.locale))
+    .map((route) => ({ params: { id: lastSegment(route.path) }, props: route.props }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+if (page.body !== 'faqDetail') throw new Error(`[route] 问答详情版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><FaqDetailBody {...page.bodyProps} /></PageShell>

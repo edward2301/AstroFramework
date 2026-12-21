@@ -1,0 +1,64 @@
+{
+  "draft": false,
+  "name": "D6",
+  "code": "D6",
+  "category": "category-d",
+  "seoTitle": "D6 — Range 0–1200 °C, Accuracy ±0.25% FS, Output 4–20 mA",
+  "seoDescription": "D6: Range 0–1200 °C, Accuracy ±0.25% FS, Output 4–20 mA. CE and RoHS marked; full specifications and mounting dimensions are listed on this page.",
+  "image": "/images/models/d6.webp",
+  "locales": {
+    "zh": {
+      "name": "D6",
+      "seoTitle": "型号D6 — 量程 0–1200 °C，精度 ±0.25% FS，输出 4–20 mA",
+      "seoDescription": "型号D6：量程 0–1200 °C，精度 ±0.25% FS，输出 4–20 mA。通过 CE 与 RoHS 认证，完整规格与安装尺寸见本页。"
+    }
+  },
+  "specs": [
+    {
+      "id": "range",
+      "group": "performance",
+      "value": "0–1200 °C",
+      "featured": true
+    },
+    {
+      "id": "accuracy",
+      "group": "performance",
+      "value": "±0.25% FS",
+      "featured": true
+    },
+    {
+      "id": "output",
+      "group": "electrical",
+      "value": "4–20 mA",
+      "featured": true
+    },
+    {
+      "id": "connection",
+      "group": "mechanical",
+      "value": "G3/4",
+      "featured": true
+    },
+    {
+      "id": "ip",
+      "group": "mechanical",
+      "value": "IP67",
+      "featured": true
+    },
+    {
+      "id": "dimensions",
+      "group": "mechanical",
+      "value": "Ø 22 × 78 mm (body, thread excluded)",
+      "featured": false,
+      "locales": {
+        "zh": {
+          "value": "Ø 22 × 78 mm（不含螺纹）"
+        }
+      }
+    }
+  ],
+  "status": "active",
+  "certifications": [
+    "CE",
+    "RoHS"
+  ]
+}

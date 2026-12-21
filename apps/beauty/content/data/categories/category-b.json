@@ -1,0 +1,59 @@
+{
+  "draft": false,
+  "name": "Haircare",
+  "intro": "Shampoos, conditioners and scalp treatments for routine and colour-treated hair. Each entry states format, pack size, hair suitability, finish and the conditioning ingredient used in the formula. Every model in this category is described by the same five decisive parameters, so buyers can compare format, pack size, suitability, finish and ingredient without moving between pages. Purchase information states minimum order quantity, lead time and payment terms for export orders. Documentation includes a product sheet and batch inspection records for every standard model. ",
+  "image": "/images/categories/category-b.webp",
+  "comparisonParams": [
+    "format",
+    "volume",
+    "suitability",
+    "finish",
+    "ingredient"
+  ],
+  "selectionPoints": [
+    "Start from the format and pack size that fit your channel and shelf plan.",
+    "Confirm suitability and finish against the claim you intend to make on the label.",
+    "Check the key ingredient and the supporting documentation before placing a repeat order."
+  ],
+  "purchaseInfo": {
+    "moq": "500 units",
+    "leadTime": "20–25 days",
+    "payment": "T/T 30% deposit, balance before shipment",
+    "certifications": [
+      "ISO 22716",
+      "Cruelty free"
+    ]
+  },
+  "order": 20,
+  "seoTitle": "Haircare — format, pack size and ingredients",
+  "seoDescription": "Haircare models compared by format, volume, suitability, finish and key ingredient. Standard pack sizes and documented formulas for distributors and private-label buyers.",
+  "locales": {
+    "zh": {
+      "name": "护发",
+      "intro": "护发品类收录面向批发与经销渠道的标准产品。每个型号都按形态、规格、适用对象、妆效与核心成分五项参数描述，便于在同一张对比表中逐项核对。页面同时给出起订量、供货周期与文件清单，采购可据此完成初筛后再发起询价。所有型号均提供统一规格资料与批次检验记录，支持出口包装与长期补货。全部参数与中文标签逐项对应，避免翻译后列名与型号字段不一致。",
+      "comparisonParams": [
+        "format",
+        "volume",
+        "suitability",
+        "finish",
+        "ingredient"
+      ],
+      "selectionPoints": [
+        "先按渠道与陈列计划确定产品形态和规格。",
+        "再按标签宣称核对适用对象与妆效。",
+        "下单前确认核心成分与随货文件是否齐全。"
+      ],
+      "purchaseInfo": {
+        "moq": "500 件",
+        "leadTime": "20–25 天",
+        "payment": "电汇，30% 定金，余款发货前付清",
+        "certifications": [
+          "ISO 22716",
+          "零残忍认证"
+        ]
+      },
+      "seoTitle": "护发：形态、规格与成分对比",
+      "seoDescription": "护发型号按形态、规格、适用对象、妆效与核心成分逐项对比，提供标准包装与完整资料，便于经销商与自有品牌采购初筛。"
+    }
+  }
+}

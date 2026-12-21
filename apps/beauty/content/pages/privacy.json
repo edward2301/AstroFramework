@@ -1,0 +1,37 @@
+{
+  "path": "/privacy/",
+  "layout": "section",
+  "textOnly": true,
+  "nav": {
+    "footer": {
+      "column": "company",
+      "order": 40,
+      "label": {
+        "en": "Privacy Policy",
+        "zh": "隐私政策"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Privacy Policy — Aurea Skincare",
+      "description": "Learn what personal information this site collects, how it is used and protected, and how to contact us about privacy or inquiry data."
+    },
+    "zh": {
+      "title": "隐私政策 — Aurea Skincare 数据与询盘信息处理",
+      "description": "说明本站收集哪些个人信息、如何使用与保护，以及询盘数据的处理方式与隐私相关联系渠道。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "Privacy Policy",
+      "intro": "We collect only the information you submit through the quote form and the basic technical data needed to deliver this site. Inquiry details are stored in our Cloudflare D1 database and used solely to respond to your request; they are not sold or used for advertising.",
+      "current": "To ask about your data, request deletion, or report a privacy concern, use the contact channels shown on this site. Inquiry records are kept only as long as needed to handle the request and keep the service secure."
+    },
+    "zh": {
+      "heading": "隐私政策",
+      "intro": "我们仅收集您通过询价表单主动提交的信息，以及提供本站所必需的基础技术数据。询盘信息存储于 Cloudflare D1 数据库，仅用于回复您的咨询，不会对外出售或用于广告。",
+      "current": "如需查询、删除您的信息或反馈隐私问题，请通过本站联系渠道与我们联系。询盘记录仅在处理请求与保障服务安全所必需的期限内保留。"
+    }
+  }
+}

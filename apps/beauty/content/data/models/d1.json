@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "D1",
+  "name": "D1 Eau de parfum",
+  "category": "category-d",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Fragrance",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "香氛"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "50 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "Unisex",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "男女通用"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Satin",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "柔缎光泽"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Floral notes",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "花香调"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/d1.webp",
+  "seoTitle": "D1 Fragrance for unisex — 50 ml",
+  "seoDescription": "D1 is a fragrance in fragrance with 50 ml pack size, unisex suitability and floral notes as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "D1 浓香水",
+      "seoTitle": "D1 fragrance — 50 ml，通用适用",
+      "seoDescription": "D1 是香氛系列的香水，规格 50 ml，适用于通用，核心成分为花香调。本页列出完整参数与采购信息。"
+    }
+  }
+}

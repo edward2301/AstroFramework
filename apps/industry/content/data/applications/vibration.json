@@ -1,0 +1,46 @@
+{
+  "draft": false,
+  "image": "/images/applications/vibration.webp",
+
+  "name": "High vibration mounting",
+  "condition": "Pump outlets, compressor skids and conveyor frames where the mounting point vibrates continuously. Catalog temperature models cover −50…100 to 0–600 °C with IP65/IP67 housings — check against the model pages before quoting.",
+  "criteria": [
+    "Select by temperature span: D1 −50…100, D2 −50…200, D3 0–400, D4 0–600 °C.",
+    "Match the output: D1/D3 are 4–20 mA, D2/D4 add HART — check the control input.",
+    "Connection: D2 is G1/2 with thermowell, D1/D3/D4 are G1/2 plain; a thermowell suits hot, vibrating lines.",
+    "Route the cable with a service loop and photograph the installed routing for later maintenance."
+  ],
+  "recommended": [
+    "a4",
+    "d1",
+    "d2",
+    "d3",
+    "d4"
+  ],
+  "cautions": [
+    "Avoid mounting directly on a resonating panel; use the thermowell connection on hot lines where available.",
+    "IP rating differs — D2/D4 are IP67, D1/D3 are IP65 — match it to the washdown and dust exposure.",
+    "Re-check zero after the first thermal cycle across the −50…600 °C span; vibration plus heat loosens joints."
+  ],
+  "seoTitle": "Vibration mounting: temperature and output",
+  "seoDescription": "Vibration mounting by catalog model: D1 −50…100, D2 −50…200, D3 0–400, D4 0–600 °C, 4–20 mA or HART, IP65/IP67, and G1/2 thermowell options.",
+  "locales": {
+    "zh": {
+      "name": "振动环境安装",
+      "condition": "泵出口、压缩机撬块或输送机机架等持续振动的安装点。在库温度型号覆盖 −50…100 至 0–600 °C、IP65/IP67 外壳，选型前按型号页参数核对。",
+      "criteria": [
+        "按温度跨度选：D1 −50…100、D2 −50…200、D3 0–400、D4 0–600 °C。",
+        "核对输出：D1/D3 为 4–20 mA，D2/D4 带 HART，按控制系统输入选。",
+        "连接分两种：D2 为 G1/2 带保护套管，D1/D3/D4 为普通 G1/2；高温振动管线优先带套管。",
+        "线缆预留服务弯，并把安装后的走线拍照留存，便于后续维护复原。"
+      ],
+      "cautions": [
+        "不要直接装在共振面板上；高温管线尽量选用带保护套管的连接。",
+        "防护按型号区分：D2/D4 为 IP67、D1/D3 为 IP65，按冲洗与粉尘环境选。",
+        "首次热循环后复核零点——在 −50…600 °C 跨度下，振动加温升会让接头松动。"
+      ],
+      "seoTitle": "振动安装选型：温度档、输出与套管按型号定",
+      "seoDescription": "振动环境选型：按 D1 至 D4 选 −50…100 至 0–600 °C 温度档，核对 4–20 mA 与 HART 输出、IP65 与 IP67 防护、G1/2 保护套管是否适用，参数以型号页为准。"
+    }
+  }
+}

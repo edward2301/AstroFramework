@@ -1,0 +1,71 @@
+---
+/**
+ * 在售状态徽章：绿点 + 文字（在售）/ 灰点 + 文字（停售）。
+ *
+ * 产品总览、品类卡片、型号详情共用，确保同一 status 在三处显示一致。
+ * 文案由调用方传（dict.products.active / discontinued），组件只管样式与圆点。
+ */
+import { DISCONTINUED, type ModelStatus } from '../../data/industry.config';
+
+interface Props {
+  status: ModelStatus;
+  activeLabel: string;
+  discontinuedLabel: string;
+  /** 详情 hero 用大号徽章，更易被看到 */
+  large?: boolean;
+}
+
+const { status, activeLabel, discontinuedLabel, large = false } = Astro.props;
+const discontinued = status === DISCONTINUED;
+const label = discontinued ? discontinuedLabel : activeLabel;
+---
+
+<span class:list={['status-badge', discontinued && 'is-discontinued', large && 'is-large']}>
+  <span class="dot" aria-hidden="true"></span>
+  <span>{label}</span>
+</span>
+
+<style>
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border: 1px solid color-mix(in srgb, var(--color-success) 40%, var(--color-border));
+    font-size: var(--fs-xs);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-success);
+  }
+
+  .dot {
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    background: var(--color-success);
+  }
+
+  .status-badge.is-discontinued {
+    border-color: var(--color-border-soft);
+    color: var(--color-muted);
+  }
+
+  .status-badge.is-discontinued .dot {
+    background: var(--color-muted);
+  }
+
+  /* 详情页 hero：第一眼可见的状态标记，字号与圆点显著放大 */
+  .status-badge.is-large {
+    padding: 8px 16px;
+    gap: 12px;
+    border-width: 2px;
+    font-size: var(--fs-data);
+    font-weight: 600;
+  }
+
+  .status-badge.is-large .dot {
+    width: 12px;
+    height: 12px;
+  }
+</style>

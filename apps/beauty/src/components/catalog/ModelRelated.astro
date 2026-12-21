@@ -1,0 +1,178 @@
+---
+/**
+ * 型号相关区：替代型号 / 应用方向 / 客户案例 / 同品类其他型号四组横向内链。
+ * 纯展示组件，接收已本地化的四组数据与链接前缀，不做数据计算、不读集合。
+ */
+import SectionTitle from '../layout/SectionTitle.astro';
+import { localizePath } from '@astro-framework/core';
+import { detailPath } from '../../data/routes';
+import type { Locale } from '@astro-framework/core';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  labels: {
+    replacement: string;
+    applications: string;
+    relatedCases: string;
+    otherModels: string;
+  };
+  replacements: { id: string; code: string; name: string }[];
+  applications: { id: string; name: string; condition: string }[];
+  cases: { id: string; title: string }[];
+  siblings: { id: string; code: string }[];
+}
+const { locale, title, labels, replacements, applications, cases, siblings } = Astro.props;
+const hasAny = replacements.length > 0 || applications.length > 0 || cases.length > 0 || siblings.length > 0;
+---
+
+{
+  hasAny && (
+    <section class="section band">
+      <div class="container">
+        <SectionTitle title={title} />
+        <div class="related-groups">
+          {replacements.length > 0 && (
+            <section class="related-group">
+              <h3>{labels.replacement}</h3>
+              <ul class="related">
+                {replacements.map((r) => (
+                  <li>
+                    <a href={localizePath(locale, detailPath.model(r.id))}>
+                      {r.code} {r.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {applications.length > 0 && (
+            <section class="related-group">
+              <h3>{labels.applications}</h3>
+              <ul class="related">
+                {applications.map((a) => (
+                  <li>
+                    <a class="app-link" href={localizePath(locale, detailPath.application(a.id))}>
+                      <span class="app-name">{a.name}</span>
+                      <span class="app-condition">{a.condition}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {cases.length > 0 && (
+            <section class="related-group">
+              <h3>{labels.relatedCases}</h3>
+              <ul class="related">
+                {cases.map((c) => (
+                  <li>
+                    <a href={localizePath(locale, detailPath.caseStudy(c.id))}>{c.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {siblings.length > 0 && (
+            <section class="related-group">
+              <h3>{labels.otherModels}</h3>
+              <ul class="chip-list sibling-chips">
+                {siblings.map((m) => (
+                  <li>
+                    <a class="chip mono" href={localizePath(locale, detailPath.model(m.id))}>
+                      {m.code}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  /* 相关：auto-fit 网格，组标题小号大写，条目按细线行排列 */
+  .related-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--space-6) var(--space-7);
+  }
+
+  .related-group {
+    min-width: 0;
+  }
+
+  .related-group h3 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .related {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .related li {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .related a {
+    display: block;
+    padding: var(--space-3) 0;
+    font-size: var(--fs-sm);
+  }
+
+  /* 适用方向：链接下加一行场景摘要，两行截断，保留 44px 触控高度 */
+  .app-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 44px;
+  }
+
+  .app-condition {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-data);
+    color: var(--color-muted);
+  }
+
+  /* 同品类其他型号：方形 chip，编码等宽 */
+  .sibling-chips .chip {
+    text-decoration: none;
+    color: var(--color-link);
+  }
+
+  @media (max-width: 768px) {
+    .sibling-chips .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-3);
+    }
+  }
+
+  .sibling-chips .chip:hover {
+    border-color: var(--color-link);
+    color: var(--color-link-hover);
+    text-decoration: none;
+  }
+</style>

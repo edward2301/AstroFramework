@@ -1,0 +1,906 @@
+{
+  "id": "beauty",
+  "schema": {
+    "model": {
+      "keyParamCount": 5,
+      "factFields": [
+        {
+          "key": "certifications",
+          "labelKey": "model.certifications",
+          "kind": "chips"
+        }
+      ],
+      "specs": [
+        {
+          "id": "volume",
+          "group": "product-facts"
+        },
+        {
+          "id": "format",
+          "group": "product-facts"
+        },
+        {
+          "id": "suitability",
+          "group": "product-facts"
+        },
+        {
+          "id": "finish",
+          "group": "product-facts"
+        },
+        {
+          "id": "ingredient",
+          "group": "product-facts"
+        }
+      ],
+      "specGroups": [
+        "product-facts"
+      ]
+    },
+    "category": {
+      "introMin": 300,
+      "introMinTranslated": 150,
+      "comparison": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    "application": {
+      "recommended": {
+        "min": 2,
+        "max": 5
+      }
+    },
+    "about": {
+      "sectionsMin": 2
+    },
+    "enums": {
+      "modelStatus": {
+        "active": true,
+        "discontinued": true
+      },
+      "discontinuedValue": "discontinued",
+      "faqCluster": {
+        "selection": true,
+        "params": true,
+        "install": true,
+        "troubleshoot": true
+      },
+      "docType": {
+        "datasheet": true,
+        "manual": true,
+        "drawing": true,
+        "certificate": true
+      }
+    },
+    "requiredTranslation": {
+      "categories": [
+        "name",
+        "intro",
+        "seoTitle",
+        "seoDescription"
+      ],
+      "models": [
+        "name",
+        "seoTitle",
+        "seoDescription"
+      ],
+      "applications": [
+        "name",
+        "condition",
+        "criteria",
+        "seoTitle",
+        "seoDescription"
+      ],
+      "cases": [
+        "title",
+        "background",
+        "requirements",
+        "selection",
+        "seoTitle",
+        "seoDescription"
+      ],
+      "about": [
+        "responseValue",
+        "responseLabel",
+        "sections"
+      ]
+    }
+  },
+  "conditions": {
+    "dimensions": [
+      {
+        "id": "format",
+        "keyAliases": [
+          "Format"
+        ],
+        "values": [
+          "format-serum",
+          "format-cream",
+          "format-gel",
+          "format-shampoo",
+          "format-conditioner",
+          "format-mist",
+          "format-fragrance"
+        ],
+        "image": "/images/conditions/format.webp",
+        "labelKey": "conditions.dimensions.format",
+        "rules": [
+          {
+            "pattern": "\\bserum\\b",
+            "bucket": "format-serum"
+          },
+          {
+            "pattern": "\\bcream\\b",
+            "bucket": "format-cream"
+          },
+          {
+            "pattern": "\\bgel\\b",
+            "bucket": "format-gel"
+          },
+          {
+            "pattern": "\\bshampoo\\b",
+            "bucket": "format-shampoo"
+          },
+          {
+            "pattern": "\\bconditioner\\b",
+            "bucket": "format-conditioner"
+          },
+          {
+            "pattern": "\\bmist\\b",
+            "bucket": "format-mist"
+          },
+          {
+            "pattern": "\\bfragrance\\b",
+            "bucket": "format-fragrance"
+          }
+        ]
+      },
+      {
+        "id": "volume",
+        "keyAliases": [
+          "Volume"
+        ],
+        "values": [
+          "volume-30ml",
+          "volume-50ml",
+          "volume-100ml",
+          "volume-200ml"
+        ],
+        "image": "/images/conditions/volume.webp",
+        "labelKey": "conditions.dimensions.volume",
+        "rules": [
+          {
+            "pattern": "\\b30\\s*ml\\b",
+            "bucket": "volume-30ml"
+          },
+          {
+            "pattern": "\\b50\\s*ml\\b",
+            "bucket": "volume-50ml"
+          },
+          {
+            "pattern": "\\b100\\s*ml\\b",
+            "bucket": "volume-100ml"
+          },
+          {
+            "pattern": "\\b200\\s*ml\\b",
+            "bucket": "volume-200ml"
+          }
+        ]
+      },
+      {
+        "id": "suitability",
+        "keyAliases": [
+          "Suitability"
+        ],
+        "values": [
+          "suit-all-skin",
+          "suit-dry-skin",
+          "suit-sensitive-skin",
+          "suit-all-hair",
+          "suit-dry-hair",
+          "suit-unisex"
+        ],
+        "image": "/images/conditions/suitability.webp",
+        "labelKey": "conditions.dimensions.suitability",
+        "rules": [
+          {
+            "pattern": "all skin",
+            "bucket": "suit-all-skin"
+          },
+          {
+            "pattern": "dry skin",
+            "bucket": "suit-dry-skin"
+          },
+          {
+            "pattern": "sensitive skin",
+            "bucket": "suit-sensitive-skin"
+          },
+          {
+            "pattern": "all hair",
+            "bucket": "suit-all-hair"
+          },
+          {
+            "pattern": "dry hair",
+            "bucket": "suit-dry-hair"
+          },
+          {
+            "pattern": "unisex",
+            "bucket": "suit-unisex"
+          }
+        ]
+      },
+      {
+        "id": "finish",
+        "keyAliases": [
+          "Finish"
+        ],
+        "values": [
+          "finish-dewy",
+          "finish-satin",
+          "finish-natural",
+          "finish-glow"
+        ],
+        "image": "/images/conditions/finish.webp",
+        "labelKey": "conditions.dimensions.finish",
+        "rules": [
+          {
+            "pattern": "\\bdewy\\b",
+            "bucket": "finish-dewy"
+          },
+          {
+            "pattern": "\\bsatin\\b",
+            "bucket": "finish-satin"
+          },
+          {
+            "pattern": "\\bnatural\\b",
+            "bucket": "finish-natural"
+          },
+          {
+            "pattern": "\\bglow\\b",
+            "bucket": "finish-glow"
+          }
+        ]
+      },
+      {
+        "id": "ingredient",
+        "keyAliases": [
+          "Ingredient"
+        ],
+        "values": [
+          "ing-hyaluronic",
+          "ing-ceramide",
+          "ing-vitamin-c",
+          "ing-niacinamide",
+          "ing-argan",
+          "ing-floral",
+          "ing-citrus",
+          "ing-amber",
+          "ing-green"
+        ],
+        "image": "/images/conditions/ingredient.webp",
+        "labelKey": "conditions.dimensions.ingredient",
+        "rules": [
+          {
+            "pattern": "hyaluronic",
+            "bucket": "ing-hyaluronic"
+          },
+          {
+            "pattern": "ceramide",
+            "bucket": "ing-ceramide"
+          },
+          {
+            "pattern": "vitamin c",
+            "bucket": "ing-vitamin-c"
+          },
+          {
+            "pattern": "niacinamide",
+            "bucket": "ing-niacinamide"
+          },
+          {
+            "pattern": "argan",
+            "bucket": "ing-argan"
+          },
+          {
+            "pattern": "floral",
+            "bucket": "ing-floral"
+          },
+          {
+            "pattern": "citrus",
+            "bucket": "ing-citrus"
+          },
+          {
+            "pattern": "amber",
+            "bucket": "ing-amber"
+          },
+          {
+            "pattern": "green",
+            "bucket": "ing-green"
+          }
+        ]
+      }
+    ],
+    "overrides": {}
+  },
+  "sections": {
+    "/applications/": {
+      "collection": "applications",
+      "fields": {
+        "title": "name",
+        "meta": "condition",
+        "image": "image"
+      },
+      "href": {
+        "kind": "detail",
+        "detailPath": "application"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.modelsCovered"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "recommended"
+          }
+        }
+      ]
+    },
+    "/case-studies/": {
+      "collection": "cases",
+      "fields": {
+        "title": "title",
+        "meta": "background",
+        "image": "image"
+      },
+      "href": {
+        "kind": "detail",
+        "detailPath": "caseStudy"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.modelsCovered"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "config"
+          }
+        }
+      ]
+    },
+    "/resources/guides/": {
+      "collection": "guides",
+      "fields": {
+        "title": "title",
+        "meta": "tldr",
+        "image": "image"
+      },
+      "href": {
+        "kind": "detail",
+        "detailPath": "guide"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.modelsCovered"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "relatedModels"
+          }
+        }
+      ]
+    },
+    "/resources/faq/": {
+      "collection": "faqs",
+      "fields": {
+        "title": "question",
+        "meta": "cluster",
+        "image": "image"
+      },
+      "href": {
+        "kind": "detail",
+        "detailPath": "faq"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.clusters"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "cluster"
+          }
+        }
+      ]
+    },
+    "/certifications/": {
+      "collection": "downloads",
+      "filter": {
+        "field": "docType",
+        "equals": "certificate"
+      },
+      "fields": {
+        "title": "title",
+        "meta": "version",
+        "badge": "docType",
+        "image": "image"
+      },
+      "href": {
+        "kind": "file"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.files"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.standards"
+          },
+          "value": {
+            "kind": "orgCerts"
+          }
+        }
+      ]
+    },
+    "/resources/downloads/": {
+      "collection": "downloads",
+      "fields": {
+        "title": "title",
+        "meta": "version",
+        "badge": "docType",
+        "image": "image"
+      },
+      "href": {
+        "kind": "file"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.docTypes"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "docType"
+          }
+        }
+      ]
+    },
+    "/about/": {
+      "collection": "about",
+      "fields": {
+        "title": "t",
+        "meta": "d",
+        "href": "hrefPath",
+        "image": "image"
+      },
+      "href": {
+        "kind": "path"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.standards"
+          },
+          "value": {
+            "kind": "orgCerts"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "about.responseLabel"
+          },
+          "value": {
+            "kind": "aboutResponse"
+          }
+        }
+      ]
+    }
+  },
+  "seo": {
+    "keywordOwnership": {
+      "home": {
+        "owns": [
+          "OEM",
+          "supplier"
+        ],
+        "forbidden": [
+          "catalogue",
+          "model range",
+          "全部产品",
+          "产品总览"
+        ]
+      },
+      "products": {
+        "owns": [
+          "catalog",
+          "model range",
+          "?dimension="
+        ],
+        "forbidden": []
+      },
+      "applications": {
+        "owns": [
+          "beauty products",
+          "model codes"
+        ],
+        "forbidden": [
+          "catalogue"
+        ]
+      },
+      "about": {
+        "owns": [],
+        "forbidden": []
+      },
+      "quote": {
+        "owns": [],
+        "forbidden": []
+      },
+      "caseStudies": {
+        "owns": [],
+        "forbidden": []
+      },
+      "certifications": {
+        "owns": [],
+        "forbidden": []
+      },
+      "guides": {
+        "owns": [],
+        "forbidden": []
+      },
+      "faq": {
+        "owns": [],
+        "forbidden": []
+      },
+      "downloads": {
+        "owns": [],
+        "forbidden": []
+      },
+      "privacy": {
+        "owns": [],
+        "forbidden": []
+      }
+    }
+  },
+  "migrations": [
+    {
+      "kind": "flattenChildSegment",
+      "collection": "models",
+      "parentField": "category",
+      "segment": "products"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/accuracy-fs-vs-reading/",
+      "to": "/resources/faq/finish-vs-suitability/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/accuracy-fs-vs-reading",
+      "to": "/resources/faq/finish-vs-suitability"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/accuracy-fs-vs-reading/",
+      "to": "/zh/resources/faq/finish-vs-suitability/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/accuracy-fs-vs-reading",
+      "to": "/zh/resources/faq/finish-vs-suitability"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/accuracy-vs-overrange/",
+      "to": "/resources/faq/reading-ingredient-claims/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/accuracy-vs-overrange",
+      "to": "/resources/faq/reading-ingredient-claims"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/accuracy-vs-overrange/",
+      "to": "/zh/resources/faq/reading-ingredient-claims/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/accuracy-vs-overrange",
+      "to": "/zh/resources/faq/reading-ingredient-claims"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/ip-rating/",
+      "to": "/resources/faq/volume-and-pack-size/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/ip-rating",
+      "to": "/resources/faq/volume-and-pack-size"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/ip-rating/",
+      "to": "/zh/resources/faq/volume-and-pack-size/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/ip-rating",
+      "to": "/zh/resources/faq/volume-and-pack-size"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/mounting-torque/",
+      "to": "/resources/faq/cap-sealing-for-shipping/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/mounting-torque",
+      "to": "/resources/faq/cap-sealing-for-shipping"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/mounting-torque/",
+      "to": "/zh/resources/faq/cap-sealing-for-shipping/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/mounting-torque",
+      "to": "/zh/resources/faq/cap-sealing-for-shipping"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/output-matching/",
+      "to": "/resources/faq/matching-finish-to-retail/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/output-matching",
+      "to": "/resources/faq/matching-finish-to-retail"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/output-matching/",
+      "to": "/zh/resources/faq/matching-finish-to-retail/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/output-matching",
+      "to": "/zh/resources/faq/matching-finish-to-retail"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/range-selection/",
+      "to": "/resources/faq/serum-concentration/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/range-selection",
+      "to": "/resources/faq/serum-concentration"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/range-selection/",
+      "to": "/zh/resources/faq/serum-concentration/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/range-selection",
+      "to": "/zh/resources/faq/serum-concentration"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/signal-jumps/",
+      "to": "/resources/faq/humid-weather-feel/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/signal-jumps",
+      "to": "/resources/faq/humid-weather-feel"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/signal-jumps/",
+      "to": "/zh/resources/faq/humid-weather-feel/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/signal-jumps",
+      "to": "/zh/resources/faq/humid-weather-feel"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/zero-drift/",
+      "to": "/resources/faq/batch-shade-variation/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/faq/zero-drift",
+      "to": "/resources/faq/batch-shade-variation"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/zero-drift/",
+      "to": "/zh/resources/faq/batch-shade-variation/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/faq/zero-drift",
+      "to": "/zh/resources/faq/batch-shade-variation"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/install-checklist/",
+      "to": "/resources/guides/patch-test-checklist/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/install-checklist",
+      "to": "/resources/guides/patch-test-checklist"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/install-checklist/",
+      "to": "/zh/resources/guides/patch-test-checklist/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/install-checklist",
+      "to": "/zh/resources/guides/patch-test-checklist"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/reading-a-datasheet/",
+      "to": "/resources/guides/reading-product-sheets/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/reading-a-datasheet",
+      "to": "/resources/guides/reading-product-sheets"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/reading-a-datasheet/",
+      "to": "/zh/resources/guides/reading-product-sheets/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/reading-a-datasheet",
+      "to": "/zh/resources/guides/reading-product-sheets"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/replacement-path/",
+      "to": "/resources/guides/replacing-discontinued-model/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/replacement-path",
+      "to": "/resources/guides/replacing-discontinued-model"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/replacement-path/",
+      "to": "/zh/resources/guides/replacing-discontinued-model/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/replacement-path",
+      "to": "/zh/resources/guides/replacing-discontinued-model"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/selection-notes/",
+      "to": "/resources/guides/reading-product-specs/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/selection-notes",
+      "to": "/resources/guides/reading-product-specs"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/selection-notes/",
+      "to": "/zh/resources/guides/reading-product-specs/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/selection-notes",
+      "to": "/zh/resources/guides/reading-product-specs"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/spare-parts-shortlist/",
+      "to": "/resources/guides/repeat-order-shortlist/"
+    },
+    {
+      "kind": "literal",
+      "from": "/resources/guides/spare-parts-shortlist",
+      "to": "/resources/guides/repeat-order-shortlist"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/spare-parts-shortlist/",
+      "to": "/zh/resources/guides/repeat-order-shortlist/"
+    },
+    {
+      "kind": "literal",
+      "from": "/zh/resources/guides/spare-parts-shortlist",
+      "to": "/zh/resources/guides/repeat-order-shortlist"
+    }
+  ],
+  "placeholders": [
+    {
+      "file": "apps/beauty/content/config/site.json",
+      "pattern": "Example Beauty|XXXXXXXX|example\\.com"
+    },
+    {
+      "file": "apps/beauty/content/config/organization.json",
+      "pattern": "Example Beauty|88 Beauty Avenue|\\+86-000|sales@example\\.com|XXXX"
+    },
+    {
+      "file": "apps/beauty/wrangler.toml",
+      "pattern": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "features": {
+    "conditions": true,
+    "statusFilter": true,
+    "replacements": true
+  }
+}

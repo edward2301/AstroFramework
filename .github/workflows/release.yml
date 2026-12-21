@@ -1,0 +1,115 @@
+name: Release Gate
+
+# 发布前检查闸门：文档对账 / 生产 Secrets 核验 / 单测 / 严格内容 / 真实域名 / 产物断言。
+# 与 ci.yml 的区别：这里不使用 continue-on-error，任一步失败即 workflow 失败。
+# 本 workflow 不直接部署，也不在服务端阻断 push；真实部署由 Cloudflare Pages Git 集成在
+# push main 后自动完成（每 app 一个 Pages 项目）。先过本闸门 + 人工验收，再 push main。
+# 本闸门只允许从 main 手动触发（workflow_dispatch 可选任意 ref）：非 main 首步直接失败，
+# 避免"检查通过的 ref"与"实际部署的 main"脱节。通过只对该次检出的 SHA 有效；
+# push 前须人工核对 main 未前进，前进则重跑（私有仓库免费套餐无服务端 branch protection）。
+#
+# production 环境已创建；私有仓库免费套餐不支持 required_reviewers（B11 已关闭，
+# 见 docs/剩余待办.md 顶部说明），故不存在服务端审批门禁：本闸门仅作发布前检查，
+# push 到 main 即触发生产部署，不设服务端阻断。
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 要过闸的 app（与 app-registry 一致）
+        required: true
+        type: choice
+        options: [industry, beauty]
+        default: industry
+      site_url:
+        description: 生产域名（含 https://），作为 SITE_URL 注入；占位域名会被构建守卫拒绝
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      APP: ${{ inputs.app }}
+    steps:
+      # workflow_dispatch 允许选任意 ref；必须从 main 触发，否则检查证据与实际部署脱节。
+      - name: 校验触发 ref 必须为 main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Release Gate 只能从 main 手动触发；当前 ref=${{ github.ref }}"
+          exit 1
+
+      - uses: actions/checkout@v5
+        with:
+          # lastmod 由 git log 推导，需要完整历史
+          fetch-depth: 0
+
+      - name: 记录被检查的 commit
+        run: |
+          GATE_SHA="$(git rev-parse HEAD)"
+          echo "GATE_SHA=$GATE_SHA" >> "$GITHUB_ENV"
+          echo "::notice::Release Gate 检查的 commit：$GATE_SHA"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: 环境诊断
+        run: |
+          node -v
+          npm -v
+          npm ci --include=optional
+
+      - name: 文档对账（含 Secrets 绑定卫生）
+        run: npm run check:docs
+
+      - name: 生产 Secrets 核验（阻断）
+        # 只核对 Pages 项目上 5 个必需 Secret 的名称是否存在，不读取值；
+        # 值的正确性（site key 配套 / 邮箱 onboard）仍由 acceptance 清单的真实 E2E 人工核验。
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run check:secrets -- --app ${{ inputs.app }}
+
+      - name: 单测
+        run: npm run test
+
+      - name: 严格内容闸门（阻断）
+        # 占位词 / 跨字段冲突 / 关键词分工；失败即发布阻断
+        run: REQUIRE_REAL_CONTENT=1 npm run validate
+
+      - name: 严格上线闸门（阻断，真实域名）
+        env:
+          SITE_URL: ${{ inputs.site_url }}
+        # 品牌 / 域名 / 公司占位由 build-guard 的 REQUIRE_REAL_DOMAIN=1 把关。
+        # noindex 由站点自行决定（当前保持 true，不对外索引），不在发布闸门强制 false。
+        run: REQUIRE_REAL_DOMAIN=1 npm run build -- --app ${{ inputs.app }}
+
+      - name: 产物断言
+        run: |
+          DIST="apps/${{ inputs.app }}/dist"
+          test -f "$DIST/404.html"
+          test -f "$DIST/zh/404.html"
+          test -f "$DIST/_redirects"
+          # noindex=true 时 sitemap 集成不产出任何文件（全站不索引），属正确行为
+          SITE_JSON="$(APP="${{ inputs.app }}" node -e 'const { resolveApp } = require("@astro-framework/core/app-registry"); process.stdout.write(`${resolveApp(process.env.APP).contentDir}/config/site.json`)')"
+          if grep -q '"noindex": true' "$SITE_JSON"; then
+            echo "noindex=true：跳过 sitemap 产物断言"
+            if [ -e "$DIST/sitemap-index.xml" ]; then
+              echo "警告：noindex=true 却生成了 sitemap-index.xml，请核对 site.json 与构建环境"
+            fi
+          else
+            test -f "$DIST/sitemap-index.xml"
+          fi
+          echo "所有必需产物存在"
+
+      - name: 301 实跳检查
+        run: npm run check:redirects
+
+      - name: 闸门通过
+        run: echo "::notice::Release Gate 全部通过（commit ${GATE_SHA}）；真实部署与线上 E2E 仍须按 docs/production-acceptance.md 人工执行"

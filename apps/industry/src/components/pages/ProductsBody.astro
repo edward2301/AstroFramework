@@ -1,0 +1,1080 @@
+---
+/**
+ * 产品总览主体。只负责渲染，数据由路由层准备。
+ *
+ * 结构：PageHeader → 品类筛选 pill + 搜索（默认隐藏）→ aria-live 计数
+ * → 全型号密集表（服务器渲染全部行）→ 空态 → CTA。
+ *
+ * JS 只做行过滤与计数（内联脚本，不进全站共享 JS）：
+ * 无 JS 时所有行可见、pill 直接跳品类页、搜索表单保持隐藏。
+ */
+import PageHeader from '../layout/PageHeader.astro';
+import CtaBand from '../layout/CtaBand.astro';
+import CatalogTable from '../catalog/CatalogTable.astro';
+import { t } from '../../i18n/ui';
+import { localizePath, type Locale } from '@astro-framework/core';
+import { detailPath, ROUTES } from '../../data/routes';
+import { CATALOG_PAGE_SIZE } from '../../data/site';
+import type { Crumb } from '../../lib/seo/breadcrumb';
+import { INDUSTRY, type ModelStatus } from '../../data/industry.config';
+
+interface Props {
+  locale: Locale;
+  crumbs: Crumb[];
+  categories: {
+    id: string;
+    name: string;
+    intro: string;
+    modelCount: number;
+    /** 品类封面 = 该品类首个型号的主图（public/ 下路径） */
+    image?: string;
+  }[];
+  models: {
+    id: string;
+    categoryId: string;
+    categoryName: string;
+    code: string;
+    name: string;
+    status: ModelStatus;
+    keyParams: { k: string; v: string }[];
+    image?: string;
+    conditions: Record<string, string | undefined>;
+    conditionLabels: string[];
+  }[];
+  dimensions: {
+    id: string;
+    name: string;
+    values: { id: string; label: string }[];
+  }[];
+  /** 是否在售状态筛选：由行业配置决定 */
+  statusFilter: boolean;
+  /** 参数速览条数：与 schema 单点同源 */
+  keyParamCount: number;
+  totalModels: number;
+}
+
+const { locale, crumbs, categories, models, dimensions, statusFilter, keyParamCount, totalModels } =
+  Astro.props;
+const dimensionIds = dimensions.map((d) => d.id);
+const dict = t(locale);
+---
+
+<PageHeader
+  locale={locale}
+  crumbs={crumbs}
+  title={dict.products.h1}
+  lead={dict.products.lead(categories.length, totalModels)}
+  width="wide"
+/>
+
+<section
+  class="section"
+  data-catalog
+  data-page-size={CATALOG_PAGE_SIZE}
+  data-active-value={INDUSTRY.schema.enums.modelStatus.find((v) => v !== INDUSTRY.schema.enums.discontinuedValue)}
+  data-discontinued-value={INDUSTRY.schema.enums.discontinuedValue}
+>
+  <div class="container">
+    <div class="catalog-toolbar">
+      <nav class="filter-nav" aria-label={dict.products.filterLabel}>
+        <a
+          class="filter-pill"
+          href={localizePath(locale, ROUTES.products)}
+          data-filter="all"
+          aria-current="true">{dict.products.filterAll}</a>
+        {
+          categories.map((c) => (
+            <a
+              class="filter-pill"
+              href={localizePath(locale, detailPath.category(c.id))}
+              data-filter={c.id}
+            >
+              {c.name}
+            </a>
+          ))
+        }
+      </nav>
+
+      <details class="dimension-disclosure" data-dimension-disclosure open>
+        <summary class="dimension-summary">
+          <span>{dict.products.dimensionFilterLabel}</span>
+          <span class="dimension-summary-value" data-dimension-summary-value data-all={dict.products.dimensionAll}>{dict.products.dimensionAll}</span>
+        </summary>
+        <nav class="dimension-nav" aria-label={dict.products.dimensionFilterLabel}>
+          <a
+            class="filter-pill dimension-all"
+            href={localizePath(locale, ROUTES.products)}
+            data-dimension-all
+            aria-current="true">{dict.products.dimensionAll}</a>
+          {
+            dimensions.map((d) => (
+              <span class="dimension-group" data-dimension-group={d.id}>
+                <span class="dimension-name">{d.name}:</span>
+                {d.values.map((v) => (
+                  <a
+                    class="dimension-pill"
+                    href={`${localizePath(locale, ROUTES.products)}?dimension=${d.id}&value=${encodeURIComponent(v.id)}`}
+                    data-dimension={d.id}
+                    data-value={v.id}
+                  >
+                    {v.label}
+                  </a>
+                ))}
+              </span>
+            ))
+          }
+        </nav>
+      </details>
+      <noscript><p class="dimension-noscript">{dict.products.dimensionNoJs}</p></noscript>
+
+      {/* 搜索默认 hidden：只有内联脚本接管后才显示，无 JS 不留一个不能用的表单 */}
+      <form class="catalog-search" role="search" data-catalog-search hidden>
+        <label class="visually-hidden" for="catalog-search-input">{dict.products.searchLabel}</label>
+        <div class="catalog-search-field">
+          <input
+            id="catalog-search-input"
+            data-catalog-input
+            type="search"
+            name="q"
+            placeholder={dict.products.searchPlaceholder}
+            autocomplete="off"
+          />
+          <button
+            class="catalog-search-clear"
+            type="button"
+            data-catalog-clear
+            aria-label={dict.products.clearSearch}
+            title={dict.products.clearSearch}
+            hidden
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        {statusFilter && (
+          <button
+            class="btn btn--sm btn--secondary availability-toggle"
+            type="button"
+            data-availability-toggle
+            title={dict.products.availabilityLabel}
+            aria-label={dict.products.availabilityAll}
+            data-label-all={dict.products.availabilityAll}
+            data-label-active={dict.products.availabilityActive}
+            data-label-discontinued={dict.products.availabilityDiscontinued}
+          >
+            <span data-availability-label>{dict.products.availabilityAll}</span>
+          </button>
+        )}
+      </form>
+    </div>
+
+    {/* 激活筛选摘要 + 清除：独立一行，不塞进 toolbar 抢空间 */}
+    <div class="filter-bar" data-filter-bar hidden>
+      <p
+        class="filter-summary"
+        data-filter-summary
+        data-label-dimension={dict.products.dimensionFilterLabel}
+        data-label-search={dict.products.searchLabel}
+        aria-live="polite"></p>
+      <button
+        class="btn btn--sm btn--secondary btn--clear"
+        type="button"
+        data-clear-all>{dict.products.clearAll}</button>
+    </div>
+
+    <p
+      class="catalog-count"
+      aria-live="polite"
+      aria-atomic="true"
+      data-count
+      data-unit-singular={dict.products.modelUnit}
+      data-unit-plural={dict.products.modelUnitPlural}>{dict.products.resultCount(totalModels)}</p>
+
+    <p class="table-hint">{dict.products.tableHint}</p>
+
+    <CatalogTable
+      locale={locale}
+      models={models}
+      dimensionIds={dimensionIds}
+      keyParamCount={keyParamCount}
+      scrollLabel={`${dict.products.h1} — ${dict.products.filterAll}`}
+    />
+
+    <div
+      class="catalog-more"
+      data-catalog-more
+      data-status-more={dict.products.showingCountTemplate}
+      data-status-done={dict.products.allShownTemplate}
+      hidden
+    >
+      <button type="button" class="btn btn--secondary" data-load-more aria-controls="catalog-table">
+        {dict.products.loadMore}
+      </button>
+      <p
+        class="catalog-more-status"
+        data-more-status
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></p>
+      <div class="catalog-sentinel" data-catalog-sentinel aria-hidden="true"></div>
+    </div>
+
+    <div class="catalog-empty" data-empty hidden>
+      <p>{dict.products.empty}</p>
+      <button type="button" class="btn btn--secondary" data-clear-all>{dict.products.clearAll}</button>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var page = document.querySelector('[data-catalog]');
+    if (!page) return;
+
+    var rows = Array.prototype.slice.call(page.querySelectorAll('[data-model-row]'));
+    var pills = Array.prototype.slice.call(page.querySelectorAll('[data-filter]'));
+    var dimPills = Array.prototype.slice.call(page.querySelectorAll('[data-dimension][data-value]'));
+    var groups = Array.prototype.slice.call(page.querySelectorAll('[data-dimension-group]'));
+    var disclosure = page.querySelector('[data-dimension-disclosure]');
+    var summaryValue = page.querySelector('[data-dimension-summary-value]');
+    var dimensionAllPill = page.querySelector('[data-dimension-all]');
+    var summary = page.querySelector('[data-filter-summary]');
+    var filterBar = page.querySelector('[data-filter-bar]');
+    var clearButtons = Array.prototype.slice.call(page.querySelectorAll('[data-clear-all]'));
+    var form = page.querySelector('[data-catalog-search]');
+    var input = page.querySelector('[data-catalog-input]');
+    var clearBtn = page.querySelector('[data-catalog-clear]');
+    var availabilityBtn = page.querySelector('[data-availability-toggle]');
+    var availabilityLabel = page.querySelector('[data-availability-label]');
+    var count = page.querySelector('[data-count]');
+    var empty = page.querySelector('[data-empty]');
+    var table = page.querySelector('[data-catalog-table]');
+    if (rows.length === 0 || pills.length === 0 || !count || !empty || !table) return;
+
+    // 桌面常开（不依赖浏览器对 closed <details> 的隐藏规则）；≤768 与 CSS 断点一致地默认折叠
+    if (disclosure && window.matchMedia('(max-width: 768px)').matches) disclosure.removeAttribute('open');
+
+    // 脚本可用才显示搜索表单
+    if (form) form.hidden = false;
+
+    var unitOne = count.getAttribute('data-unit-singular') || '';
+    var unitMany = count.getAttribute('data-unit-plural') || unitOne;
+    var category = 'all';
+    var query = '';
+    var dimension = '';
+    var dimValue = '';
+    // 只有 dimension 而无合法 value 时：展开该组、不过滤（首页维度卡深链的降级）
+    var groupHint = '';
+    var availability = 'all';
+    // UI 三态键 → 行业配置里的业务枚举值；inline 脚本不能 import，模板用 data-* 传入
+    var statusValues = {
+      active: page.getAttribute('data-active-value') || 'active',
+      discontinued: page.getAttribute('data-discontinued-value') || 'discontinued',
+    };
+    /* 每页条数由 src/data/site.ts 的 CATALOG_PAGE_SIZE 配置 */
+    var PAGE_SIZE = parseInt(page.getAttribute('data-page-size'), 10) || 10;
+    var shown = PAGE_SIZE;
+    var totalVisible = 0;
+
+    var moreWrap = page.querySelector('[data-catalog-more]');
+    var loadMoreBtn = page.querySelector('[data-load-more]');
+    var moreStatus = page.querySelector('[data-more-status]');
+    var sentinel = page.querySelector('[data-catalog-sentinel]');
+    var statusMoreTemplate = moreWrap ? moreWrap.getAttribute('data-status-more') : '';
+    var statusDoneTemplate = moreWrap ? moreWrap.getAttribute('data-status-done') : '';
+    var observer = null;
+
+    function setActive(id) {
+      for (var i = 0; i < pills.length; i += 1) {
+        if (pills[i].getAttribute('data-filter') === id) {
+          pills[i].setAttribute('aria-current', 'true');
+        } else {
+          pills[i].removeAttribute('aria-current');
+        }
+      }
+    }
+
+    function markGroupOpen(id) {
+      for (var i = 0; i < groups.length; i += 1) {
+        if (groups[i].getAttribute('data-dimension-group') === id) {
+          groups[i].setAttribute('data-open', 'true');
+        } else {
+          groups[i].removeAttribute('data-open');
+        }
+      }
+    }
+
+    /**
+     * 激活筛选摘要：每个 token 可单独移除。
+     * 用 DOM 节点 + textContent 构造，禁止 innerHTML 拼 q（XSS）。
+     * 字典标签通过模板 data-* 传入（inline 脚本不能 import t()）。
+     */
+    function renderSummary() {
+      if (!summary) return;
+      // 品类/维度/状态在各自 UI 上已显示，摘要只保留搜索词——唯一没有独立可视状态的筛选。
+      var parts = [];
+      if (query) {
+        parts.push({ key: 'query', label: summary.getAttribute('data-label-search') || '', value: query });
+      }
+
+      summary.replaceChildren();
+      for (var i = 0; i < parts.length; i += 1) {
+        var part = parts[i];
+        var token = document.createElement('button');
+        token.type = 'button';
+        token.className = 'filter-token';
+        token.setAttribute('data-remove', part.key);
+        var text = part.label ? part.label + ': ' + part.value : part.value;
+        token.appendChild(document.createTextNode(text));
+        var x = document.createElement('span');
+        x.setAttribute('aria-hidden', 'true');
+        x.textContent = ' ×';
+        token.appendChild(x);
+        summary.appendChild(token);
+      }
+      if (filterBar) filterBar.hidden = parts.length === 0;
+      if (summaryValue) {
+        summaryValue.textContent = dimValue ? dimensionLabel() : groupHint ? groupLabel() : (summaryValue.getAttribute('data-all') || '');
+      }
+    }
+
+    function dimensionLabel() {
+      for (var i = 0; i < dimPills.length; i += 1) {
+        if (dimPills[i].getAttribute('data-dimension') === dimension &&
+            dimPills[i].getAttribute('data-value') === dimValue) return dimPills[i].textContent.trim();
+      }
+      return dimValue;
+    }
+
+    function groupLabel() {
+      for (var i = 0; i < groups.length; i += 1) {
+        if (groups[i].getAttribute('data-dimension-group') === groupHint) {
+          var name = groups[i].querySelector('.dimension-name');
+          return name ? name.textContent.replace(/:$/, '').trim() : groupHint;
+        }
+      }
+      return groupHint;
+    }
+
+    function apply(reset) {
+      if (reset) {
+        shown = PAGE_SIZE;
+        if (moreStatus) moreStatus.textContent = '';
+      }
+      /* 多词 AND：按空白切词，每个词都要命中；单 token 行为与旧 indexOf 完全一致 */
+      var terms = query ? query.split(/\s+/).filter(Boolean) : [];
+      var visibleCount = 0;
+      for (var i = 0; i < rows.length; i += 1) {
+        var row = rows[i];
+        var inCategory = category === 'all' || row.getAttribute('data-category') === category;
+        var searchText = row.getAttribute('data-search') || '';
+        var inQuery =
+          terms.length === 0 ||
+          terms.every(function (term) {
+            return searchText.indexOf(term) !== -1;
+          });
+        var inDimension =
+          dimension === '' || row.getAttribute('data-cond-' + dimension) === dimValue;
+        var inStatus =
+          availability === 'all' || row.getAttribute('data-status') === statusValues[availability];
+        if (inCategory && inQuery && inDimension && inStatus) {
+          row.hidden = visibleCount >= shown;
+          visibleCount += 1;
+        } else {
+          row.hidden = true;
+        }
+      }
+      totalVisible = visibleCount;
+      if (shown > totalVisible) shown = totalVisible;
+      count.textContent = totalVisible + ' ' + (totalVisible === 1 ? unitOne : unitMany);
+      empty.hidden = totalVisible !== 0;
+      table.hidden = totalVisible === 0;
+      syncMore();
+      renderSummary();
+    }
+
+    function formatStatus(template, visibleCount, total) {
+      if (!template) return '';
+      return template
+        .replace(/\{shown\}/g, String(visibleCount))
+        .replace(/\{total\}/g, String(total));
+    }
+
+    function syncMore() {
+      if (!moreWrap) return;
+      var remaining = totalVisible - shown;
+      if (totalVisible <= PAGE_SIZE) {
+        moreWrap.hidden = true;
+        if (observer) observer.disconnect();
+        return;
+      }
+      moreWrap.hidden = false;
+      if (remaining > 0) {
+        if (loadMoreBtn) loadMoreBtn.hidden = false;
+        if (moreStatus) moreStatus.textContent = formatStatus(statusMoreTemplate, shown, totalVisible);
+        if (observer && sentinel) observer.observe(sentinel);
+      } else {
+        if (loadMoreBtn) loadMoreBtn.hidden = true;
+        if (moreStatus) moreStatus.textContent = formatStatus(statusDoneTemplate, totalVisible, totalVisible);
+        if (observer) observer.disconnect();
+      }
+    }
+
+    function loadMore() {
+      if (totalVisible - shown <= 0) return;
+      var focusWasOnButton = document.activeElement === loadMoreBtn;
+      shown = Math.min(shown + PAGE_SIZE, totalVisible);
+      apply(false);
+      if (focusWasOnButton && loadMoreBtn && loadMoreBtn.hidden && moreStatus) {
+        moreStatus.tabIndex = -1;
+        moreStatus.focus({ preventScroll: true });
+      }
+    }
+
+    if ('IntersectionObserver' in window && sentinel) {
+      try {
+        observer = new IntersectionObserver(
+          function (entries) {
+            for (var i = 0; i < entries.length; i += 1) {
+              if (entries[i].isIntersecting) {
+                loadMore();
+                break;
+              }
+            }
+          },
+          { rootMargin: '0px 0px 300px 0px', threshold: 0 }
+        );
+      } catch {
+        observer = null;
+      }
+    }
+
+    function syncUrl() {
+      if (!window.history || !window.history.replaceState) return;
+      var url = new URL(window.location.href);
+      if (category === 'all') {
+        url.searchParams.delete('category');
+      } else {
+        url.searchParams.set('category', category);
+      }
+      if (dimension && dimValue) {
+        url.searchParams.set('dimension', dimension);
+        url.searchParams.set('value', dimValue);
+      } else if (groupHint) {
+        // 首页维度卡深链：保留裸 dimension 作为「展开该组」提示
+        url.searchParams.set('dimension', groupHint);
+        url.searchParams.delete('value');
+      } else {
+        url.searchParams.delete('dimension');
+        url.searchParams.delete('value');
+      }
+      if (availability === 'all') {
+        url.searchParams.delete('status');
+      } else {
+        url.searchParams.set('status', availability);
+      }
+      window.history.replaceState(null, '', url.toString());
+    }
+
+    for (var p = 0; p < pills.length; p += 1) {
+      pills[p].addEventListener('click', function (event) {
+        // 修饰键/中键仍按浏览器默认开新标签，交给品类页
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        var id = this.getAttribute('data-filter');
+        if (!id) return;
+        event.preventDefault();
+        category = id;
+        setActive(id);
+        apply(true);
+        syncUrl();
+      });
+    }
+
+    function setDimActive(d, v) {
+      for (var i = 0; i < dimPills.length; i += 1) {
+        var ok = dimPills[i].getAttribute('data-dimension') === d &&
+                 dimPills[i].getAttribute('data-value') === v;
+        if (ok) dimPills[i].setAttribute('aria-current', 'true');
+        else dimPills[i].removeAttribute('aria-current');
+      }
+    }
+
+    for (var d = 0; d < dimPills.length; d += 1) {
+      dimPills[d].addEventListener('click', function (event) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        var dim = this.getAttribute('data-dimension');
+        var val = this.getAttribute('data-value');
+        if (!dim || !val) return;
+        event.preventDefault();
+        // 再点同一档位 = 取消筛选
+        if (dimension === dim && dimValue === val) {
+          dimension = '';
+          dimValue = '';
+          groupHint = '';
+          setDimActive('', '');
+        } else {
+          dimension = dim;
+          dimValue = val;
+          groupHint = dim;
+          setDimActive(dim, val);
+        }
+        if (disclosure) disclosure.open = true;
+        markGroupOpen(dim);
+        apply(true);
+        syncUrl();
+      });
+    }
+
+    // 在售状态：三态循环（全部 → 仅在售 → 仅停售 → 全部）
+    var availabilityStates = ['all', 'active', 'discontinued'];
+    function setAvailability(next) {
+      availability = next;
+      var text = availabilityBtn ? availabilityBtn.getAttribute('data-label-' + next) || '' : '';
+      if (availabilityLabel) availabilityLabel.textContent = text;
+      if (availabilityBtn) availabilityBtn.setAttribute('aria-label', text);
+    }
+
+    if (availabilityBtn) {
+      availabilityBtn.addEventListener('click', function () {
+        var idx = availabilityStates.indexOf(availability);
+        setAvailability(availabilityStates[(idx + 1) % availabilityStates.length]);
+        apply(true);
+        syncUrl();
+      });
+    }
+
+    if (input) {
+      input.addEventListener('input', function () {
+        query = this.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.hidden = !this.value;
+        apply(true);
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        query = '';
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+        clearBtn.hidden = true;
+        apply(true);
+        syncUrl();
+      });
+    }
+
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', loadMore);
+    }
+
+    if (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+      });
+    }
+
+    // 全部维度：只清维度族，不碰品类/搜索/状态
+    if (dimensionAllPill) {
+      dimensionAllPill.addEventListener('click', function (event) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        dimension = '';
+        dimValue = '';
+        groupHint = '';
+        setDimActive('', '');
+        markGroupOpen('');
+        if (disclosure) disclosure.open = false;
+        apply(true);
+        syncUrl();
+      });
+    }
+
+    // 清除全部：所有筛选归零
+    function clearAll() {
+      category = 'all';
+      setActive('all');
+      dimension = '';
+      dimValue = '';
+      groupHint = '';
+      setDimActive('', '');
+      markGroupOpen('');
+      availability = 'all';
+      setAvailability('all');
+      query = '';
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.hidden = true;
+      if (disclosure) disclosure.open = false;
+      apply(true);
+      syncUrl();
+    }
+    for (var ci = 0; ci < clearButtons.length; ci += 1) {
+      clearButtons[ci].addEventListener('click', clearAll);
+    }
+
+    // 摘要 token：单独移除对应筛选
+    if (summary) {
+      summary.addEventListener('click', function (event) {
+        var token = event.target.closest('[data-remove]');
+        if (!token) return;
+        var key = token.getAttribute('data-remove');
+        if (key === 'category') { category = 'all'; setActive('all'); }
+        else if (key === 'dimension' || key === 'group') {
+          dimension = ''; dimValue = ''; groupHint = ''; setDimActive('', ''); markGroupOpen('');
+          if (disclosure) disclosure.open = false;
+        } else if (key === 'status') { availability = 'all'; setAvailability('all'); }
+        else if (key === 'query') { query = ''; if (input) input.value = ''; if (clearBtn) clearBtn.hidden = true; }
+        apply(true);
+        syncUrl();
+      });
+    }
+
+    // 首次载入只接受目录里存在的品类 id；未知值按「全部型号」处理，并清掉 URL 里的无效参数
+    var initial = new URLSearchParams(window.location.search).get('category');
+    if (initial) {
+      var matched = false;
+      for (var k = 0; k < pills.length; k += 1) {
+        if (pills[k].getAttribute('data-filter') === initial) {
+          category = initial;
+          setActive(initial);
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) syncUrl();
+    }
+
+    // 维度参数：dimension+value 合法 → 筛选；只有 dimension 或 value 失效 → 展开该组、不过滤
+    var params = new URLSearchParams(window.location.search);
+    var initialDim = params.get('dimension');
+    var initialVal = params.get('value');
+    var initialGroup = null;
+    for (var g = 0; g < groups.length; g += 1) {
+      if (groups[g].getAttribute('data-dimension-group') === initialDim) {
+        initialGroup = groups[g];
+        break;
+      }
+    }
+    var dimMatched = false;
+    if (initialGroup && initialVal) {
+      for (var n = 0; n < dimPills.length; n += 1) {
+        if (
+          dimPills[n].getAttribute('data-dimension') === initialDim &&
+          dimPills[n].getAttribute('data-value') === initialVal
+        ) {
+          dimension = initialDim;
+          dimValue = initialVal;
+          groupHint = initialDim;
+          setDimActive(dimension, dimValue);
+          dimMatched = true;
+          break;
+        }
+      }
+    }
+    if (initialGroup) {
+      groupHint = initialDim;
+      markGroupOpen(initialDim);
+      if (disclosure) disclosure.open = true;
+      // 失效的 value 清掉；裸 dimension 保留为展开提示
+      if (initialVal && !dimMatched) params.delete('value');
+      if (!dimMatched) syncUrl();
+    } else if (initialDim || initialVal) {
+      syncUrl();
+    }
+
+    // 在售状态参数：只接受 active / discontinued，无效则清掉
+    var initialStatus = params.get('status');
+    if (initialStatus === 'active' || initialStatus === 'discontinued') {
+      setAvailability(initialStatus);
+    } else if (initialStatus) {
+      syncUrl();
+    }
+
+    apply(true);
+  })();
+</script>
+
+<CtaBand locale={locale} />
+
+<style>
+  .catalog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* pill 是真实链接：无缝拼成一条细线工具条，直角、无圆角 */
+  .filter-nav {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 维度筛选条：桌面 summary 隐藏、内容强制展开；≤768 折叠为单行 */
+  .dimension-disclosure > summary {
+    display: none;
+  }
+
+  .dimension-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-3);
+  }
+
+  .dimension-summary-value {
+    color: var(--color-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .dimension-all {
+    font-size: var(--fs-xs);
+  }
+
+  /* 激活筛选摘要 + 清除：toolbar 下方独立一行，不与 pill/搜索框抢空间 */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-3) 0 0;
+  }
+
+  .filter-bar[hidden] {
+    display: none;
+  }
+
+  .filter-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .filter-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid var(--color-border-strong);
+    font-size: var(--fs-xs);
+    color: var(--color-text);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .filter-token:hover {
+    border-color: var(--color-action);
+  }
+
+  .btn--clear {
+    white-space: nowrap;
+  }
+
+  .dimension-name {
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-wide);
+    color: var(--color-muted);
+  }
+
+  .dimension-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .dimension-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    font-size: var(--fs-xs);
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .dimension-pill:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .dimension-pill[aria-current='true'] {
+    border-color: var(--color-action);
+    color: var(--color-action);
+  }
+
+  .dimension-noscript {
+    margin: var(--space-2) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--color-muted);
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    margin-left: -1px;
+    border: 1px solid var(--color-border);
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .filter-pill:first-child {
+    margin-left: 0;
+  }
+
+  .filter-pill:hover {
+    background: var(--color-subtle);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .filter-pill[aria-current='true'] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-on-dark);
+  }
+
+  .filter-pill[aria-current='true']:hover {
+    background: var(--color-ink-soft);
+    color: var(--color-on-dark);
+  }
+
+  .catalog-search {
+    display: flex;
+    align-items: center;
+    flex: 0 1 440px;
+    min-width: 300px;
+  }
+
+  /* 覆盖 display，否则 [hidden] 会被上面的 flex 顶掉 */
+  .catalog-search[hidden] {
+    display: none;
+  }
+
+  .catalog-search-field {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .catalog-search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 44px 0 12px;
+    font: inherit;
+    font-size: var(--fs-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  /* 原生 search 清除钮与本组件重复，统一由 data-catalog-clear 承担 */
+  .catalog-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .catalog-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font-size: var(--fs-lead);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .catalog-search-clear:hover {
+    color: var(--color-text);
+  }
+
+  .catalog-search-clear[hidden] {
+    display: none;
+  }
+
+  .catalog-search input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .catalog-search input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  /* 筛选状态切换按钮：复用全局 .btn，淡蓝底 + 蓝字蓝边与筛选 pill 选中态同一视觉语言 */
+  .btn.availability-toggle {
+    flex: 0 0 auto;
+    margin-left: var(--space-2);
+    background: var(--color-action-soft);
+    border-color: var(--color-action);
+    color: var(--color-action);
+  }
+
+  .btn.availability-toggle:hover {
+    background: var(--color-action);
+    color: var(--color-on-dark);
+  }
+
+  /* ≤768 触控高度 44px：筛选 pill 与搜索框（搜索框须后置于上面的 40px 基础规则才能覆盖） */
+  @media (max-width: 768px) {
+    .filter-pill {
+      min-height: 44px;
+      padding: 0 14px;
+    }
+
+    .catalog-search input {
+      height: 44px;
+    }
+
+    .catalog-search-clear {
+      width: 44px;
+      height: 44px;
+    }
+
+    .btn.availability-toggle,
+    .btn--clear {
+      min-height: 44px;
+    }
+
+    /* 维度条折叠为单行 44px summary；展开后每组独占一行、组内横滚 */
+    .dimension-disclosure {
+      width: 100%;
+    }
+
+    .dimension-disclosure > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--color-border);
+      list-style: none;
+      cursor: pointer;
+      font-size: var(--fs-sm);
+    }
+
+    .dimension-disclosure > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .dimension-disclosure .dimension-nav {
+      margin-top: var(--space-2);
+      gap: var(--space-2) 0;
+    }
+
+    .dimension-group {
+      flex: 0 0 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .dimension-name {
+      flex: 0 0 auto;
+    }
+
+    .dimension-pill {
+      min-height: 44px;
+      scroll-snap-align: start;
+    }
+
+    .dimension-pill + .dimension-pill {
+      margin-left: -1px;
+    }
+  }
+
+  .catalog-empty p {
+    margin: 0 0 var(--space-4);
+  }
+
+  .catalog-count {
+    margin: var(--space-3) 0 var(--space-4);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .catalog-empty {
+    margin: var(--space-6) 0 0;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    text-align: center;
+    color: var(--color-muted);
+  }
+
+  .catalog-empty[hidden] {
+    display: none;
+  }
+
+  /* 表内横滚提示：仅 769–1024 的表格滚动形态出现；≤768 已卡片化（排版走全局 .table-hint） */
+  .table-hint {
+    display: none;
+  }
+
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .table-hint {
+      display: block;
+    }
+  }
+
+  /* 渐进加载：显式按钮 + 状态；IntersectionObserver 只作增强 */
+  .catalog-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .catalog-more[hidden] {
+    display: none;
+  }
+
+  .catalog-more [data-load-more][hidden] {
+    display: none;
+  }
+
+  .catalog-more-status {
+    min-height: 1.4em;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-xs);
+    color: var(--color-muted);
+  }
+
+  .catalog-sentinel {
+    height: 1px;
+  }
+</style>

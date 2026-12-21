@@ -1,0 +1,33 @@
+{
+  "path": "/products/",
+  "layout": "products",
+  "nav": {
+    "main": {
+      "order": 10,
+      "label": {
+        "en": "Products",
+        "zh": "产品中心"
+      },
+      "dynamic": "categories"
+    },
+    "footer": {
+      "column": "products",
+      "order": 10,
+      "dynamic": "categories",
+      "fallbackLabel": {
+        "en": "All products",
+        "zh": "全部产品"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Industrial Components Catalog & Model Range",
+      "description": "Browse the full catalog of standard-model industrial components and the complete model range, with specifications, datasheets and replacement guidance. Filter by category or operating condition and search by parameter."
+    },
+    "zh": {
+      "title": "产品总览 — 全品类标准型号与参数对比表",
+      "description": "按品类或工况浏览全部在售型号，页面提供参数对比表、选型要点与采购信息；可按型号编码、名称与参数搜索，进入型号页查看完整规格与替代方案，在询价前完成初步选型。"
+    }
+  }
+}

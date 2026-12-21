@@ -1,0 +1,49 @@
+// 客户案例填写模板 · 用法见 templates/README.md
+// ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+//   [ ] background/requirements 写真实背景与要求，客户信息无公开许可则去标识化
+//   [ ] selection 写选型逻辑，不是产品堆砌
+//   [ ] config 每个 id 指向已发布型号
+//   [ ] results 数字有可追溯来源；无量化结果就如实写定性，不编造 ROI
+//   [ ] date 用真实日期；seoTitle/seoDescription 中英各自撰写
+// ──────────────────────────────────────────────────
+// 标记：[必填] / [可选] / [默认] / [易漏] / [双语] / [SEO]，见 README.md
+// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/industry/content/data/cases/<id>.json
+
+{
+  // [默认] false；true = 不建路由、不进列表、不能被引用
+  "draft": false,
+  // [可选][易漏] 栏目卡片配图：public/ 下 /images/cases/<id>.webp；无图卡片不渲染图片
+  "image": "/images/cases/<id>.webp",
+  // [必填][双语] 案例标题
+  "title": "<某 OEM 批量选型案例>",
+  // [必填][双语] 背景
+  "background": "<客户与项目背景>",
+  // [必填][双语] 至少 1 项，需求清单
+  "requirements": ["<需求 1>", "<需求 2>"],
+  // [必填][双语] 选型说明
+  "selection": "<为什么这样选型>",
+  // [必填] 至少 1 个已发布型号 id（不是型号 code 或显示名）
+  "config": ["<a1>", "<a2>"],
+  // [默认] [] [易漏] 成果；无则整个「成果」区块消失（此项不在中文必填里，但建议补）
+  "results": [],
+  // [必填] 日期，能被解析的 ISO 字符串，如 2025-11-18
+  "date": "2025-11-18",
+  // [必填][双语][SEO] 只写本体，不写品牌后缀；信息完整独特、全站唯一（无数值长度门槛）
+  "seoTitle": "<按 seo-copy 规则撰写>",
+  // [必填][双语][SEO] 同上，信息完整独特、全站唯一（无数值长度门槛），不要复制英文句
+  "seoDescription": "<按 seo-copy 规则撰写>",
+  // [双语] 整块缺失即构建失败；必填字段见 REQUIRED_TRANSLATION（results 不在必填）
+  "locales": {
+    "zh": {
+      "title": "<中文案例标题>",
+      "background": "<中文背景>",
+      "requirements": ["<中文需求 1>", "<中文需求 2>"],
+      "selection": "<中文选型说明>",
+      // [双语][可选] 可缺省回落英文；建议补，否则中文页成果区显示英文
+      "results": [],
+      // [双语][SEO] 中文独立撰写，信息完整独特（无数值长度门槛）
+      "seoTitle": "<按 seo-copy 规则撰写>",
+      "seoDescription": "<按 seo-copy 规则撰写>"
+    }
+  }
+}

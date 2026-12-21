@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../../layouts/PageShell.astro';
+import CategoryBody from '../../../components/pages/CategoryBody.astro';
+import ModelBody from '../../../components/pages/ModelBody.astro';
+import { isDefaultLocale, langSegment, lastSegment, productDetailRoutes } from '../../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  (await productDetailRoutes())
+    .filter((route) => !isDefaultLocale(route.locale))
+    .map((route) => ({
+      params: { lang: langSegment(route.locale), id: lastSegment(route.path) },
+      props: route.props,
+    }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+---
+
+<PageShell page={page}>
+  {page.body === 'category' && <CategoryBody {...page.bodyProps} />}
+  {page.body === 'model' && <ModelBody {...page.bodyProps} />}
+</PageShell>

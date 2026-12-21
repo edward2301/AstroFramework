@@ -1,0 +1,59 @@
+{
+  "draft": false,
+  "name": "Category E",
+  "intro": "Panel meters and signal converters condition and display process signals inside control cabinets, bridging field sensors and control or recording equipment. This family covers loop-powered indicators, digital panel meters and signal isolators used in automation retrofits, machine panels and utility distribution boards. Five parameters define each unit: input type, accuracy, output, power supply and mounting format. The input must match the field signal, accuracy sets the reading tolerance, and the output has to suit the downstream controller or logging device. Supply options range from loop power to external AC or DC, and the panel cut-out determines whether the unit fits an existing cabinet aperture. Protection rating and operating temperature bound the cabinet environment. Each model ships with dimensional drawings, terminal wiring diagrams and datasheet parameters, and the range carries CE and RoHS declarations. Stock levels and lead time are confirmed at order.",
+  "image": "/images/categories/category-e.webp",
+  "comparisonParams": [
+    "input",
+    "accuracy",
+    "output",
+    "power",
+    "ip"
+  ],
+  "selectionPoints": [
+    "Start from the duty point: the range you need sets the measuring scale.",
+    "Then match accuracy and output to what your control system accepts.",
+    "Finally confirm the connection and IP rating suit the installation site."
+  ],
+  "purchaseInfo": {
+    "moq": "10 units",
+    "leadTime": "15–20 days",
+    "payment": "T/T 30% deposit, balance before shipment",
+    "certifications": [
+      "CE",
+      "RoHS"
+    ]
+  },
+  "order": 50,
+  "seoTitle": "Industrial Panel Meters and Signal Converters",
+  "seoDescription": "Panel meters and signal converters: compare input, accuracy, output and power supply. Match the input signal to its source and the enclosure to the panel.",
+  "locales": {
+    "zh": {
+      "name": "产品E",
+      "intro": "面板表与信号转换器在控制柜内对过程信号进行转换与显示，连接现场传感器与控制或记录设备。本系列涵盖回路供电指示器、数字面板表与信号隔离器，适用于自动化改造、设备面板与公用工程配电柜。每台设备由输入类型、精度、输出、供电方式与安装形式五项参数界定：输入须与现场信号一致，精度决定读数容差，输出要匹配下游控制或记录装置，供电方式涵盖回路供电与外部交直流，柜面开孔尺寸则决定能否装入现有柜体。防护等级与工作温度限定柜内环境条件。所有型号均附尺寸图、端子接线图与规格参数，全系通过 CE 与 RoHS 认证，库存与交期在下单时确认。",
+      "comparisonParams": [
+        "input",
+        "accuracy",
+        "output",
+        "power",
+        "ip"
+      ],
+      "selectionPoints": [
+        "先确定工况点：所需量程决定量程档位。",
+        "再按精度与输出匹配控制系统。",
+        "最后确认接口与防护等级能否适配现场。"
+      ],
+      "purchaseInfo": {
+        "moq": "10 台",
+        "leadTime": "15–20 天",
+        "payment": "电汇，30% 定金，余款发货前付清",
+        "certifications": [
+          "CE",
+          "RoHS"
+        ]
+      },
+      "seoTitle": "面板表与信号转换器：输入、输出怎么匹配信号源",
+      "seoDescription": "面板表与信号转换器的选型顺序：先确认输入类型与现场信号源匹配，再核对精度与输出形式，最后按柜面开孔确定安装尺寸与防护等级；逐项对比后再确定型号，避免不匹配。"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "draft": false,
+  "name": "Category D",
+  "intro": "Temperature instruments measure process temperature for heating control, equipment protection and quality assurance in plants and buildings. This range covers transmitters, thermocouples and resistance probes used on pipelines, vessels and HVAC plant, with connection heads and thermowells that adapt the sensor to the process. Four parameters define each model: measuring range, accuracy, output signal and process connection. Range follows the process temperature interval, accuracy sets the allowable deviation, the output signal must match the controller input, and the connection determines how the sensor seats in the thermowell or pipe. Sheath material and insertion length govern service life in corrosive or high-velocity media, while the enclosure rating sets the limit for outdoor mounting. Each model is documented with dimensional drawings, wiring details and datasheet parameters. All variants carry CE and RoHS declarations, and delivery time is confirmed per order quantity.",
+  "image": "/images/categories/category-d.webp",
+  "comparisonParams": [
+    "range",
+    "accuracy",
+    "output",
+    "connection",
+    "ip"
+  ],
+  "selectionPoints": [
+    "Start from the duty point: the range you need sets the measuring scale.",
+    "Then match accuracy and output to what your control system accepts.",
+    "Finally confirm the connection and IP rating suit the installation site."
+  ],
+  "purchaseInfo": {
+    "moq": "10 units",
+    "leadTime": "15–20 days",
+    "payment": "T/T 30% deposit, balance before shipment",
+    "certifications": [
+      "CE",
+      "RoHS"
+    ]
+  },
+  "order": 40,
+  "seoTitle": "Temperature Instruments for Process Lines",
+  "seoDescription": "Temperature instruments for process and plant: compare range, accuracy, output and connection. Match the measuring span and enclosure rating to the site.",
+  "locales": {
+    "zh": {
+      "name": "产品D",
+      "intro": "温度仪表用于工厂与建筑的加热控制、设备保护与质量保证，测量工艺过程中的温度。本系列涵盖变送器、热电偶与电阻式探头，适用于管道、容器及暖通设备，配合连接头与热套管将传感器安装到工艺接口上。每台仪表由量程、精度、输出信号与过程连接四项参数界定：量程取决于工艺温度区间，精度决定允许偏差，输出信号须与控制输入匹配，连接方式则决定传感器在套管或管道中的安装形式。护套材质与插入深度影响仪表在腐蚀性或高流速介质中的使用寿命，防护等级限定户外安装的适用边界。所有型号均附尺寸图、接线说明与规格参数，全系通过 CE 与 RoHS 认证，交期按订单数量确认。",
+      "comparisonParams": [
+        "range",
+        "accuracy",
+        "output",
+        "connection",
+        "ip"
+      ],
+      "selectionPoints": [
+        "先确定工况点：所需量程决定量程档位。",
+        "再按精度与输出匹配控制系统。",
+        "最后确认接口与防护等级能否适配现场。"
+      ],
+      "purchaseInfo": {
+        "moq": "10 台",
+        "leadTime": "15–20 天",
+        "payment": "电汇，30% 定金，余款发货前付清",
+        "certifications": [
+          "CE",
+          "RoHS"
+        ]
+      },
+      "seoTitle": "温度仪表选型：量程、精度与连接怎么匹配现场",
+      "seoDescription": "温度仪表的选型顺序：先按工艺温度区间确定量程，再核对精度等级与输出信号，最后匹配过程连接与防护等级；按现场工况逐项对比后确定型号，避免量程偏窄或连接形式不符。"
+    }
+  }
+}

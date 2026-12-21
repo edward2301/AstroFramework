@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../../layouts/PageShell.astro';
+import ApplicationDetailBody from '../../../components/pages/ApplicationDetailBody.astro';
+import { applicationRoutes, isDefaultLocale, langSegment, lastSegment } from '../../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  (await applicationRoutes())
+    .filter((route) => !isDefaultLocale(route.locale))
+    .map((route) => ({
+      params: { lang: langSegment(route.locale), id: lastSegment(route.path) },
+      props: route.props,
+    }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+if (page.body !== 'application') throw new Error(`[route] 应用详情版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><ApplicationDetailBody {...page.bodyProps} /></PageShell>

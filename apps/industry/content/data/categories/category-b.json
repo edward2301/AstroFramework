@@ -1,0 +1,57 @@
+{
+  "draft": false,
+  "name": "Category B",
+  "intro": "Flow meters measure the volume or mass rate of liquids and gases moving through a pipeline, feeding batch control, process balancing and consumption monitoring. This range serves water and wastewater, chemical dosing, food processing and utility metering, where the wetted material determines which media a meter can tolerate over time. Five parameters frame every model: measuring range, accuracy, body material, connection size and output signal. Range and accuracy set the usable window for a given line size, while body material — stainless steel, brass or engineered polymer — governs chemical compatibility with the medium. Connection type must match the existing flange or thread standard, and the output signal has to be accepted by the receiving controller or recorder. Datasheets include dimensional drawings, flow range curves and installation guidance for straight-run requirements. All meters are supplied with CE and RoHS declarations, and stock availability is confirmed per order quantity.",
+  "image": "/images/categories/category-b.webp",
+  "comparisonParams": [
+    "range",
+    "accuracy",
+    "body-material",
+    "connection",
+    "output"
+  ],
+  "selectionPoints": [
+    "Start from the duty point: the range you need sets the measuring scale.",
+    "Then match accuracy and output to what your control system accepts.",
+    "Finally confirm the connection and IP rating suit the installation site."
+  ],
+  "purchaseInfo": {
+    "moq": "5 units",
+    "leadTime": "20–25 days",
+    "payment": "T/T 30% deposit, balance before shipment",
+    "certifications": [
+      "CE"
+    ]
+  },
+  "order": 20,
+  "seoTitle": "Flow Meters: Range, Material and Connection",
+  "seoDescription": "Flow meters for process lines: compare range, accuracy, body material and connection. Match the wetted material and output signal to the medium.",
+  "locales": {
+    "zh": {
+      "name": "产品B",
+      "intro": "流量计用于测量管道中液体或气体的体积与质量流量，服务于批量控制、工艺平衡与能耗计量。本系列覆盖水处理、化工加药、食品加工与公用工程计量等场景，接液材质决定仪表能否长期耐受特定介质。每台流量计的核心规格由量程、精度、外壳材质、连接口径与输出信号五项参数界定：量程与精度划定在给定管径下的可用区间，不锈钢、黄铜或工程塑料等材质决定介质相容性，连接形式须与现场法兰或螺纹标准一致，输出信号则要被控制或记录设备接收。规格书提供尺寸图、流量范围曲线及直管段安装要求说明。全系产品通过 CE 与 RoHS 认证，库存情况按订单数量确认。",
+      "comparisonParams": [
+        "range",
+        "accuracy",
+        "body-material",
+        "connection",
+        "output"
+      ],
+      "selectionPoints": [
+        "先确定工况点：所需量程决定量程档位。",
+        "再按精度与输出匹配控制系统。",
+        "最后确认接口与防护等级能否适配现场。"
+      ],
+      "purchaseInfo": {
+        "moq": "5 台",
+        "leadTime": "20–25 天",
+        "payment": "电汇，30% 定金，余款发货前付清",
+        "certifications": [
+          "CE"
+        ]
+      },
+      "seoTitle": "流量计选型：量程、材质与连接方式如何确定",
+      "seoDescription": "流量计的选型顺序：先按介质流量确定量程与余量，再核对精度等级与外壳材质，最后按管路条件选择连接方式；接液材质与输出信号要与介质和控制系统匹配，避免选错接口。"
+    }
+  }
+}

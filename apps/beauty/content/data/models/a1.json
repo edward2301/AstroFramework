@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "A1",
+  "name": "A1 Hydrating serum",
+  "category": "category-a",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Serum",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "精华"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "30 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "All skin",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "适用于所有肤质"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Dewy",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "水润光泽"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Hyaluronic acid",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "透明质酸"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/a1.webp",
+  "seoTitle": "A1 Serum for all skin — 30 ml",
+  "seoDescription": "A1 is a serum in skincare with 30 ml pack size, all skin suitability and hyaluronic acid as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "A1 保湿精华",
+      "seoTitle": "A1 serum — 30 ml，全肤质适用",
+      "seoDescription": "A1 是护肤系列的精华，规格 30 ml，适用于全肤质，核心成分为透明质酸。本页列出完整参数与采购信息。"
+    }
+  }
+}

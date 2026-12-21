@@ -1,0 +1,25 @@
+---
+/**
+ * 其余栏目页（layout: section）：/applications/、/case-studies/、/resources/guides/、
+ * /resources/faq/、/certifications/、/resources/downloads/、/about/。
+ *
+ * 用 rest 参数承接是因为这些路径写在页面条目里（`content/pages/*.json` 的 path 字段），
+ * 新增栏目页仍然只是加一个条目，本文件零改动。路径必须来自 pageRoutes('section')，
+ * 不手写段名 —— 否则条目的 path 与路由会各存一份。
+ */
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../layouts/PageShell.astro';
+import SectionBody from '../../components/pages/SectionBody.astro';
+import { isDefaultLocale, pageRoutes, restSegments } from '../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  pageRoutes('section')
+    .filter((route) => isDefaultLocale(route.locale))
+    .map((route) => ({ params: { section: restSegments(route.path) }, props: route.props }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+if (page.body !== 'section') throw new Error(`[route] 栏目页版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><SectionBody {...page.bodyProps} /></PageShell>

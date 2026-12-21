@@ -1,0 +1,43 @@
+{
+  "path": "/about/",
+  "layout": "section",
+  "nav": {
+    "main": {
+      "order": 50,
+      "label": {
+        "en": "About",
+        "zh": "关于我们"
+      }
+    },
+    "footer": {
+      "column": "company",
+      "order": 10,
+      "label": {
+        "en": "About Us",
+        "zh": "关于我们"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "About HSYX Industrial — OEM Component Supplier",
+      "description": "HSYX Industrial manufactures standard-model industrial components for OEM and distributor partners worldwide, with documented specifications."
+    },
+    "zh": {
+      "title": "关于我们 — HSYX Industrial 公司介绍与资质",
+      "description": "面向 OEM 与经销商提供标准型号工业部件，规格文档齐全，支持出口包装与批量交付。本页汇总公司背景、生产与质检安排、联系方式，以及询价与售后的响应时效承诺。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "About",
+      "intro": "Founded in 2008, HSYX Industrial Co., Ltd. manufactures standard-model industrial components for OEM and distributor partners worldwide. Every model ships with published specifications, installation dimensions and replacement guidance, backed by export packing and volume delivery.",
+      "current": "The catalog, model-level certificates and downloadable documents are kept up to date. Send model codes and intended use through the quote form; we return the applicable documents with unit price and lead time."
+    },
+    "zh": {
+      "heading": "关于我们",
+      "intro": "HSYX Industrial Co., Ltd. 成立于 2008 年，专业生产标准型号工业部件，面向全球 OEM 与经销商供货。每个型号均提供公开规格、安装尺寸与替代型号指引，并配套出口包装与批量交付。",
+      "current": "型号目录、按型号出具的认证文件与可下载资料均保持更新。通过询价表单提供型号编码与目标用途，我们回复适用文件、单价与交货期。"
+    }
+  }
+}

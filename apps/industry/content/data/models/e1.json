@@ -1,0 +1,64 @@
+{
+  "draft": false,
+  "name": "E1",
+  "code": "E1",
+  "category": "category-e",
+  "seoTitle": "E1 — Input 4–20 mA, Accuracy ±0.2% FS, Output Optional 4–20 mA",
+  "seoDescription": "E1: Input 4–20 mA, Accuracy ±0.2% FS, Output Optional 4–20 mA. CE and RoHS marked; full specifications and mounting dimensions are listed on this page.",
+  "image": "/images/models/e1.webp",
+  "locales": {
+    "zh": {
+      "name": "E1",
+      "seoTitle": "型号E1 — 输入信号 4–20 mA，精度 ±0.2% FS，输出 可选 4–20 mA",
+      "seoDescription": "型号E1：输入信号 4–20 mA，精度 ±0.2% FS，输出 可选 4–20 mA。通过 CE 与 RoHS 认证，完整规格与安装尺寸见本页。"
+    }
+  },
+  "specs": [
+    {
+      "id": "input",
+      "group": "electrical",
+      "value": "4–20 mA",
+      "featured": true
+    },
+    {
+      "id": "accuracy",
+      "group": "performance",
+      "value": "±0.2% FS",
+      "featured": true
+    },
+    {
+      "id": "output",
+      "group": "electrical",
+      "value": "Optional 4–20 mA",
+      "featured": true
+    },
+    {
+      "id": "power",
+      "group": "electrical",
+      "value": "Loop 12–36 V DC",
+      "featured": true
+    },
+    {
+      "id": "ip",
+      "group": "mechanical",
+      "value": "IP65 front",
+      "featured": true
+    },
+    {
+      "id": "dimensions",
+      "group": "mechanical",
+      "value": "72 × 72 × 110 mm (panel mount)",
+      "featured": false,
+      "locales": {
+        "zh": {
+          "value": "72 × 72 × 110 mm（盘装）"
+        }
+      }
+    }
+  ],
+  "status": "active",
+  "certifications": [
+    "CE",
+    "RoHS"
+  ]
+}

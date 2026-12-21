@@ -1,0 +1,45 @@
+# Cloudflare Pages 项目配置（beauty app 的唯一事实源）。
+#
+# Pages Git 集成的 Root directory = `apps/beauty/`，从本目录读本文件拿 bindings 与产物目录；
+# 本地 `wrangler pages deploy`（在本目录执行，见 package.json 的 deploy 脚本）
+# 也从这里读同一份配置——Pages 命令不支持 --config，配置必须在项目根。
+# 新增 app 见 add-app 技能，各自放 apps/<id>/wrangler.toml。
+name = "beauty"
+
+# Astro 产物目录，相对本 app 根目录（Root=apps/beauty/）。
+pages_build_output_dir = "dist"
+
+compatibility_date = "2025-01-01"
+
+# ── 两个维度分清，勿混 ──────────────────────────────────────────────
+# 1) 构建期变量：Pages Dashboard > Settings > Environment variables（Build 区）配置，
+#    是 Astro build 的唯一来源（astro.config.mjs / QuoteBody.astro 读取）。
+#    值也记在下方 [vars] 仅作仓库内留档，Functions 运行时不读这两项；
+#    GitHub 部署不会用 [vars] 覆盖 Dashboard 构建变量——构建值以 Dashboard 为准并已验证生效。
+# 2) 运行期 Secrets：TURNSTILE_SECRET 等敏感键只作 Cloudflare Pages Secrets，
+#    禁止在 [vars] 声明同名键——变量与 Secret 共用 binding 命名空间，同名 var 会替换并删除线上 Secret
+#    （见 Cloudflare Secrets 文档与 docs/runbooks/secrets.md），不是「Secret 覆盖 var」。
+# 本项目配置记录（换 Cloudflare 时照此重配；敏感值只记来源，明文只在 Cloudflare Secrets）：
+# 运行期 Secrets（Cloudflare Pages Secrets，禁止写进 [vars]）：
+#   TURNSTILE_SECRET          = Turnstile widget "astro-inquiry" 的 Secret Key（Cloudflare Dashboard 查看）
+#   CF_EMAIL_TOKEN            = API Token "tina"（Email Sending + Email Routing Addresses 权限）
+#   CF_ACCOUNT_ID             = 来源：Cloudflare Dashboard 查看（不在仓库明文记录）
+#   MAIL_FROM                 = noreply@hsyxonline.top
+#   MAIL_TO                   = 已验证目标收件邮箱（Cloudflare Email Routing → 目标地址 查看）
+# 构建期变量（Dashboard Build Environment Variables 为准；[vars] 留档，Functions 不读取）：
+#   SITE_URL                  = https://beauty.hsyxonline.top
+#   PUBLIC_TURNSTILE_SITE_KEY = 0x4AAAAAAGyQIOmVnNvgnmAy
+# 本地开发把这五个 Secret 写进 .dev.vars（不入库，键名见 docs/runbooks/secrets.md）；跳过人机验证另设 TURNSTILE_DEV_BYPASS=1。
+# packages/tooling/check-doc-sync.mjs 检查 #9 会阻止同名键回归。
+
+# [vars] = Pages Functions 运行期 bindings。此处两项与构建期变量同名，仅作仓库留档：
+# Functions 不读取它们，构建也不从此处取值（构建唯一来源见上 Dashboard Build Environment Variables）。
+[vars]
+SITE_URL = "https://beauty.hsyxonline.top"
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGyQIOmVnNvgnmAy"
+
+# 询盘 Pages Function 写入的 D1。换库或重建后必须更新 database_id。
+[[d1_databases]]
+binding = "DB"
+database_name = "beauty"
+database_id = "56b69a34-02db-4d12-81fa-25fd2eada655"

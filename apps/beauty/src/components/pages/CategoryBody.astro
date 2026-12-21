@@ -1,0 +1,455 @@
+---
+/**
+ * 品类页主体。
+ *
+ * 结构：PageHeader（深色带：上排标题 + 右上型号/参数/认证三条事实，横铺层选型要点三列）
+ * → 型号区（标题右侧标签切换：卡片网格 ⇄ 参数对比表，默认卡片）→ 采购信息 4-up
+ * → 按应用选型 band → 品类说明（FeatureRow 图文行）→ CTA。
+ *
+ * 品类图不进首屏（占位图无信息量），但都用在底部说明 band：FeatureRow 左图右文铺满，
+ * 消除窄栏正文的右侧空白；选型要点与事实行一并归入深色页头，
+ * 横铺三列铺满整宽以填掉超宽屏的左右空白，白底区直接从型号区起。
+ * 卡片与列表是同一批型号数据的两种视图，默认卡片；视图选择记在 localStorage。
+ * 内容区禁止出现「获取报价」按钮——询价只由页眉 CTA 与页尾 CtaBand 承接。
+ * Body 只排版不取数：所有数据经 render.ts 的 bodyProps 传入。
+ */
+import PageHeader from '../layout/PageHeader.astro';
+import SectionTitle from '../layout/SectionTitle.astro';
+import FeatureRow from '../layout/FeatureRow.astro';
+import CtaBand from '../layout/CtaBand.astro';
+import PurchaseFacts from '../catalog/PurchaseFacts.astro';
+import ComparisonTable from '../catalog/ComparisonTable.astro';
+import CategoryApplications from '../catalog/CategoryApplications.astro';
+import ModelTile from '../cards/ModelTile.astro';
+import { t } from '../../i18n/ui';
+import { LOCALE_META, localizePath, type Locale } from '@astro-framework/core';
+import { detailPath } from '../../data/routes';
+import type { ModelStatus } from '../../data/industry.config';
+import type { Crumb } from '../../lib/seo/breadcrumb';
+
+interface Props {
+  locale: Locale;
+  crumbs: Crumb[];
+  categoryId: string;
+  category: {
+    name: string;
+    intro: string;
+    image?: string;
+    comparisonParams: string[];
+    selectionPoints: string[];
+    purchaseInfo: {
+      moq: string;
+      leadTime: string;
+      payment: string;
+      certifications: string[];
+    };
+  };
+  models: {
+    id: string;
+    code: string;
+    name: string;
+    status: ModelStatus;
+    cells: string[];
+    image?: string;
+    /** 事实行由行业配置的 factFields 决定 */
+    facts: { label: string; value: string; kind?: 'chips' | 'text' }[];
+  }[];
+  applications: { id: string; name: string; condition: string; models: { id: string; code: string }[] }[];
+  discontinuedCount: number;
+}
+
+const { locale, crumbs, categoryId, category, models, applications, discontinuedCount } = Astro.props;
+const dict = t(locale);
+
+/** 页头 meta 仅保留停产提示；型号/参数/认证已移入右侧事实槽，不再重复 */
+const discontinuedNote = discontinuedCount > 0 ? dict.category.discontinuedNote(discontinuedCount) : '';
+---
+
+<PageHeader locale={locale} crumbs={crumbs} title={category.name} meta={discontinuedNote}>
+  {/* 默认槽：选型要点横排三列铺满整宽，深色底反白 */}
+  <div class="header-steps">
+    <p class="select-kicker">{dict.category.howToSelect}</p>
+    {
+      category.selectionPoints.length > 0 ? (
+        <ol class="select-list">
+          {category.selectionPoints.map((point) => (
+            <li>
+              <span class="select-mark" aria-hidden="true"></span>
+              <span class="select-point">{point}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="select-empty">{category.intro}</p>
+      )
+    }
+  </div>
+  <div class="header-facts" slot="actions" aria-label={dict.category.about}>
+    <div class="header-fact">
+      <span class="header-fact-square" aria-hidden="true"></span>
+      <span>{dict.products.modelsUnit(models.length)}</span>
+    </div>
+    <div class="header-fact">
+      <span class="header-fact-square" aria-hidden="true"></span>
+      <span>{dict.category.paramsUnit(category.comparisonParams.length)}</span>
+    </div>
+    <div class="header-fact">
+      <span class="header-fact-square" aria-hidden="true"></span>
+      <span>{dict.category.certificationsUnit(category.purchaseInfo.certifications.length)}</span>
+    </div>
+  </div>
+</PageHeader>
+
+<section class="section">
+  <div class="container">
+    <div data-view-switch>
+      <SectionTitle title={dict.category.modelsTitle}>
+        <div class="view-tabs" role="tablist" aria-label={dict.category.viewSwitchLabel} slot="actions">
+          <button
+            type="button"
+            class="view-tab"
+            role="tab"
+            id="tab-cards"
+            aria-controls="panel-cards"
+            aria-selected="true"
+            data-view="cards"
+          >
+            {dict.category.viewCards}
+          </button>
+          <button
+            type="button"
+            class="view-tab"
+            role="tab"
+            id="tab-table"
+            aria-controls="panel-table"
+            aria-selected="false"
+            data-view="table"
+          >
+            {dict.category.viewTable}
+          </button>
+        </div>
+      </SectionTitle>
+
+      {/* 卡片视图：5 项参数 + 认证 + 尺寸/接口铺进卡片 */}
+      <div
+        class="view-panel"
+        id="panel-cards"
+        role="tabpanel"
+        aria-labelledby="tab-cards"
+        data-panel="cards"
+      >
+        <ul class="grid-list tile-grid">
+          {
+            models.map((m) => (
+              <li>
+                <ModelTile
+                  href={localizePath(locale, detailPath.model(m.id))}
+                  code={m.code}
+                  status={m.status}
+                  activeLabel={dict.products.active}
+                  discontinuedLabel={dict.category.discontinued}
+                  params={category.comparisonParams.map((id, j) => ({ label: dict.model.spec[id] ?? id, value: m.cells[j] ?? '—' }))}
+                  image={m.image}
+                  linkLabel={dict.category.detailLink}
+                  colon={LOCALE_META[locale].colon}
+                  facts={m.facts}
+                />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      {/* 列表视图：紧凑对比表，与卡片是同一批数据的两种呈现 */}
+      <div
+        class="view-panel"
+        id="panel-table"
+        role="tabpanel"
+        aria-labelledby="tab-table"
+        data-panel="table"
+        hidden
+      >
+        <p class="table-hint">{dict.products.tableHint}</p>
+        <ComparisonTable
+          locale={locale}
+          categoryId={categoryId}
+          categoryName={category.name}
+          comparisonParams={category.comparisonParams.map((id) => dict.model.spec[id] ?? id)}
+          models={models.map((m) => ({
+            id: m.id,
+            code: m.code,
+            status: m.status,
+            image: m.image,
+            cells: m.cells,
+          }))}
+          scrollLabel={`${category.name} — ${dict.category.modelsTitle}`}
+        />
+      </div>
+    </div>
+
+    <div class="purchase-block">
+      <PurchaseFacts
+        purchaseInfo={category.purchaseInfo}
+        labels={{
+          moq: dict.category.moq,
+          leadTime: dict.category.leadTime,
+          payment: dict.category.payment,
+          certifications: dict.model.certifications,
+        }}
+      />
+    </div>
+  </div>
+</section>
+
+{/* 按应用选型：反查本品类型号被哪些应用推荐，给出维度与对应型号 */}
+<CategoryApplications locale={locale} title={dict.category.applicationBand} applications={applications} />
+
+{/* 品类说明：左图右文的 FeatureRow 铺满 band，消除窄栏正文的右侧空白 */}
+<section class="section about-section band">
+  <div class="container">
+    {
+      category.image ? (
+        <FeatureRow
+          title={dict.category.about}
+          body={category.intro}
+          image={category.image}
+          imageAlt={`${category.name} — ${dict.category.about}`}
+        />
+      ) : (
+        <>
+          <SectionTitle title={dict.category.about} />
+          <p class="about-intro">{category.intro}</p>
+        </>
+      )
+    }
+  </div>
+</section>
+
+<CtaBand locale={locale} />
+
+<script>
+  // 型号视图切换：卡片 ⇄ 列表。选择记在 localStorage，仅增强，无 JS 时卡片默认可见。
+  const root = document.querySelector<HTMLElement>('[data-view-switch]');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.view-tab')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.view-panel')];
+    const STORAGE_KEY = 'category-model-view';
+    const activate = (view: string, persist: boolean) => {
+      const target = view === 'table' ? 'table' : 'cards';
+      for (const tab of tabs) {
+        const selected = tab.dataset.view === target;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.panel !== target;
+      }
+      if (persist) {
+        try {
+          localStorage.setItem(STORAGE_KEY, target);
+        } catch {
+          /* 隐私模式忽略 */
+        }
+      }
+    };
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      /* 隐私模式忽略 */
+    }
+    if (saved === 'table' || saved === 'cards') activate(saved, false);
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => activate(tab.dataset.view ?? 'cards', true));
+      tab.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const current = tabs.indexOf(tab);
+        const next =
+          e.key === 'Home'
+            ? tabs[0]
+            : e.key === 'End'
+              ? tabs[tabs.length - 1]
+              : tabs[(current + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        next.focus();
+        activate(next.dataset.view ?? 'cards', true);
+      });
+    }
+  }
+</script>
+
+<style>
+  /* 深色页头横铺层：选型要点横排三列 */
+  .header-steps {
+    width: 100%;
+  }
+
+  /* 深色页头右栏：三条要点标记 + 数据，随 actions 槽传入 */
+  .header-facts {
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    border-top: 1px solid rgb(255 255 255 / 22%);
+  }
+
+  .header-fact {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid rgb(255 255 255 / 14%);
+    font-size: var(--fs-sm);
+    color: var(--color-on-dark-muted);
+    white-space: nowrap;
+  }
+
+  /* 深色底上的 6px 实心小方块，反白以可见 */
+  .header-fact-square {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    background: var(--color-on-dark);
+  }
+
+  .select-kicker {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-on-dark-muted);
+  }
+
+  .select-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .select-list li {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+  }
+
+  @media (max-width: 768px) {
+    .select-list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+    }
+  }
+
+  /* 深色页头的要点标记：6px 实心反白方块，与 header-fact-square 同一视觉 */
+  .select-mark {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-top: 0.5em;
+    background: var(--color-on-dark);
+  }
+
+  .select-point {
+    font-size: var(--fs-sm);
+    line-height: var(--lh-body);
+    color: var(--color-on-dark-muted);
+  }
+
+  .select-empty {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--color-on-dark-muted);
+  }
+
+  /* 视图切换：细线下划线 tab，与 SectionTitle 右侧对齐 */
+  .view-tabs {
+    display: inline-flex;
+    border: 1px solid var(--color-border-strong);
+  }
+
+  .view-tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    font-size: var(--fs-sm);
+    color: var(--color-muted);
+    cursor: pointer;
+    min-height: 44px; /* 触控目标 ≥44px，与全局 .btn 一致 */
+  }
+
+  .view-tab + .view-tab {
+    border-left: 1px solid var(--color-border-strong);
+  }
+
+  .view-tab:hover {
+    color: var(--color-ink);
+  }
+
+  .view-tab[aria-selected='true'] {
+    background: var(--color-ink);
+    color: var(--color-on-dark);
+  }
+
+  .view-tab:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  /* 列表视图内的横滚提示：全局 .table-hint 已定义，这里只在 ≤1024 放开 */
+  .table-hint {
+    display: none;
+  }
+
+  /* 瓦片网格：240px 起，auto-fill 保持目录列宽一致 */
+  .tile-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .tile-grid > li {
+    display: flex;
+  }
+
+  /* 无图回退时的正文样式（feature-row 自带排版，不依赖此类） */
+  .about-intro {
+    margin: 0;
+    max-width: var(--measure-lead);
+    color: var(--color-muted);
+  }
+
+  /* 手机端再收紧间距；桌面列宽不变（1024 媒体规则统一并入末尾合并块） */
+  @media (max-width: 768px) {
+    .tile-grid {
+      gap: var(--space-3);
+    }
+  }
+
+  .purchase-block {
+    margin-top: var(--space-7);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+
+  /* 1024 断点：瓦片固定 2 列；列表视图放开横滚提示 */
+  @media (max-width: 1024px) {
+    .tile-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .table-hint {
+      display: block;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .view-tab {
+      padding: var(--space-2) var(--space-3);
+    }
+  }
+</style>

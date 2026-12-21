@@ -1,0 +1,11 @@
+{
+  "name": "@astro-framework/tooling",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./compose-pack": "./compose-pack.mjs",
+    "./industry-loader": "./shared/industry-loader.mjs",
+    "./lastmod": "./lastmod.mjs"
+  }
+}

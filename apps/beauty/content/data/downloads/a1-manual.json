@@ -1,0 +1,16 @@
+{
+  "draft": false,
+  "image": "/images/downloads/a1-manual.webp",
+  "title": "A1 — use guide",
+  "docType": "manual",
+  "version": "v2.1",
+  "updated": "2026-08-11",
+  "model": "a1",
+  "gated": false,
+  "file": "/downloads/a1-manual.pdf",
+  "locales": {
+    "zh": {
+      "title": "A1 使用指南"
+    }
+  }
+}

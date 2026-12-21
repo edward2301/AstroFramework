@@ -1,0 +1,59 @@
+{
+  "draft": false,
+  "name": "Category A",
+  "intro": "Pressure transmitters convert process pressure into a standard electrical signal for monitoring and control. This range covers fixed duty points in water treatment, HVAC, pumping skids and general plant instrumentation, with gauge and absolute reference options for both clean and lightly fouled media. Each transmitter is defined by measuring range, accuracy class, output signal, process connection and enclosure rating — five parameters that together determine whether a unit fits the mechanical and electrical environment on site. Body material and diaphragm type matter where the medium is corrosive or wet, while the enclosure rating sets the limit for outdoor or washdown installation. Every model is supplied with dimensional drawings and a datasheet covering calibration and wiring, and all variants carry CE and RoHS declarations. Standard units are kept in stock for fast delivery, with lead time confirmed against order quantity.",
+  "image": "/images/categories/category-a.webp",
+  "comparisonParams": [
+    "range",
+    "accuracy",
+    "output",
+    "connection",
+    "ip"
+  ],
+  "selectionPoints": [
+    "Start from the duty point: the range you need sets the measuring scale.",
+    "Then match accuracy and output to what your control system accepts.",
+    "Finally confirm the connection and IP rating suit the installation site."
+  ],
+  "purchaseInfo": {
+    "moq": "10 units",
+    "leadTime": "15–20 days",
+    "payment": "T/T 30% deposit, balance before shipment",
+    "certifications": [
+      "CE",
+      "RoHS"
+    ]
+  },
+  "order": 10,
+  "seoTitle": "Pressure Transmitters for Fixed Duty Points",
+  "seoDescription": "Pressure transmitters for fixed duty points: compare range, accuracy, output and enclosure. Match the measuring scale and process connection to the site.",
+  "locales": {
+    "zh": {
+      "name": "产品A",
+      "intro": "压力变送器将工艺压力转换为标准电信号，供监测与控制系统使用。本系列适用于水处理、暖通空调、泵组撬装及一般工厂仪表的固定工况点，提供表压与绝压两种参考方式，可应对洁净或轻度污染介质。每台变送器的核心规格由量程、精度等级、输出信号、过程连接与防护等级五项参数共同决定，分别对应测量能力、信号精度、控制系统匹配、机械接口与安装环境。介质具有腐蚀性或潮湿时，还需关注接液材质与膜片形式；户外或冲洗场景则由防护等级划定使用边界。所有型号均附尺寸图与规格书，涵盖校准与接线说明，全系通过 CE 与 RoHS 认证。常规型号备有库存，交期按订单数量确认。",
+      "comparisonParams": [
+        "range",
+        "accuracy",
+        "output",
+        "connection",
+        "ip"
+      ],
+      "selectionPoints": [
+        "先确定工况点：所需量程决定量程档位。",
+        "再按精度与输出匹配控制系统。",
+        "最后确认接口与防护等级能否适配现场。"
+      ],
+      "purchaseInfo": {
+        "moq": "10 台",
+        "leadTime": "15–20 天",
+        "payment": "电汇，30% 定金，余款发货前付清",
+        "certifications": [
+          "CE",
+          "RoHS"
+        ]
+      },
+      "seoTitle": "固定工况压力变送器：量程、精度与输出怎么选",
+      "seoDescription": "固定工况压力变送器的选型顺序：先按工况点确定量程与余量，再核对精度等级与输出信号，最后按安装环境确定防护等级与过程连接；逐型号对比参数后再下单更稳妥。"
+    }
+  }
+}

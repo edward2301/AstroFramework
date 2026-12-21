@@ -1,0 +1,38 @@
+{
+  "draft": false,
+  "image": "/images/applications/long-life.webp",
+  "name": "Colour-treated hair",
+  "condition": "B2, B4 and B5 address colour retention, smoothness and scalp care for colour-treated hair.",
+  "criteria": [
+    "Match the format and volume to the colour-treated hair routine and the sales channel.",
+    "Confirm suitability and finish against the product claim on the label.",
+    "Check the key ingredient and the batch documentation before repeating an order."
+  ],
+  "recommended": [
+    "b2",
+    "b5"
+  ],
+  "cautions": [
+    "Format names describe the product, not the claim; check the ingredient line before printing a label.",
+    "Pack sizes are fixed per model; mixed cases must be planned at the order stage."
+  ],
+  "seoTitle": "Colour-treated hair — suitable beauty formats",
+  "seoDescription": "Colour-treated hair: compare formats, pack sizes and finishes for 3 recommended models, with ingredient and documentation checks before ordering.",
+  "locales": {
+    "zh": {
+      "name": "染色发质护理",
+      "condition": "染色发质护理方向推荐 B2、B4、B5 等型号，覆盖日常护理与零售配套中的常见使用场景。",
+      "criteria": [
+        "先按使用场景与销售渠道确定形态和规格。",
+        "再按标签宣称核对适用对象与妆效。",
+        "复购前确认核心成分与批次文件是否齐全。"
+      ],
+      "cautions": [
+        "形态描述的是产品本身，不等于宣称；印标签前请核对成分表。",
+        "每个型号的包装规格固定，混装需在下单时说明。"
+      ],
+      "seoTitle": "染色发质护理：适用形态与规格对比",
+      "seoDescription": "染色发质护理方向对比 3 个推荐型号的形态、规格与妆效，并列出下单前需要核对的成分与文件要点。"
+    }
+  }
+}

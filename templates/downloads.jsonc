@@ -1,0 +1,31 @@
+// 资料下载填写模板 · 用法见 templates/README.md
+// 标记：[必填] / [可选] / [默认] / [易漏] / [双语]，见 README.md
+// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/industry/content/data/downloads/<id>.json
+// 注意：本集合没有独立 SEO 字段，不要写 seoTitle / seoDescription
+
+{
+  // [默认] false；true = 不进列表、不被引用
+  "draft": false,
+  // [可选][易漏] 栏目卡片配图：public/ 下 /images/downloads/<id>.webp；无图卡片不渲染图片
+  "image": "/images/downloads/<id>.webp",
+  // [必填] 资料标题（语言中性）
+  "title": "<A1 — datasheet>",
+  // [必填] 四选一：datasheet / manual / drawing / certificate
+  "docType": "datasheet",
+  // [必填] 版本号，如 v1.2
+  "version": "v1.2",
+  // [必填] 更新日期，能被解析的 ISO 字符串，如 2026-09-25
+  "updated": "2026-09-25",
+  // [可选] 关联型号 id（已发布）；公司级资料（如体系证书）可省略
+  "model": "<a1>",
+  // [默认] false 是否需留资获取
+  "gated": false,
+  // [必填] 文件路径：放到 public/downloads/ 下，这里写 /downloads/<文件名>
+  // 文件必须真实存在——内容体检只告警，但产物链接检查会按资源断链中断构建
+  "file": "/downloads/<a1-datasheet.pdf>",
+  // [易漏] 中文标题覆盖：文档类型词（datasheet / declaration 等）对中文读者是障碍。
+  // 至少 4 字；不填则中文页沿用英文标题
+  "locales": {
+    "zh": { "title": "<A1 — 规格书>" }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "draft": false,
+  "name": "A3",
+  "code": "A3",
+  "category": "category-a",
+  "seoTitle": "A3 — Range 0–60 MPa, Accuracy ±0.25% FS, Output 4–20 mA",
+  "seoDescription": "A3: Range 0–60 MPa, Accuracy ±0.25% FS, Output 4–20 mA. CE and RoHS marked; full specifications and mounting dimensions are listed on this page.",
+  "image": "/images/models/a3.webp",
+  "locales": {
+    "zh": {
+      "name": "A3",
+      "seoTitle": "型号A3 — 量程 0–60 MPa，精度 ±0.25% FS，输出 4–20 mA",
+      "seoDescription": "型号A3：量程 0–60 MPa，精度 ±0.25% FS，输出 4–20 mA。通过 CE 与 RoHS 认证，完整规格与安装尺寸见本页。"
+    }
+  },
+  "specs": [
+    {
+      "id": "range",
+      "group": "performance",
+      "value": "0–60 MPa",
+      "featured": true
+    },
+    {
+      "id": "accuracy",
+      "group": "performance",
+      "value": "±0.25% FS",
+      "featured": true
+    },
+    {
+      "id": "output",
+      "group": "electrical",
+      "value": "4–20 mA",
+      "featured": true
+    },
+    {
+      "id": "connection",
+      "group": "mechanical",
+      "value": "G1/2",
+      "featured": true
+    },
+    {
+      "id": "ip",
+      "group": "mechanical",
+      "value": "IP67",
+      "featured": true
+    },
+    {
+      "id": "dimensions",
+      "group": "mechanical",
+      "value": "Ø 26 × 92 mm (body, thread excluded)",
+      "featured": false,
+      "locales": {
+        "zh": {
+          "value": "Ø 26 × 92 mm（不含螺纹）"
+        }
+      }
+    }
+  ],
+  "status": "active",
+  "certifications": [
+    "CE",
+    "RoHS"
+  ]
+}

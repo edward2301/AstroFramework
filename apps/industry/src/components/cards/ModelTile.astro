@@ -1,0 +1,258 @@
+---
+/**
+ * 品类页型号瓦片：16:10 图区 + 编码 + 标题行右侧「查看详情」链接 + 状态 + 参数 + 尺寸/认证。
+ *
+ * 卡片视图与列表视图（ComparisonTable）呈现同一批型号数据，由品类型号区标题右侧的标签切换。
+ * 不显示序号、型号名（与编码重复）与接口（与 Connection 参数重复）——参数只在 dl 出现一次。
+ * compact 形态只出图 + 编码 + 状态，当前仅品类页使用该组件且非 compact。
+ */
+import StatusBadge from '../catalog/StatusBadge.astro';
+import { DISCONTINUED, type ModelStatus } from '../../data/industry.config';
+
+interface Props {
+  href: string;
+  code: string;
+  status: ModelStatus;
+  activeLabel: string;
+  discontinuedLabel: string;
+  params: { label: string; value: string }[];
+  image?: string;
+  /** 底部详情链接文案（如「查看详情 →」），aria-label 会拼上型号编码 */
+  linkLabel: string;
+  /** 标签后的冒号：中文用「：」，英文用「: 」 */
+  colon: string;
+  /** 次级形态：只出图 + 编码 + 状态，不重复参数 */
+  compact?: boolean;
+  /** 事实行：显示哪些字段、标签与形态由行业配置的 factFields 决定 */
+  facts?: { label: string; value: string; kind?: 'chips' | 'text' }[];
+}
+
+const {
+  href,
+  code,
+  status,
+  activeLabel,
+  discontinuedLabel,
+  params,
+  image,
+  linkLabel,
+  colon,
+  compact = false,
+  facts = [],
+} = Astro.props;
+const discontinued = status === DISCONTINUED;
+/** 替代文本用已知信息拼出具体规格，避免只留一个型号编码 */
+const imageAlt = params.length > 0 ? `${code} ${params[0].label} ${params[0].value}` : code;
+---
+
+<article class:list={['model-tile', discontinued && 'is-discontinued']}>
+  {
+    image && (
+      <a class="tile-media media-zoom" href={href} aria-label={`${linkLabel} ${code}`}>
+        <img src={image} alt={imageAlt} width="800" height="494" loading="lazy" decoding="async" />
+      </a>
+    )
+  }
+  <div class="tile-body">
+    <div class="tile-head">
+      <span class="tile-head-main">
+        <h3 class="mono">{code}</h3>
+        <StatusBadge
+          status={status}
+          activeLabel={activeLabel}
+          discontinuedLabel={discontinuedLabel}
+        />
+      </span>
+      <a class="tile-link" href={href} aria-label={`${linkLabel} ${code}`}>{linkLabel}</a>
+    </div>
+    {
+      !compact && params.length > 0 && (
+        <dl class="tile-params">
+          {params.map((p) => (
+            <div>
+              <dt>{p.label}{colon}</dt>
+              <dd>{p.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+    {
+      facts.length > 0 && (
+        <div class="tile-facts">
+          {facts.map((f) =>
+            f.kind === 'chips' ? (
+              <ul class="tile-certs" aria-label={f.label}>
+                {f.value.split(' / ').map((v) => <li class="chip">{v}</li>)}
+              </ul>
+            ) : (
+              <p class="tile-fact">{f.label}{colon} {f.value}</p>
+            )
+          )}
+        </div>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .model-tile {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    transition: border-color var(--duration-1) var(--ease);
+  }
+
+  /* 只加深 1px 细线，不做阴影/位移 */
+  .model-tile:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  /* 图区黄金比 1.618，与全站图片位统一；height:auto 必须显式声明，
+     否则 flex 容器里 height:100% 会回落到图片固有高度、盖掉 aspect-ratio */
+  .tile-media {
+    margin: 0;
+  }
+
+  .tile-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.618;
+    object-fit: cover;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-sunken);
+  }
+
+  .is-discontinued .tile-media img {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+
+  .tile-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: var(--space-4);
+  }
+
+  .tile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .tile-head-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .tile-head h3 {
+    margin: 0;
+    font-size: var(--fs-data);
+    font-weight: 600;
+    line-height: var(--lh-data);
+    color: var(--color-ink);
+  }
+
+  /* 参数：两列紧凑排布（非 compact 形态才会出现） */
+  .tile-params {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-3) 0 0;
+  }
+
+  .tile-params div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  dt {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--fs-xs);
+    color: var(--color-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 尺寸/接口/认证：细线定义行 + chip，复用全局令牌，无新断点 */
+  .tile-facts {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-soft);
+  }
+
+  .tile-fact {
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+
+  .tile-certs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+  }
+
+  .tile-certs .chip {
+    font-size: var(--fs-xs);
+    color: var(--color-data);
+  }
+
+  /* 详情链接：与编码同处标题行右侧，不再单占底部一行 */
+  .tile-link {
+    flex-shrink: 0;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--color-link);
+  }
+
+  .tile-link:hover {
+    color: var(--color-link-hover);
+  }
+
+  /* 2 列移动端：收紧内边距与字号 */
+  @media (max-width: 768px) {
+    .tile-body {
+      padding: var(--space-3);
+    }
+
+    /* 窄屏长标签（如 Process Connection）双列会撑破视口，改单列 */
+    .tile-params {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tile-head h3 {
+      font-size: var(--fs-sm);
+    }
+
+    .tile-link {
+      padding: var(--space-2) 0;
+      font-size: var(--fs-xs);
+    }
+  }
+</style>

@@ -1,0 +1,46 @@
+{
+  "name": "Aurea Beauty Co., Ltd.",
+  "legalName": "Aurea Beauty Co., Ltd.",
+  "logo": "/logo.png",
+  "foundingDate": "2018",
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "qualityFacts": [
+    "ISO 22716 status marked on every model",
+    "Batch inspection records issued for each production lot",
+    "Ingredient lists and product sheets versioned per model"
+  ],
+  "description": "Manufacturer of standard-model beauty and personal care products for distributors and private-label partners worldwide.",
+  "address": {
+    "street": "128 Botanic Lane",
+    "city": "Ningbo",
+    "region": "Zhejiang",
+    "postalCode": "315000",
+    "country": "CN"
+  },
+  "contactPoint": {
+    "telephone": "+86-130-8888-6688",
+    "contactType": "sales",
+    "email": "hsyx_com@foxmail.com"
+  },
+  "sameAs": [],
+  "locales": {
+    "zh": {
+      "description": "专业生产标准型号美容与个人护理产品，面向全球经销商与自有品牌合作伙伴，提供完整规格、成分表与批次文件。",
+      "qualityFacts": [
+        "全系型号标注 ISO 22716 合规状态",
+        "逐批出厂检验，检验记录随货可查",
+        "成分表与产品资料按型号版本管理"
+      ],
+      "address": {
+        "street": "植物园路 128 号",
+        "city": "宁波市",
+        "region": "浙江省",
+        "postalCode": "315000",
+        "country": "CN"
+      }
+    }
+  }
+}

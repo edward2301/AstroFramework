@@ -1,0 +1,146 @@
+/**
+ * 设计变量（High-end skincare · 高端护肤极简）
+ * 全站唯一来源：组件只消费语义 token，不写死色值/间距/字号。
+ * 仅保留两个迁移期例外：--color-brand（BaseLayout theme-color 正则依赖字面量）
+ * 与 --color-ink-soft（语义色，暂无更名计划）。
+ */
+:root {
+  /* ---------- L0 primitives ---------- */
+  /* 暖墨褐（替代石墨黑，作文字与深色带） */
+  --graphite-900: #2b2420;
+  --graphite-800: #3d342e;
+  --graphite-700: #574c43;
+  --graphite-600: #776a5e;
+
+  /* 暖白 / 米白（替代冷灰，作面色与浅底） */
+  --neutral-0: #fffdfb;
+  --neutral-50: #faf5f0;
+  --neutral-100: #f1e9e1;
+  --neutral-200: #e6dcd1;
+  --neutral-500: #a99a8c;
+
+  /* 玫瑰金（替代工业蓝，作主色与行动色） */
+  --blue-600: #b76e79;
+  --blue-700: #a25c67;
+  --blue-800: #8b4d57;
+  --blue-50: #f9eef0;
+
+  --red-700: #b04a4a;
+  --green-600: #6f8f6b; /* 鼠尾草绿：次级强调/成功态 */
+  --on-dark: #fdf8f2;
+  --on-dark-muted: #e8dcd2;
+  --on-dark-active: #f0c9cf;
+
+  /* ---------- L1 surfaces / text / borders ---------- */
+  --color-bg: var(--neutral-0);
+  --color-surface: var(--neutral-0);
+  --color-subtle: var(--neutral-50);
+  --color-sunken: var(--neutral-100);
+  --color-text: var(--graphite-700);
+  --color-ink: var(--graphite-900);
+  /* 深色带的次级层次（深色面板底） */
+  --color-ink-soft: var(--graphite-800);
+  --color-muted: #7d7066;
+  --color-border: var(--neutral-200);
+  --color-border-strong: var(--neutral-500);
+  --color-border-soft: color-mix(in srgb, var(--color-border) 55%, transparent);
+  --color-border-brand: color-mix(in srgb, var(--color-action) 18%, var(--color-border));
+
+  /* ---------- L2 action / status ---------- */
+  --color-action: var(--blue-600);
+  --color-action-hover: var(--blue-700);
+  --color-action-soft: var(--blue-50);
+  --color-link: var(--blue-800);
+  --color-link-hover: var(--blue-800);
+  --color-focus: var(--blue-700);
+  --color-data: var(--graphite-600);
+  --color-data-soft: var(--neutral-100);
+  --color-danger: var(--red-700);
+  --color-success: var(--green-600);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-on-dark-active: var(--on-dark-active);
+
+  /* ---------- 迁移期例外 ---------- */
+  --color-brand: #b76e79; /* 字面量：BaseLayout 从此处解析 theme-color；与 --color-action 同值 */
+  --color-ink-soft: var(--graphite-800);
+
+  /* ---------- L3 type ---------- */
+  /* 正文无衬线；标题走衬线栈（高端护肤调性），由 global.css 的 h1/h2 消费 */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Noto Sans SC', Arial, sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Songti SC',
+    'Noto Serif SC', Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --fs-h1: clamp(2.25rem, 1.3rem + 3.2vw, 4.5rem);
+  --fs-h2: clamp(1.5rem, 1.3rem + 0.9vw, 2.25rem);
+  --fs-h3: clamp(1.125rem, 1.07rem + 0.2vw, 1.3125rem);
+  --fs-h4: 1rem;
+  --fs-lead: clamp(1.0625rem, 1rem + 0.45vw, 1.375rem);
+  --fs-body: 1rem;
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.75rem;
+  --fs-data: 0.9375rem;
+
+  --lh-body: 1.7;
+  --lh-heading: 1.25;
+  --lh-tight: 1.08;
+  --lh-data: 1.45;
+  --ls-tight: -0.015em;
+  --ls-h3: -0.005em;
+  --ls-wide: 0.12em;
+
+  --measure: 64ch;
+  --measure-lead: 56ch;
+
+  /* ---------- L4 space / layout ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 80px;
+  --space-10: 96px;
+
+  --space-section: clamp(64px, 6vw, 128px);
+  --gutter: clamp(24px, 3vw, 48px);
+  --container: 1600px;
+  --container-narrow: 1100px;
+  --header-h: 76px;
+
+  /* ---------- L5 shape / elevation / motion ---------- */
+  /* 柔和圆角（高端护肤：圆润但克制） */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* 轻柔和阴影：层级靠柔和投影 + 底色差 */
+  --shadow-sm: 0 1px 3px rgb(43 36 32 / 6%);
+  --shadow-md: 0 10px 30px rgb(43 36 32 / 9%);
+  --shadow-1: var(--shadow-sm);
+  --shadow-2: var(--shadow-md);
+
+  --duration-1: 160ms;
+  --duration-2: 240ms;
+  --duration-3: 360ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --z-sticky: 10;
+  --z-header: 50;
+  --z-dropdown: 60;
+  --z-mobile-nav: 70;
+  --z-skip: 100;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-h: 64px;
+    --space-section: 56px;
+  }
+}

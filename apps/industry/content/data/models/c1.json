@@ -1,0 +1,64 @@
+{
+  "draft": false,
+  "name": "C1",
+  "code": "C1",
+  "category": "category-c",
+  "seoTitle": "C1 — Range 0–4 m, Accuracy ±0.25% FS, Output 4–20 mA",
+  "seoDescription": "C1: Range 0–4 m, Accuracy ±0.25% FS, Output 4–20 mA. CE and RoHS marked; full specifications and mounting dimensions are listed on this page.",
+  "image": "/images/models/c1.webp",
+  "locales": {
+    "zh": {
+      "name": "C1",
+      "seoTitle": "型号C1 — 量程 0–4 m，精度 ±0.25% FS，输出 4–20 mA",
+      "seoDescription": "型号C1：量程 0–4 m，精度 ±0.25% FS，输出 4–20 mA。通过 CE 与 RoHS 认证，完整规格与安装尺寸见本页。"
+    }
+  },
+  "specs": [
+    {
+      "id": "range",
+      "group": "performance",
+      "value": "0–4 m",
+      "featured": true
+    },
+    {
+      "id": "accuracy",
+      "group": "performance",
+      "value": "±0.25% FS",
+      "featured": true
+    },
+    {
+      "id": "output",
+      "group": "electrical",
+      "value": "4–20 mA",
+      "featured": true
+    },
+    {
+      "id": "connection",
+      "group": "mechanical",
+      "value": "G1 male",
+      "featured": true
+    },
+    {
+      "id": "ip",
+      "group": "mechanical",
+      "value": "IP68",
+      "featured": true
+    },
+    {
+      "id": "dimensions",
+      "group": "mechanical",
+      "value": "48 × 48 × 96 mm (panel cut-out 45 × 45 mm)",
+      "featured": false,
+      "locales": {
+        "zh": {
+          "value": "48 × 48 × 96 mm（开孔 45 × 45 mm）"
+        }
+      }
+    }
+  ],
+  "status": "active",
+  "certifications": [
+    "CE",
+    "RoHS"
+  ]
+}

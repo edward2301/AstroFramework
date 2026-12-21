@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "additionalDirectories": ["../.."],
+    "defaultMode": "acceptEdits",
+    "deny": [
+      "Edit(**/packages/**)", "Write(**/packages/**)", "MultiEdit(**/packages/**)", "NotebookEdit(**/packages/**)",
+      "Edit(**/apps/beauty/**)", "Write(**/apps/beauty/**)", "MultiEdit(**/apps/beauty/**)", "NotebookEdit(**/apps/beauty/**)",
+      "Edit(**/.codebuddy/**)", "Write(**/.codebuddy/**)", "MultiEdit(**/.codebuddy/**)",
+      "Edit(**/.github/**)", "Write(**/.github/**)", "MultiEdit(**/.github/**)",
+      "Edit(**/docs/**)", "Write(**/docs/**)", "MultiEdit(**/docs/**)",
+      "Edit(**/ops/**)", "Write(**/ops/**)", "MultiEdit(**/ops/**)",
+      "Edit(**/templates/**)", "Write(**/templates/**)", "MultiEdit(**/templates/**)",
+      "Edit(**/.vscode/**)", "Write(**/.vscode/**)", "MultiEdit(**/.vscode/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*)$",
+        "hooks": [
+          { "type": "command", "command": "node ../../packages/tooling/hooks/guard-scaffold-write.mjs" }
+        ]
+      }
+    ]
+  },
+  "skillOverrides": {
+    "add-app": "off",
+    "add-industry": "off",
+    "add-locale": "off",
+    "framework-arch": "off",
+    "deploy-ops": "off",
+    "doc-sync": "off",
+    "validate-fix": "off"
+  }
+}

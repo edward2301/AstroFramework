@@ -1,0 +1,291 @@
+---
+/**
+ * 型号页主体。
+ *
+ * 布局：PageHeader（询价 + 资料按钮）→ 停产细线通知条 → 7/5 栏 hero
+ * （左图走全站图片统一模式 1.618/cover / 右关键参数 + 认证 chip）→ 技术规格（auto-fit 420px 网格）
+ * → 尺寸与接口（细线定义网格）→ 相关（auto-fit 260px 网格）
+ * → 页尾 CTA；≤1024 另有固定底部询价条。
+ *
+ * 取舍：图片与关键参数进首屏，规格表退到第二层；询价入口在页头与底部条出现，
+ * 不插在参数与规格之间打断阅读。SEO/JSON-LD 与 quote URL 不变。
+ */
+import PageHeader from '../layout/PageHeader.astro';
+import CtaBand from '../layout/CtaBand.astro';
+import StatusBadge from '../catalog/StatusBadge.astro';
+import ModelSpecs from '../catalog/ModelSpecs.astro';
+import ModelRelated from '../catalog/ModelRelated.astro';
+import { t } from '../../i18n/ui';
+import { localizePath, type Locale } from '@astro-framework/core';
+import { ROUTES } from '../../data/routes';
+import type { Crumb } from '../../lib/seo/breadcrumb';
+import { displayName } from '../../lib/utils/display';
+import { DISCONTINUED, type ModelStatus } from '../../data/industry.config';
+
+interface Props {
+  locale: Locale;
+  crumbs: Crumb[];
+  /** 主图公开路径（`public/` 下），由内容条目的 image 字段提供 */
+  image?: string;
+  model: {
+    code: string;
+    name: string;
+    status: ModelStatus;
+    keyParams: { k: string; v: string }[];
+    specGroups: { title: string; rows: { k: string; v: string }[] }[];
+    certifications: string[];
+  };
+  /** 资料文件存在时才输出下载按钮，避免死链 */
+  datasheet?: { path: string; available: boolean };
+  replacements: { id: string; categoryId: string; code: string; name: string }[];
+  applications: { id: string; name: string; condition: string }[];
+  cases: { id: string; title: string }[];
+  /** 同品类其他型号（横向内链，用于型号间对比与抓取） */
+  siblings: { id: string; categoryId: string; code: string }[];
+}
+
+const { locale, crumbs, model, image, datasheet, replacements, applications, cases, siblings } = Astro.props;
+const dict = t(locale);
+
+/** hero 与底部询价条共用的询价地址：只带 CTA 归因 query，canonical/sitemap 不受影响 */
+const quoteHref = `${localizePath(locale, ROUTES.quote)}?cta=model`;
+---
+
+<PageHeader locale={locale} crumbs={crumbs} title={displayName(model.code, model.name)}>
+  {
+    datasheet?.available && (
+      <a class="btn btn--secondary" slot="actions" href={datasheet.path}>
+        {dict.model.datasheet}
+      </a>
+    )
+  }
+</PageHeader>
+
+<section class="section">
+  <div class="container">
+    {
+      model.status === DISCONTINUED && (
+        <div class="notice">
+          <strong>{dict.model.discontinuedTitle}</strong>
+          {replacements.length > 0 ? dict.model.superseded : dict.model.support}
+        </div>
+      )
+    }
+
+    <div class:list={['product-hero', model.status === DISCONTINUED && 'is-discontinued']}>
+      {
+        image && (
+          <figure class="hero-media media-zoom">
+            <img
+              src={image}
+              alt={displayName(model.code, model.name)}
+              width="800"
+              height="494"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </figure>
+        )
+      }
+
+      <div class="product-side">
+        <div class="hero-status">
+          <StatusBadge
+            status={model.status}
+            activeLabel={dict.products.active}
+            discontinuedLabel={dict.category.discontinued}
+            large={true}
+          />
+        </div>
+        <dl class="key-params">
+          {
+            model.keyParams.map((p) => (
+              <div>
+                <dt>{p.k}</dt>
+                <dd class="mono">{p.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        {
+          model.certifications.length > 0 && (
+            <ul class="chip-list cert-chips" aria-label={dict.model.certifications}>
+              {model.certifications.map((c) => (
+                <li class="chip">{c}</li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+
+    <ModelSpecs title={dict.model.specs} specGroups={model.specGroups} />
+
+  </div>
+</section>
+
+<ModelRelated
+  locale={locale}
+  title={dict.section.related}
+  labels={{
+    replacement: dict.model.replacement,
+    applications: dict.model.applications,
+    relatedCases: dict.model.relatedCases,
+    otherModels: dict.model.otherModels,
+  }}
+  replacements={replacements}
+  applications={applications}
+  cases={cases}
+  siblings={siblings}
+/>
+
+<CtaBand locale={locale} />
+
+{/* ≤1024 固定底部询价条：型号编码 + 询价按钮；桌面隐藏 */}
+<div class="quote-bar">
+  <span class="quote-bar-code mono">{model.code}</span>
+  <a class="btn btn--primary btn--sm" href={quoteHref}>{dict.home.requestQuote}</a>
+</div>
+
+<style>
+  /* 停产通知：上下 1px 细线的通栏条（全量样式自持，不依赖全局提示块） */
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--fs-sm);
+    color: var(--color-muted);
+  }
+
+  .notice strong {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  /* 首屏 7/5 栏：左图（黄金比、contain）+ 右信息（参数与认证 chip） */
+  .product-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-7);
+    align-items: stretch;
+    margin-bottom: var(--space-8);
+  }
+
+  .hero-media {
+    width: 100%;
+    max-width: 960px;
+    margin: 0;
+  }
+
+  .hero-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.618;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    background: var(--color-sunken);
+  }
+
+  /* 停售：与总览/卡片/对比表统一，灰度 + 60% 不透明度 */
+  .product-hero.is-discontinued .hero-media img {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+
+  .product-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+
+  /* 在售状态：hero 顶部显眼位置，左对齐 */
+  .hero-status {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  /* 关键参数：两列，顶部细线分格，值用等宽 */
+  .key-params {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-6);
+    margin: 0;
+  }
+
+  .key-params div {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .key-params dt {
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-wide);
+    color: var(--color-muted);
+  }
+
+  .key-params dd {
+    margin: var(--space-1) 0 0;
+    font-size: var(--fs-data);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  /* 认证 chip：reset 走全局 .chip-list，无其余专有样式 */
+
+  /* 固定底部询价条：仅 ≤1024 出现；高度 56px + 底部安全区 */
+  .quote-bar {
+    display: none;
+  }
+
+  @media (max-width: 1024px) {
+    .product-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+
+    .quote-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: var(--z-sticky);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      height: calc(56px + env(safe-area-inset-bottom));
+      padding: 0 var(--gutter) env(safe-area-inset-bottom);
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* 固定询价条里的按钮同样保持 44px 触控高度 */
+    .quote-bar .btn {
+      min-height: 44px;
+    }
+
+    /* 页脚最后几行不被固定条遮住 */
+    :global(body:has(.quote-bar)) {
+      padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .key-params {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

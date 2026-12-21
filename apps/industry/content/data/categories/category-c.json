@@ -1,0 +1,59 @@
+{
+  "draft": false,
+  "name": "Category C",
+  "intro": "Level instruments provide continuous measurement of liquid level in tanks, vessels and open channels for inventory control, pump protection and process automation. This family covers both tank gauging and open-channel flow applications, with non-contact radar and ultrasonic principles as well as simple point-level switching for interface duties. Each model is defined by measuring range, output signal, process connection and enclosure rating. Range follows the vessel height or channel span, the output signal must suit the receiving control system, and the process connection adapts the instrument to the tank nozzle or mounting bracket. Enclosure rating separates indoor panels from outdoor or washdown installations, and the measuring principle sets limits for foam, vapour and dust in the application. Every unit is documented with dimensional drawings, wiring details and datasheet parameters, and the range carries CE and RoHS declarations. Lead time is confirmed against the requested quantity.",
+  "image": "/images/categories/category-c.webp",
+  "comparisonParams": [
+    "range",
+    "accuracy",
+    "output",
+    "connection",
+    "ip"
+  ],
+  "selectionPoints": [
+    "Start from the duty point: the range you need sets the measuring scale.",
+    "Then match accuracy and output to what your control system accepts.",
+    "Finally confirm the connection and IP rating suit the installation site."
+  ],
+  "purchaseInfo": {
+    "moq": "5 units",
+    "leadTime": "20–25 days",
+    "payment": "T/T 30% deposit, balance before shipment",
+    "certifications": [
+      "CE",
+      "RoHS"
+    ]
+  },
+  "order": 30,
+  "seoTitle": "Level Instruments for Tanks and Channels",
+  "seoDescription": "Level instruments for tanks and open channels: compare range, output and process connection. Match the enclosure rating to the installation environment.",
+  "locales": {
+    "zh": {
+      "name": "产品C",
+      "intro": "液位仪表用于储罐、容器与明渠的连续液位测量，服务于库存管理、泵保护与过程自动化。本系列同时覆盖罐体液位与明渠流量应用，既有非接触式雷达与超声波原理，也有用于界面检测的简易点位开关。每台仪表由量程、输出信号、过程连接与防护等级四项参数界定：量程取决于罐高或渠道跨度，输出信号须适配控制系统，过程连接决定仪表如何安装到罐口或支架上。防护等级区分室内盘柜与户外或冲洗环境，测量原理则决定了在泡沫、蒸汽与粉尘工况下的适用边界。所有型号均附尺寸图、接线说明与规格参数，全系通过 CE 与 RoHS 认证，交期按需求数量确认。",
+      "comparisonParams": [
+        "range",
+        "accuracy",
+        "output",
+        "connection",
+        "ip"
+      ],
+      "selectionPoints": [
+        "先确定工况点：所需量程决定量程档位。",
+        "再按精度与输出匹配控制系统。",
+        "最后确认接口与防护等级能否适配现场。"
+      ],
+      "purchaseInfo": {
+        "moq": "5 台",
+        "leadTime": "20–25 天",
+        "payment": "电汇，30% 定金，余款发货前付清",
+        "certifications": [
+          "CE",
+          "RoHS"
+        ]
+      },
+      "seoTitle": "液位仪表选型：量程、输出与连接怎么核对清楚",
+      "seoDescription": "液位仪表的选型顺序：先按容器或明渠的液位范围确定量程，再核对输出信号与过程连接形式，最后按现场环境确定防护等级；逐项对比后再匹配安装条件，避免量程不符。"
+    }
+  }
+}

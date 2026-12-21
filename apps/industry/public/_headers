@@ -1,0 +1,29 @@
+# 全站低风险安全头：只收紧浏览器默认行为，不拦截任何资源加载。
+# 刻意不设 CSP / HSTS：CSP 白名单漏配会挡住 Turnstile widget 导致询盘发不出去，HSTS 难以撤回。
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# 带内容 hash 的构建资源可缓存一年
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 图片是同名覆盖的运营资产（非 hash），不能 immutable；1 天 = 覆盖次日生效与少一次重复下载的平衡
+/images/*
+  Cache-Control: public, max-age=86400
+
+# 404 产物禁止缓存：一次错误不能被边缘固化
+/404.html
+  Cache-Control: no-store
+/zh/404.html
+  Cache-Control: no-store
+/zh/404/index.html
+  Cache-Control: no-store
+
+# sitemap 与 robots 不缓存，新页面才能及时被发现。
+# /sitemap-*.xml 已覆盖 sitemap-index.xml：同一路径匹配两条规则会把响应头合并成「no-store, no-store」。
+/sitemap-*.xml
+  Cache-Control: no-store
+/robots.txt
+  Cache-Control: no-store

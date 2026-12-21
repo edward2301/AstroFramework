@@ -1,0 +1,16 @@
+{
+  "draft": false,
+  "image": "/images/downloads/a1-certificate.webp",
+  "title": "A1 — certificate",
+  "docType": "certificate",
+  "version": "v3.2",
+  "updated": "2026-09-12",
+  "model": "a1",
+  "gated": false,
+  "file": "/downloads/a1-certificate.pdf",
+  "locales": {
+    "zh": {
+      "title": "A1 证书"
+    }
+  }
+}

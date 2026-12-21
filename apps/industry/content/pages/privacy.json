@@ -1,0 +1,37 @@
+{
+  "path": "/privacy/",
+  "layout": "section",
+  "draft": true,
+  "nav": {
+    "footer": {
+      "column": "company",
+      "order": 40,
+      "label": {
+        "en": "Privacy Policy",
+        "zh": "隐私政策"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Privacy Policy — HSYX Industrial",
+      "description": "Learn what personal information this site collects, how it is used and protected, and how to contact us about privacy or inquiry data."
+    },
+    "zh": {
+      "title": "隐私政策 — HSYX Industrial 数据与询盘信息处理",
+      "description": "说明本站收集哪些个人信息、如何使用与保护，以及询盘数据的处理方式与隐私相关联系渠道。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "Privacy Policy",
+      "intro": "TODO privacy policy intro",
+      "current": "TODO privacy policy status"
+    },
+    "zh": {
+      "heading": "隐私政策",
+      "intro": "TODO 隐私政策正文待 A11 法务口径确认",
+      "current": "TODO 隐私政策当前状态"
+    }
+  }
+}

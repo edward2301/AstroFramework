@@ -1,0 +1,60 @@
+// 型号填写模板 · 用法见 templates/README.md
+// ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+//   [ ] code 与文件名一致（toSlug），中英 name 只写型号本体不加前缀
+//   [ ] specs 每条 id/group 与 vertical.json 的 id→group 映射精确一致；featured 数 = keyParamCount
+//   [ ] 数值/单位/编码只录 value；自然语言值加 locales.zh.value；标签在字典 model.spec.<id> 已就位
+//   [ ] 首屏/规格/对比表三处值来自同一 specs（不另填 keyParams/specGroups）
+//   [ ] replacement 指向有效型号、不成环；image 路径 WebP 已放 public/
+//   [ ] seoTitle/seoDescription 中英各自撰写、全站唯一、无占位词
+// ──────────────────────────────────────────────────
+// 标记：[必填] 缺了构建报错 · [可选] 可省略 · [默认] 省略时取此值
+//       [易漏] 不填页面会静默少一块 · [双语] locales.zh 里也要写 · [SEO] 见 seo-copy
+// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/industry/content/data/models/<slug>.json
+
+{
+  // [默认] false；true = 不建路由、不进列表、不能被引用
+  "draft": false,
+  // [必填] 型号编码至少 2 字符；文件名必须等于 toSlug(code)，如 A1 → a1.json
+  "code": "<A1>",
+  // [必填][双语] 只写型号本体（A1），不加「型号 / Model」前缀
+  "name": "<Pressure Sensor>",
+  // [必填] 品类 id（文件名，如 category-a），不是品类显示名
+  "category": "<category-a>",
+  // [必填] 只能 active 或 discontinued
+  "status": "active",
+  // [默认] [] [易漏] 仅停产型号填替代型号 id；不得指向自身或形成 A→B→A 循环
+  "replacement": [],
+  // [参数单源·推荐] 每个参数值只录一次：id/group 必须与 vertical.json 的 schema.model.specs
+  // 映射精确一致；featured 数 = keyParamCount。value 为源语言值，数值/单位/编码只录一次；
+  // 自然语言值（如 Serum / Dewy）加 "locales": { "zh": { "value": "中文值" } }，缺省回落源值。
+  // 标签在 content/dict/domain.json 的 model.spec.<id> / model.specGroup.<id>（en/zh 各译一次）。
+  "specs": [
+    { "id": "<range>", "group": "<performance>", "value": "<0–40 MPa>", "featured": true },
+    { "id": "<accuracy>", "group": "<performance>", "value": "<±0.5% FS>", "featured": true },
+    { "id": "<output>", "group": "<electrical>", "value": "<4–20 mA>", "featured": true },
+    { "id": "<connection>", "group": "<mechanical>", "value": "<G1/2>", "featured": true },
+    { "id": "<ip>", "group": "<mechanical>", "value": "<IP67>", "featured": true }
+  ],
+  // [默认] [] [易漏] 认证数组，如 ["CE", "RoHS"]
+  "certifications": [],
+  // [可选][易漏] 规格书路径（public/ 下）；文件缺失仅告警，但链接不输出
+  "datasheet": "",
+  // [易漏·关键] 固定保留这个 key：无图写空串 ""，补图时把路径填进这里。
+  // 不要删 key、不要另起字段。路径为 public/ 下 WebP，如 /images/models/a1.webp；
+  // 填了但文件不存在 → 构建报错（图片规格见 开发框架设计.md §7.5）
+  "image": "",
+  // [必填][双语][SEO] 只写标题本体，不写品牌后缀（后缀由 buildMeta 补）；
+  // 信息完整独特、全站唯一（无数值长度门槛）；不足时补真实参数，不写虚词
+  "seoTitle": "<按 seo-copy 规则撰写>",
+  // [必填][双语][SEO] 同上，中文独立撰写，不要重复粘贴同一句（无数值长度要求）
+  "seoDescription": "<按 seo-copy 规则撰写>",
+  // [双语] 整块缺失即构建失败；下列必填字段缺一也失败（见 REQUIRED_TRANSLATION）
+  "locales": {
+    "zh": {
+      "name": "<中文型号名>",
+      // [双语][SEO] 中文独立撰写，不复制英文句（无数值长度要求）
+      "seoTitle": "<按 seo-copy 规则撰写>",
+      "seoDescription": "<按 seo-copy 规则撰写>"
+    }
+  }
+}

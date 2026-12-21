@@ -1,0 +1,44 @@
+{
+  "draft": false,
+  "image": "/images/applications/cross-category.webp",
+
+  "name": "Cross-category compatibility",
+  "condition": "F1, A1 and B3 can be installed in the same panel or skid: a Category F device alongside a pressure transmitter and a flow meter. The receiving controller, the process connection and the enclosure rating decide whether the set fits.",
+  "criteria": [
+    "Match the output signal to the controller first: all three units must be accepted by the same input card.",
+    "Then confirm the process connection and the line size on the drawing before ordering.",
+    "Check the enclosure rating against the installation zone; a cabinet unit and a field unit do not share the same limit.",
+    "Record the three model codes together so a later replacement keeps the same compatibility."
+  ],
+  "recommended": [
+    "f1",
+    "a1",
+    "b3"
+  ],
+  "cautions": [
+    "A matching output signal does not guarantee the same supply voltage; check each model page.",
+    "Confirm the enclosure rating of each device against the shared installation environment before combining them.",
+    "Re-check compatibility after any process change, even if the model codes stay the same."
+  ],
+  "seoTitle": "Cross-category compatibility — selection notes",
+  "seoDescription": "Cross-category selection: F1, A1 and B3 in one panel or skid — match the output signal and installation environment, then confirm the connection.",
+  "locales": {
+    "zh": {
+      "name": "跨品类配套核对",
+      "condition": "F1、A1 与 B3 可装在同一控制柜或撬装中：产品F 设备与压力变送器、流量计配套使用。能否成套取决于控制系统输入、过程连接与安装环境。",
+      "criteria": [
+        "先按控制系统核对输出信号：三台设备须能被同一块输入卡接收。",
+        "再核对过程连接与管径，并在图纸上标注后再下单。",
+        "防护等级按安装区域分别确认，柜内仪表与现场仪表不共用同一上限。",
+        "把三个型号编码一并记录，后续替换才不会破坏原有配套关系。"
+      ],
+      "cautions": [
+    "输出信号一致不等于供电电压相同，需逐型号核对。",
+    "组合前需按共用安装环境逐台核对防护等级。",
+        "工艺变更后即使型号编码不变，也需重新核对配套兼容性。"
+      ],
+      "seoTitle": "跨品类配套核对：输出信号与安装环境怎么定",
+      "seoDescription": "跨品类配套选型：F1、A1 与 B3 装在同一控制柜或撬装中时，先核对输出信号与安装环境，再确认过程连接与防护等级是否匹配；逐型号对照参数后再下单更稳妥。"
+    }
+  }
+}

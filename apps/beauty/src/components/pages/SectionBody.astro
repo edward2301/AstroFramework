@@ -1,0 +1,250 @@
+---
+/**
+ * 栏目页主体（应用方向 / 案例 / 指南 / 问答 / 下载 / 认证与质量）。
+ *
+ * 与基准页（首页、产品中心）同一套骨架：section + container + PageHeader，
+ * 标题层级 h1 → h2，内容区给「栏目定位 + 当前状态 + 替代入口」三段，
+ * 集合为空时也不会出现空白页或死路（每条替代入口都是真实内链）。
+ *
+ * 集合有内容后，由各自的路由在此处追加列表渲染。
+ */
+import PageHeader from '../layout/PageHeader.astro';
+import { localizePath, type Locale } from '@astro-framework/core';
+import { ROUTES } from '../../data/routes';
+import { t } from '../../i18n/ui';
+import type { Crumb } from '../../lib/seo/breadcrumb';
+
+interface Props {
+  locale: Locale;
+  crumbs: Crumb[];
+  heading: string;
+  body: { intro: string; current: string };
+  /** 该栏目下的条目；为空时渲染空状态；image 可选，有图才在卡片内渲染 */
+  items: { title: string; meta?: string; href: string; badge?: string; image?: string }[];
+  /** 栏目指标（条目数、覆盖型号数等） */
+  metrics: { value: string; label: string }[];
+  /** 纯文案栏目页：只渲染正文，不套用「集合为空」的空态与相关入口 */
+  textOnly?: boolean;
+}
+
+const { locale, crumbs, heading, body, items, metrics, textOnly = false } = Astro.props;
+const dict = t(locale);
+
+/** 栏目指标并入页头 meta 行（与品类页同一模式），不再单独渲染悬浮指标条 */
+const metaLine = metrics.map((m) => `${m.value} ${m.label}`).join(' · ');
+
+/** 空状态下的替代入口：都是站内真实页面，避免栏目页成为死路 */
+const related = [
+  { href: localizePath(locale, ROUTES.products), label: dict.nav.products },
+  { href: localizePath(locale, ROUTES.certifications), label: dict.section.quality },
+  { href: localizePath(locale, ROUTES.quote), label: dict.nav.quote },
+];
+---
+
+<PageHeader locale={locale} crumbs={crumbs} title={heading} lead={body.intro} meta={metaLine} />
+
+<section class="section">
+  <div class="container">
+    {/* 栏目说明：有列表时同样要出现，否则页面只剩标题与卡片，正文全丢 */}
+    {body.current.trim() !== '' && <p class="section-current">{body.current}</p>}
+
+    {/* 纯文案页（如隐私政策）只有正文，不套用列表空态与相关入口 */}
+    {!textOnly && <div class="section-layout">
+      <div class="section-main">
+        {
+          items.length > 0 ? (
+            <>
+              <h2>{dict.section.items}</h2>
+              <ul class="grid-list items">
+                {items.map((it) => (
+                  <li class="item-card">
+                    {it.image && (
+                      <a href={it.href} class="media-zoom has-media" aria-label={`${dict.category.detailLink} ${it.title}`}>
+                        <img
+                          src={it.image}
+                          alt={it.title}
+                          width="1200"
+                          height="742"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </a>
+                    )}
+                    <div class="item-body">
+                      <div class="item-heading">
+                        <strong>{it.title}</strong>
+                        <a class="item-link" href={it.href}>{dict.category.detailLink}</a>
+                      </div>
+                      {it.meta && <span class="meta">{it.meta}</span>}
+                      {it.badge && <span class="badge">{it.badge}</span>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <h2>{dict.section.statusTitle}</h2>
+              <p class="status">{body.current}</p>
+            </>
+          )
+        }
+      </div>
+
+      <aside class="related aside-panel">
+        <h2>{dict.section.related}</h2>
+        <ul class="links">
+          {related.map((r) => (
+            <li>
+              <a href={r.href}>{r.label} →</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>}
+  </div>
+</section>
+
+<style>
+  /* 栏目说明段：与列表同宽、灰字，读起来像导语而不是正文墙 */
+  .section-current {
+    max-width: 760px;
+    margin: 0 0 var(--space-6);
+    color: var(--color-muted);
+  }
+
+  /* 主栏 + 320px 侧栏；≤1024 单列 */
+  .section-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  .status {
+    max-width: 680px;
+    margin: 0;
+  }
+
+  /* 条目列表：细线瓦片，列宽随容器自适应 */
+  .items {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .item-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    transition: border-color var(--duration-1) var(--ease);
+  }
+
+  /* hover 只换描边颜色：不抬升、不加影、不做蓝色底 */
+  .item-card:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  /* 图片是独立链接：通栏贴边、无自身边框 */
+  .item-card > a.media-zoom {
+    display: block;
+    text-decoration: none;
+  }
+
+  /* 卡片配图通栏贴边：图片是 <a> 的首个子元素、width:100% 直接贴住边框内侧，
+     黄金比由 aspect-ratio 固定不变；文字另起 .item-body 承担内边距 */
+  .items img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.618;
+    object-fit: cover;
+    background: var(--color-sunken);
+  }
+
+  .item-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-2);
+    padding: var(--space-5);
+  }
+
+  .item-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .item-link {
+    flex-shrink: 0;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--color-link);
+    text-decoration: none;
+  }
+
+  .item-link:hover {
+    color: var(--color-link-hover);
+  }
+
+  .items strong {
+    font-size: var(--fs-body);
+    color: var(--color-ink);
+    line-height: 1.4;
+  }
+
+  .items .meta {
+    font-size: var(--fs-sm);
+    color: var(--color-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .items .badge {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  /* 侧栏样式走全局 .aside-panel；这里只保留标题与链接的排版 */
+  .related h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .links li {
+    border-top: 1px solid var(--color-border-soft);
+  }
+
+  .links a {
+    display: block;
+    padding: var(--space-3) 0;
+    font-size: var(--fs-sm);
+    color: var(--color-link);
+  }
+
+  .links a:hover {
+    color: var(--color-link-hover);
+  }
+
+  @media (max-width: 1024px) {
+    .section-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+</style>

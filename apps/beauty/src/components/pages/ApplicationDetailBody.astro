@@ -1,0 +1,94 @@
+---
+/**
+ * 应用方向详情主体。
+ *
+ * 正文数据来自应用条目（经 applicationView 按语言回落），
+ * 适用型号链接指向型号详情页。本组件不含取数与 SEO 装配。
+ */
+import PageHeader from '../layout/PageHeader.astro';
+import DetailLayout from '../layout/DetailLayout.astro';
+import SectionTitle from '../layout/SectionTitle.astro';
+import ModelLinkList from '../catalog/ModelLinkList.astro';
+import { t } from '../../i18n/ui';
+import { relatedGroups } from '../../lib/pages/related';
+import type { Locale } from '@astro-framework/core';
+import type { Crumb } from '../../lib/seo/breadcrumb';
+import type { DetailRelatedLinks } from '../../lib/pages/render.ts';
+
+interface Props {
+  locale: Locale;
+  crumbs: Crumb[];
+  application: {
+    name: string;
+    condition: string;
+    criteria: string[];
+    cautions: string[];
+  };
+  models: { id: string; categoryId: string; code: string; name: string }[];
+  detailRelated: DetailRelatedLinks;
+}
+
+const { locale, crumbs, application, models, detailRelated } = Astro.props;
+const dict = t(locale);
+const groups = relatedGroups(detailRelated, locale);
+---
+
+<PageHeader locale={locale} crumbs={crumbs} title={application.name} />
+
+<section class="section">
+  <div class="container">
+    <DetailLayout>
+      <div class="stack">
+        <p class="intro">{application.condition}</p>
+
+        <div>
+          <SectionTitle title={dict.detail.criteria} />
+          <ul class="points">
+            {application.criteria.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+
+        {
+          application.cautions.length > 0 && (
+            <div>
+              <SectionTitle title={dict.detail.cautions} />
+              <ul class="points points--muted">
+                {application.cautions.map((c) => (
+                  <li>{c}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+
+      <div slot="aside">
+        <p class="aside-title">{dict.detail.recommendedModels}</p>
+        <ModelLinkList locale={locale} models={models} />
+      </div>
+    </DetailLayout>
+  </div>
+</section>
+
+{
+  groups.length > 0 && (
+    <section class="section band">
+      <div class="container">
+        <SectionTitle title={dict.section.related} />
+        <div class="related-groups">
+          {groups.map((g) => (
+            <section class="related-group">
+              <h3>{g.title}</h3>
+              <ul class="related">
+                {g.items.map((item) => (
+                  <li><a href={item.href}>{item.label}</a></li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+

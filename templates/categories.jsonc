@@ -1,0 +1,66 @@
+// 品类填写模板 · 用法见 templates/README.md
+// ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+//   [ ] name/intro 中英齐全；intro 至少配置要求字数、有信息量不空泛
+//   [ ] comparisonParams 是稳定参数 ID（语言中性），每个都被本品类型号 specs 覆盖
+//   [ ] selectionPoints 解释参数如何影响决策，不是通用营销段落
+//   [ ] purchaseInfo 写真实商务政策（moq/leadTime/payment），不编造
+//   [ ] image 路径 WebP 已放 public/；seoTitle/seoDescription 中英各自撰写
+// ──────────────────────────────────────────────────
+// 标记：[必填] / [可选] / [默认] / [易漏] / [双语] / [SEO]，见 README.md
+// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/industry/content/data/categories/<id>.json
+
+{
+  // [默认] false；true = 不建路由、不进列表、不能被引用
+  "draft": false,
+  // [必填][双语] 品类显示名
+  "name": "<压力变送器>",
+  // [必填][双语] 源语言至少 300 字、译文至少 150 字（按字符数）
+  "intro": "<品类介绍，至少 300 字；首页卡片只取前 80 字，首句要能独立成句>",
+  // [可选][易漏] 品类封面图；无图则「关于品类」从图文行退化成纯文字段落。
+  // public/ 下 WebP，如 /images/categories/category-a.webp
+  "image": "",
+  // [必填][语言中性] 5–7 项，对比表横向维度，填稳定参数 ID（与型号 specs.id 对应）。
+  // 语言中性：en/zh 都写同一组 ID；列标题从字典 model.spec.<id> 取，单元格从 specs 按 id 取值。
+  // 写了型号 specs 里不存在的 id 时对应单元格渲染 —（构建不报错，最易踩的坑）。
+  "comparisonParams": ["<range>", "<accuracy>", "<output>", "<connection>", "<ip>"],
+  // [默认] [] [易漏] 选型要点；无则页头深色带里的选型列表消失
+  "selectionPoints": [],
+  // [必填][双语] 采购信息
+  "purchaseInfo": {
+    // [必填][双语] 最小起订量
+    "moq": "<1 台>",
+    // [必填][双语] 交货期
+    "leadTime": "<2–3 周>",
+    // [必填][双语] 付款方式
+    "payment": "<T/T, L/C>",
+    // [默认] [] 认证数组，如 ["CE", "RoHS"]；无则采购信息显示 —
+    "certifications": []
+  },
+  // [默认] 100 [易漏] 导航/列表排序号，数字越小越靠前
+  "order": 100,
+  // [必填][双语][SEO] 只写本体，不写品牌后缀；信息完整独特、全站唯一（无数值长度门槛）
+  "seoTitle": "<按 seo-copy 规则撰写>",
+  // [必填][双语][SEO] 同上，信息完整独特、全站唯一（无数值长度门槛），不要复制英文句
+  "seoDescription": "<按 seo-copy 规则撰写>",
+  // [双语] 整块缺失即构建失败；必填字段见 REQUIRED_TRANSLATION
+  "locales": {
+    "zh": {
+      "name": "<中文品类名>",
+      // [双语] 至少 150 字
+      "intro": "<中文品类介绍，至少 150 字>",
+      // [语言中性] 5–7 项稳定参数 ID，与顶层 comparisonParams 完全相同（en/zh 不翻译）
+      "comparisonParams": ["<range>", "<accuracy>", "<output>", "<connection>", "<ip>"],
+      "selectionPoints": [],
+      // [双语][可选] 子字段可缺省回落英文
+      "purchaseInfo": {
+        "moq": "<中文最小起订量>",
+        "leadTime": "<中文交货期>",
+        "payment": "<中文付款方式>",
+        "certifications": []
+      },
+      // [双语][SEO] 中文独立撰写，信息完整独特（无数值长度门槛）
+      "seoTitle": "<按 seo-copy 规则撰写>",
+      "seoDescription": "<按 seo-copy 规则撰写>"
+    }
+  }
+}

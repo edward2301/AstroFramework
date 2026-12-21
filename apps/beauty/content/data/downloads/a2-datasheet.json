@@ -1,0 +1,16 @@
+{
+  "draft": false,
+  "image": "/images/downloads/a2-datasheet.webp",
+  "title": "A2 — product sheet",
+  "docType": "datasheet",
+  "version": "v1.3",
+  "updated": "2026-07-13",
+  "model": "a2",
+  "gated": false,
+  "file": "/downloads/a2-datasheet.pdf",
+  "locales": {
+    "zh": {
+      "title": "A2 产品资料"
+    }
+  }
+}

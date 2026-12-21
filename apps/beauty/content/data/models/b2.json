@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "B2",
+  "name": "B2 Smooth conditioner",
+  "category": "category-b",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Conditioner",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "护发素"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "200 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "Dry hair",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "干性发质"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Satin",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "柔缎光泽"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Ceramide complex",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "神经酰胺复合物"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/b2.webp",
+  "seoTitle": "B2 Conditioner for dry hair — 200 ml",
+  "seoDescription": "B2 is a conditioner in haircare with 200 ml pack size, dry hair suitability and ceramide complex as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "B2 顺滑护发素",
+      "seoTitle": "B2 conditioner — 200 ml，干性发质适用",
+      "seoDescription": "B2 是护发系列的护发素，规格 200 ml，适用于干性发质，核心成分为神经酰胺复合物。本页列出完整参数与采购信息。"
+    }
+  }
+}

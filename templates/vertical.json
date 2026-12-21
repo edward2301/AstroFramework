@@ -1,0 +1,79 @@
+{
+  "id": "<industry-id>",
+  "schema": {
+    "model": {
+      "keyParamCount": 5,
+      "factFields": [
+        { "key": "certifications", "labelKey": "model.certifications", "kind": "chips" }
+      ],
+      // [参数单源] 稳定参数 ID 清单：id 与型号 specs.id 对应；group 取下方 specGroups。
+      // 取值填这里，结构由 config-schema.ts 定义。
+      "specs": [
+        { "id": "<range>", "group": "<performance>" },
+        { "id": "<accuracy>", "group": "<performance>" }
+      ],
+      // [参数单源] 分组展示顺序；分组标题在 content/dict/domain.json 的 model.specGroup.<id>
+      "specGroups": ["<performance>", "<electrical>"]
+    },
+    "category": {
+      "introMin": 300,
+      "introMinTranslated": 150,
+      "comparison": { "min": 5, "max": 7 }
+    },
+    "application": { "recommended": { "min": 2, "max": 5 } },
+    "about": { "sectionsMin": 2 },
+    "enums": {
+      "modelStatus": { "active": true, "discontinued": true },
+      "discontinuedValue": "discontinued",
+      "faqCluster": { "selection": true, "params": true, "install": true, "troubleshoot": true },
+      "docType": { "datasheet": true, "manual": true, "drawing": true, "certificate": true }
+    },
+    "requiredTranslation": {
+      "categories": ["name", "intro", "seoTitle", "seoDescription"],
+      "models": ["name", "seoTitle", "seoDescription"],
+      "applications": ["name", "condition", "criteria", "seoTitle", "seoDescription"],
+      "cases": ["title", "background", "requirements", "selection", "seoTitle", "seoDescription"],
+      "about": ["responseValue", "responseLabel", "sections"]
+    }
+  },
+  "conditions": {
+    "dimensions": [
+      {
+        "id": "<dimension-id>",
+        "keyAliases": ["<Param Name>"],
+        "values": ["<bucket-a>", "<bucket-b>"],
+        "image": "/images/conditions/<dimension-id>.webp",
+        "labelKey": "conditions.dimensions.<dimension-id>",
+        "rules": [
+          { "pattern": "<regex-source>", "bucket": "<bucket-a>" },
+          { "pattern": "<regex-source>", "bucket": "<bucket-b>" }
+        ]
+      }
+    ],
+    "overrides": {}
+  },
+  "sections": {
+    "/applications/": {
+      "collection": "applications",
+      "fields": { "title": "name", "meta": "condition", "image": "image" },
+      "href": { "kind": "detail", "detailPath": "application" },
+      "metrics": [
+        { "label": { "kind": "heading" }, "value": { "kind": "count" } },
+        { "label": { "kind": "dict", "key": "section.modelsCovered" }, "value": { "kind": "unique", "field": "recommended" } }
+      ]
+    }
+  },
+  "seo": {
+    "keywordOwnership": {
+      "home": { "owns": [], "forbidden": [] },
+      "products": { "owns": [], "forbidden": [] }
+    }
+  },
+  "migrations": [],
+  "placeholders": [],
+  "features": {
+    "conditions": true,
+    "statusFilter": true,
+    "replacements": true
+  }
+}

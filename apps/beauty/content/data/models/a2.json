@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "A2",
+  "name": "A2 Barrier cream",
+  "category": "category-a",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Cream",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "面霜"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "50 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "Dry skin",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "干性肤质"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Satin",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "柔缎光泽"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Ceramide complex",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "神经酰胺复合物"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/a2.webp",
+  "seoTitle": "A2 Cream for dry skin — 50 ml",
+  "seoDescription": "A2 is a cream in skincare with 50 ml pack size, dry skin suitability and ceramide complex as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "A2 屏障面霜",
+      "seoTitle": "A2 cream — 50 ml，干性肌肤适用",
+      "seoDescription": "A2 是护肤系列的面霜，规格 50 ml，适用于干性肌肤，核心成分为神经酰胺复合物。本页列出完整参数与采购信息。"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "draft": false,
+  "image": "/images/cases/multi-site.webp",
+  "title": "Regional rollout of a standard skincare range",
+  "background": "Two regional distributors had separate skincare assortments, which made packaging and training inconsistent.",
+  "requirements": [
+    "One documented specification per model.",
+    "Consistent pack sizes across the range.",
+    "Clear lead time for repeat orders."
+  ],
+  "selection": "Models were selected by format and pack size first, then checked for suitability and ingredient consistency.",
+  "config": [
+    "a1",
+    "a2"
+  ],
+  "results": [
+    "Fewer unique pack sizes to stock.",
+    "One document set for the whole range.",
+    "Repeat orders confirmed against the same specification."
+  ],
+  "date": "2026-07-10",
+  "seoTitle": "Regional rollout of a standard skincare range — range decision note",
+  "seoDescription": "Regional rollout of a standard skincare range: requirements, model configuration and measured results for a documented beauty range rollout.",
+  "locales": {
+    "zh": {
+      "title": "多区域护肤系列统一上市",
+      "background": "多区域护肤系列统一上市：渠道需要统一规格与文件，以减少包装和培训差异。",
+      "requirements": [
+        "每个型号一套规格文件。",
+        "全系列包装规格一致。",
+        "复购供货周期清晰。"
+      ],
+      "selection": "先按形态与规格筛选型号，再核对适用对象与成分一致性。",
+      "results": [
+        "减少需要库存的包装规格。",
+        "全系列共用一套文件。",
+        "复购按同一规格确认。"
+      ],
+      "seoTitle": "多区域护肤系列统一上市：系列配置与结果",
+      "seoDescription": "多区域护肤系列统一上市的需求、型号配置与结果记录，说明如何在统一规格与文件的同时完成 Beauty 系列交付。"
+    }
+  }
+}

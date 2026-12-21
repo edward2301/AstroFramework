@@ -1,0 +1,14 @@
+{
+  "name": "@astro-framework/core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./app-registry": "./src/app-registry.ts",
+    "./industry-loader": "./src/industry-loader.ts"
+  },
+  "peerDependencies": {
+    "astro": "^7.5.1"
+  }
+}

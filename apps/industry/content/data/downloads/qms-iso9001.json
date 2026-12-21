@@ -1,0 +1,16 @@
+{
+  "draft": false,
+  "image": "/images/downloads/qms-iso9001.webp",
+
+  "title": "Quality management — ISO 9001 certificate",
+  "docType": "certificate",
+  "version": "v1.0",
+  "updated": "2026-10-02",
+  "gated": true,
+  "file": "/downloads/qms-iso9001.pdf",
+  "locales": {
+    "zh": {
+      "title": "质量管理体系 — ISO 9001 证书"
+    }
+  }
+}

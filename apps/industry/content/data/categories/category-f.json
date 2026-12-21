@@ -1,0 +1,59 @@
+{
+  "draft": false,
+  "name": "Category F",
+  "intro": "Category F is the sixth instrument family in this catalog. It follows the same documentation pattern as the other families: one page per standard model carrying the five decisive parameters, dimensional drawings, wiring details and a datasheet. Use this family for devices that sit alongside pressure, flow, level and temperature instruments in the same panel or skid, where the receiving controller and the installation environment are the two constraints that decide compatibility. The comparison table is driven by the key parameters on each model page, so adding a model automatically fills a row.",
+  "image": "/images/categories/category-f.webp",
+  "comparisonParams": [
+    "range",
+    "accuracy",
+    "output",
+    "connection",
+    "ip"
+  ],
+  "selectionPoints": [
+    "Start from the duty point: the range you need sets the measuring scale.",
+    "Then match accuracy and output to what your control system accepts.",
+    "Finally confirm the connection and IP rating suit the installation site."
+  ],
+  "purchaseInfo": {
+    "moq": "10 units",
+    "leadTime": "15–20 days",
+    "payment": "T/T 30% deposit, balance before shipment",
+    "certifications": [
+      "CE",
+      "RoHS"
+    ]
+  },
+  "order": 60,
+  "seoTitle": "Category F: Model Range, Parameters and Selection",
+  "seoDescription": "Category F standard models: compare the five decisive parameters, review dimensional drawings, and match the output signal to the installation environment.",
+  "locales": {
+    "zh": {
+      "name": "产品F",
+      "intro": "产品F 是本目录的第六个仪表品类。它沿用其他品类的文档结构：每个标准型号一页，列出五项关键参数、尺寸图、接线说明与规格书，便于与压力、流量、液位和温度仪表在同一控制柜或撬装中配套使用。选型时先确认控制系统能接收的输出信号，再按现场安装环境核对防护等级与过程连接。对比表由型号页的关键参数驱动，新增型号会自动填充一行。",
+      "comparisonParams": [
+        "range",
+        "accuracy",
+        "output",
+        "connection",
+        "ip"
+      ],
+      "selectionPoints": [
+        "先确定工况点：所需量程决定量程档位。",
+        "再按精度与输出匹配控制系统。",
+        "最后确认接口与防护等级能否适配现场。"
+      ],
+      "purchaseInfo": {
+        "moq": "10 台",
+        "leadTime": "15–20 天",
+        "payment": "电汇，30% 定金，余款发货前付清",
+        "certifications": [
+          "CE",
+          "RoHS"
+        ]
+      },
+      "seoTitle": "产品F 选型：参数、图纸与安装环境怎么核对",
+      "seoDescription": "产品F 选型要点：先按工况核对五项关键参数与量程余量，再对照尺寸图与接线说明，最后核对输出信号与防护等级是否匹配现场环境；逐型号对比后再下单更稳妥。"
+    }
+  }
+}

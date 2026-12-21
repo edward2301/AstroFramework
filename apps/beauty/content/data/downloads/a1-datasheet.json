@@ -1,0 +1,16 @@
+{
+  "draft": false,
+  "image": "/images/downloads/a1-datasheet.webp",
+  "title": "A1 — product sheet",
+  "docType": "datasheet",
+  "version": "v1.0",
+  "updated": "2026-07-10",
+  "model": "a1",
+  "gated": false,
+  "file": "/downloads/a1-datasheet.pdf",
+  "locales": {
+    "zh": {
+      "title": "A1 产品资料"
+    }
+  }
+}

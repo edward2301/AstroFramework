@@ -1,0 +1,43 @@
+{
+  "draft": false,
+  "image": "/images/cases/oem-batch.webp",
+  "title": "Private-label haircare launch",
+  "background": "A retailer needed a three-product haircare launch with one label system and a single documentation set.",
+  "requirements": [
+    "One documented specification per model.",
+    "Consistent pack sizes across the range.",
+    "Clear lead time for repeat orders."
+  ],
+  "selection": "Models were selected by format and pack size first, then checked for suitability and ingredient consistency.",
+  "config": [
+    "b1",
+    "b2"
+  ],
+  "results": [
+    "Fewer unique pack sizes to stock.",
+    "One document set for the whole range.",
+    "Repeat orders confirmed against the same specification."
+  ],
+  "date": "2026-07-10",
+  "seoTitle": "Private-label haircare launch — range decision note",
+  "seoDescription": "Private-label haircare launch: requirements, model configuration and measured results for a documented beauty range rollout.",
+  "locales": {
+    "zh": {
+      "title": "自有品牌护发系列上市",
+      "background": "自有品牌护发系列上市：渠道需要统一规格与文件，以减少包装和培训差异。",
+      "requirements": [
+        "每个型号一套规格文件。",
+        "全系列包装规格一致。",
+        "复购供货周期清晰。"
+      ],
+      "selection": "先按形态与规格筛选型号，再核对适用对象与成分一致性。",
+      "results": [
+        "减少需要库存的包装规格。",
+        "全系列共用一套文件。",
+        "复购按同一规格确认。"
+      ],
+      "seoTitle": "自有品牌护发系列上市：系列配置与结果",
+      "seoDescription": "自有品牌护发系列上市的需求、型号配置与结果记录，说明如何在统一规格与文件的同时完成 Beauty 系列交付。"
+    }
+  }
+}

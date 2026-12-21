@@ -1,0 +1,18 @@
+---
+/**
+ * 首页。路径无动态段，因此不需要 getStaticPaths —— 路由输入直接取页面条目
+ * （`pageRoutes('home')` 过滤出本语言那一条），不在文件里写死 pageId。
+ */
+import PageShell from '../layouts/PageShell.astro';
+import HomeBody from '../components/pages/HomeBody.astro';
+import { isDefaultLocale, pageRoutes } from '../lib/pages/routes';
+import { loadPage, type PageInput } from '../lib/pages/render';
+
+const entry = pageRoutes('home').find((route) => isDefaultLocale(route.locale));
+if (!entry) throw new Error('[route] 未登记首页条目');
+
+const page = await loadPage(entry.props as PageInput);
+if (page.body !== 'home') throw new Error(`[route] 首页版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><HomeBody {...page.bodyProps} /></PageShell>

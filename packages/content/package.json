@@ -1,0 +1,9 @@
+{
+  "name": "@astro-framework/content",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./schema": "./schema.ts"
+  }
+}

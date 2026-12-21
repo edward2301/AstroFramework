@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "A5",
+  "name": "A5 Calming gel",
+  "category": "category-a",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Gel",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "凝胶"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "50 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "Sensitive skin",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "敏感肤质"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Natural",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "自然质感"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Niacinamide",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "烟酰胺"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/a5.webp",
+  "seoTitle": "A5 Gel for sensitive skin — 50 ml",
+  "seoDescription": "A5 is a gel in skincare with 50 ml pack size, sensitive skin suitability and niacinamide as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "A5 舒缓凝胶",
+      "seoTitle": "A5 gel — 50 ml，敏感肌肤适用",
+      "seoDescription": "A5 是护肤系列的凝胶，规格 50 ml，适用于敏感肌肤，核心成分为烟酰胺。本页列出完整参数与采购信息。"
+    }
+  }
+}

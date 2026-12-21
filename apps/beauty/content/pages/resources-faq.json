@@ -1,0 +1,36 @@
+{
+  "path": "/resources/faq/",
+  "layout": "section",
+  "nav": {
+    "footer": {
+      "column": "resources",
+      "order": 20,
+      "label": {
+        "en": "FAQ",
+        "zh": "常见问题"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Beauty FAQ — Specs, Ordering and Support",
+      "description": "Answers on beauty product specifications, ordering, lead times and after-sales support, maintained by our technical sales team."
+    },
+    "zh": {
+      "title": "常见问题 — Beauty 规格、订购与售后支持",
+      "description": "汇总关于 Beauty 规格解读、订购流程、交货周期与售后支持的常见问题，由技术销售团队维护，未覆盖的问题可直接来信。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "Frequently Asked Questions",
+      "intro": "Common questions on beauty specifications, ordering, lead times and after-sales support.",
+      "current": "If your question is not covered, send it to our sales team with the model code and channel."
+    },
+    "zh": {
+      "heading": "常见问题",
+      "intro": "关于 Beauty 规格、订购、供货周期与售后的常见问题。",
+      "current": "若问题未覆盖，请把型号编码与渠道信息发给销售团队。"
+    }
+  }
+}

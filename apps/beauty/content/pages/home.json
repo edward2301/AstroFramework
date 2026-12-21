@@ -1,0 +1,14 @@
+{
+  "path": "/",
+  "layout": "home",
+  "seo": {
+    "en": {
+      "title": "Beauty Products for OEM and Distributor Sourcing",
+      "description": "Standard-model beauty and personal care products with documented formulas, format and volume options, and private-label support for distributor sourcing."
+    },
+    "zh": {
+      "title": "Beauty 标准品目录 — OEM 与经销采购",
+      "description": "提供护肤、护发、身体护理、香氛与彩妆等标准型号 Beauty 产品目录，含形态、规格、成分与授权资料，面向经销商与自有品牌采购选型。"
+    }
+  }
+}

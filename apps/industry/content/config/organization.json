@@ -1,0 +1,46 @@
+{
+  "name": "HSYX Industrial Co., Ltd.",
+  "legalName": "HSYX Industrial Co., Ltd.",
+  "logo": "/logo.png",
+  "foundingDate": "2008",
+  "certifications": [
+    "CE",
+    "RoHS"
+  ],
+  "qualityFacts": [
+    "CE / RoHS status marked on every model",
+    "Inspection records issued per batch and shipped with the goods",
+    "Declarations of conformity and test reports per model, with version numbers"
+  ],
+  "description": "Manufacturer of standard-model industrial components for OEM and distributor sourcing worldwide.",
+  "address": {
+    "street": "68 Industrial Park Road",
+    "city": "Ningbo",
+    "region": "Zhejiang",
+    "postalCode": "315000",
+    "country": "CN"
+  },
+  "contactPoint": {
+    "telephone": "+86-574-0000-0000",
+    "contactType": "sales",
+    "email": "hsyx_com@foxmail.com"
+  },
+  "sameAs": [],
+  "locales": {
+    "zh": {
+      "description": "专业生产标准型号工业部件，面向全球 OEM 与经销商供货，提供完整规格、安装尺寸与替代型号指引。",
+      "qualityFacts": [
+        "全系型号标注 CE / RoHS 合规状态",
+        "逐批出厂检验，检验记录随货可查",
+        "合格声明与检验报告按型号出具，带版本号"
+      ],
+      "address": {
+        "street": "工业园路 68 号",
+        "city": "宁波市",
+        "region": "浙江省",
+        "postalCode": "315000",
+        "country": "CN"
+      }
+    }
+  }
+}

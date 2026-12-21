@@ -1,0 +1,15 @@
+{
+  "draft": false,
+  "image": "/images/downloads/qms-iso9001.webp",
+  "title": "Quality system — ISO 22716 overview",
+  "docType": "manual",
+  "version": "v3.3",
+  "updated": "2026-09-21",
+  "gated": false,
+  "file": "/downloads/qms-iso9001.pdf",
+  "locales": {
+    "zh": {
+      "title": "质量体系 — ISO 22716 说明"
+    }
+  }
+}

@@ -1,0 +1,669 @@
+@import './tokens.css';
+
+/* ---------- reset / base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+summary {
+  cursor: pointer;
+}
+
+img,
+picture,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: var(--space-6) 0;
+}
+
+/* ---------- type ---------- */
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-4);
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+/* 高端护肤调性：标题走衬线栈，正文保持无衬线 */
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  letter-spacing: var(--ls-tight);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  font-weight: 600;
+  letter-spacing: var(--ls-tight);
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+  font-weight: 600;
+  letter-spacing: var(--ls-h3);
+}
+
+h4 {
+  font-size: var(--fs-h4);
+  line-height: var(--lh-heading);
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 var(--space-4);
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+}
+
+/* ---------- links ---------- */
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+  transition: color var(--duration-1) var(--ease);
+}
+
+a:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/*
+ * 正文里的行内链接不能只靠颜色区分（WCAG 1.4.1）。
+ * 作用域严格限定在 Markdown 正文与内页正文的文本流元素下、且无 class 的链接：
+ * 主导航、面包屑、卡片、按钮、页脚、分页控件都不在命中范围内。
+ */
+:is(
+  .prose :where(p, li, dd, blockquote, figcaption, td),
+  main .container :where(p, dd, blockquote, figcaption, td)
+) > a[href]:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-action-soft);
+}
+
+/* 键盘焦点：Tab 到链接/按钮/箭头/页码时的可见描边（鼠标点击不显示） */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* ---------- tables ---------- */
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+caption {
+  text-align: left;
+  font-size: var(--fs-sm);
+  color: var(--color-muted);
+  padding: 0 0 var(--space-3);
+}
+
+/* ---------- layout ---------- */
+
+/*
+ * 全宽流式：容器上限 1920px，边距由 --gutter 控制。
+ * 背景色带必须挂在 <section> 上，不能挂进 .container，否则会被 1920 截断。
+ */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.container-narrow {
+  max-width: var(--container-narrow);
+}
+
+/* 板块节奏：桌面 80px 上限，移动端由 token 自动降到 48px */
+.section {
+  padding: var(--space-section) 0;
+}
+
+/* 米白通栏色带：标出支撑性/次要内容（品类说明、相关产品、按肤质选购等），
+   与暖白正文、暖墨 CtaBand 构成「暖白 → 米白 → 暖墨」的底色节奏 */
+.band {
+  background: var(--color-subtle);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* band 自带顶线 + 48px 上留白，内部首个 SectionTitle 不再画顶线，
+   否则两条 1px 线夹一段空白像渲染残留（首页/品类/型号页 band 同构） */
+.band > .container > .section-title {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* 侧栏/次要面板：浅灰底 + 细线，区分于白底正文（详情页相关栏、栏目页相关入口） */
+.aside-panel {
+  background: var(--color-subtle);
+  border: 1px solid var(--color-border);
+  padding: var(--space-5);
+}
+
+/*
+ * PageHeader 自带 32px 下内边距，其后的首个内容区不再叠加
+ * --space-section 的 56–112px 上边距；上边距收紧为 24px。
+ * 首个板块标题（.section-title:first-child）同时去掉自己的分隔线与上内边距：
+ * 页头深色带本身已完成分隔，两条细线夹一块空白会像渲染残留。
+ * 页尾的 .section 底边距不受影响。
+ */
+.page-header + .section {
+  padding-top: var(--space-5);
+}
+
+.page-header + .section .section-title:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* 首页深色 hero 之后的同款处理：收紧上边距 + 首标题去线（hero 深色带本身即分隔） */
+.hero + .section {
+  padding-top: var(--space-5);
+}
+
+.hero + .section .section-title:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* 同理：停产型号页的通知条紧跟页头时去掉顶线，避免双线夹空白 */
+.page-header + .section .notice:first-child {
+  border-top: 0;
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.span-1 { grid-column: span 1 / span 1; }
+.span-2 { grid-column: span 2 / span 2; }
+.span-3 { grid-column: span 3 / span 3; }
+.span-4 { grid-column: span 4 / span 4; }
+.span-5 { grid-column: span 5 / span 5; }
+.span-6 { grid-column: span 6 / span 6; }
+.span-7 { grid-column: span 7 / span 7; }
+.span-8 { grid-column: span 8 / span 8; }
+.span-9 { grid-column: span 9 / span 9; }
+.span-10 { grid-column: span 10 / span 10; }
+.span-11 { grid-column: span 11 / span 11; }
+.span-12 { grid-column: span 12 / span 12; }
+
+.prose {
+  max-width: var(--measure);
+}
+
+/* 型号编码 / 数据编号：全站唯一等宽工具 */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- 详情页复用片段 ---------- */
+
+/*
+ * 应用 / 案例 / 指南 / 问答四个详情页（及品类页选型要点）共用的排版片段。
+ * 类名是组件间的公共契约：改名需同步所有使用方（见各 *DetailBody.astro）。
+ */
+
+/* 正文纵向节奏 */
+.stack {
+  display: grid;
+  gap: var(--space-8);
+}
+
+/* 首段：日期行 + 导语 */
+.lede {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* 导语段 */
+.intro {
+  margin: 0;
+  max-width: var(--measure-lead);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+/* 日期 / 更新日期行（与 .mono 连用保持等宽） */
+.detail-meta {
+  margin: 0;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* 侧栏分组标题 */
+.aside-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* 要点细线列表：实心方块标记 + 上下细线，无彩色底 */
+.points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.points li {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+.points li::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-top: 0.5em;
+  background: var(--color-data);
+}
+
+.points li:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.points--muted li {
+  color: var(--color-muted);
+}
+
+/* 相关区分组：型号页与四类详情页共用，提升为全局类避免各写一份 scoped 样式。
+   auto-fit 网格，组标题小号大写，条目按细线行排列。 */
+.related-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-6) var(--space-7);
+}
+
+.related-group {
+  min-width: 0;
+}
+
+.related-group h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.related {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.related li {
+  border-top: 1px solid var(--color-border);
+}
+
+.related a {
+  display: block;
+  padding: var(--space-3) 0;
+  font-size: var(--fs-sm);
+}
+
+/* ---------- 共享列表工具 ---------- */
+
+/*
+ * 卡片网格与 chip 列表的公共 reset。全局类与原 class 成对出现
+ * （如 `class="grid-list tile-grid"`），各自的 template-columns / gap /
+ * 修饰规则仍留在组件作用域里。
+ */
+
+/* 列表型卡片网格的 reset（tile-grid / card-grid / app-grid / items / metrics） */
+.grid-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+/* chip 横排列表的 reset（cert-chips / sibling-chips） */
+.chip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* 型号编码 + 名称的公共字重与颜色；字号/行高由使用方按语境补充 */
+.model-code {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.model-name {
+  color: var(--color-muted);
+}
+
+/* ---------- components ---------- */
+
+/* 按钮：全站唯一一套；局部样式一律删除 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background var(--duration-1) var(--ease),
+    border-color var(--duration-1) var(--ease),
+    color var(--duration-1) var(--ease);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--color-action);
+  color: #fff;
+}
+
+.btn--primary:hover {
+  background: var(--color-action-hover);
+  color: #fff;
+}
+
+.btn--secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.btn--secondary:hover {
+  background: var(--color-subtle);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--color-link);
+}
+
+.btn--ghost:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+
+.btn--on-dark {
+  background: transparent;
+  border-color: var(--color-on-dark-muted);
+  color: var(--color-on-dark);
+}
+
+.btn--on-dark:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.btn--sm {
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.btn--lg {
+  min-height: 48px;
+  padding: 0 24px;
+}
+
+/* 卡片：统一容器，hover 行为由调用方决定 */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--card-padding, var(--space-5));
+  box-shadow: var(--shadow-sm);
+}
+
+/* 图片 hover 动效：容器裁切 + 图片轻微放大。
+   只用于卡片图 / 图文行 / 详情主图；密集表格缩略图不套用。
+   比例仍由 aspect-ratio:1.618 + object-fit:cover 锁定，缩放只作用于容器内部。 */
+.media-zoom {
+  overflow: hidden;
+}
+
+.media-zoom img {
+  transition: transform var(--duration-2) var(--ease);
+}
+
+.media-zoom:hover img {
+  transform: scale(1.04);
+}
+
+/* 徽标 / 标签 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-xs);
+  color: var(--color-muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+}
+
+/* 数据表：表头小号大写、行分隔、数字对齐 */
+.data-table th,
+.data-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.data-table thead th {
+  background: var(--color-subtle);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.data-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 规格表：行内键值对；标签列固定更窄，数据更密 */
+.spec-table th,
+.spec-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.spec-table th[scope='row'] {
+  width: 34%;
+  color: var(--color-muted);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+}
+
+/* 横向滚动容器：表格只在内部滚，页面不溢出 */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* 表内横滚提示的排版；显示与否（display）由各页面自己的媒体查询决定 */
+.table-hint {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--color-muted);
+}
+
+/* 表单字段 */
+.field {
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 16px; /* 防 iOS 聚焦缩放 */
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.field-error {
+  margin-top: var(--space-1);
+  font-size: var(--fs-xs);
+  color: var(--color-danger);
+}
+
+/* ---------- a11y / motion ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: var(--space-4);
+  top: var(--space-4);
+  background: var(--color-bg);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  z-index: var(--z-skip);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

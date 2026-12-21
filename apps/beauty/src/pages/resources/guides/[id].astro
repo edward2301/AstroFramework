@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../../layouts/PageShell.astro';
+import GuideDetailBody from '../../../components/pages/GuideDetailBody.astro';
+import { guideRoutes, isDefaultLocale, lastSegment } from '../../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  (await guideRoutes())
+    .filter((route) => isDefaultLocale(route.locale))
+    .map((route) => ({ params: { id: lastSegment(route.path) }, props: route.props }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+if (page.body !== 'guide') throw new Error(`[route] 指南详情版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><GuideDetailBody {...page.bodyProps} /></PageShell>

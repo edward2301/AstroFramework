@@ -1,0 +1,575 @@
+---
+/**
+ * 站点头部。
+ * 数据由 BaseLayout 传入（label 与 href 已按当前语言处理好），组件本身不取数。
+ */
+import { SITE } from '../../data/site';
+import { ROUTES } from '../../data/routes';
+import { t } from '../../i18n/ui';
+import type { MainNavItem } from '../../lib/nav';
+import {
+  LOCALES,
+  LOCALE_LABELS,
+  LOCALE_META,
+  localizePath,
+  switchLocalePath,
+  type Locale,
+} from '@astro-framework/core';
+
+interface Props {
+  locale: Locale;
+  /** 主导航项，已按语言处理并排好序（见 lib/nav.ts） */
+  items: MainNavItem[];
+  categories: { label: string; href: string }[];
+  /** 覆盖切换目标；未传则停留在当前页面的对应语言版本 */
+  switchPath?: string;
+  /**
+   * solid（默认）：白底吸顶，用于内页；
+   * overlay：透明浮层盖在深色 hero 上，白字——参考站首页的做法。
+   */
+  variant?: 'solid' | 'overlay';
+}
+
+const { locale, items: navItems, categories, switchPath, variant = 'solid' } = Astro.props;
+const dict = t(locale);
+const path = Astro.url.pathname;
+
+/**
+ * 语言入口：列出「除当前语言外」的全部语言，每种都给一个链接。
+ *
+ * 这里不写死某一种语言：新增语言时入口自动出现，不需要改这个组件。
+ * 之前是 `locale === 'zh' ? 'en' : 'zh'` —— 只有两种语言时看不出问题，
+ * 加到第三种就会漏掉一种语言的入口，且编译不会报错。
+ *
+ * 切过去之后仍停留在当前页面（`switchPath` 用于 404 这类在目标语言中不存在的页面）。
+ */
+const switches = LOCALES.filter((item) => item !== locale).map((item) => ({
+  locale: item,
+  label: LOCALE_LABELS[item],
+  href:
+    switchPath !== undefined
+      ? localizePath(item, switchPath)
+      : switchLocalePath(item, path),
+}));
+const homeHref = localizePath(locale, '/');
+
+function isActive(href: string): boolean {
+  const base = href.replace(/\/$/, '');
+  if (base === '') return false;
+  // 用路径边界判断，避免 /products 误匹配 /products-archive
+  return path === base || path.startsWith(`${base}/`);
+}
+---
+<header class:list={['site-header', variant === 'overlay' && 'site-header--overlay']}>
+  <div class="container header-inner">
+    <a class="brand" href={homeHref}>{SITE.shortName}</a>
+
+    <nav class="main-nav" aria-label={dict.header.mainNavAria}>
+      <ul>
+        {
+          navItems.map((item) => {
+            const href = item.href;
+            const hasDropdown = item.dynamic === 'categories' && categories.length > 0;
+            return (
+              /* 带下拉的项：nav-group 放在 li 上，链接与其他项同为 li 的直接子级，
+                 否则对齐/颜色规则匹配不到它，页眉里就出现一个位置和颜色都特殊的项 */
+              <li class={hasDropdown ? 'nav-group' : undefined}>
+                <a href={href} class={isActive(href) ? 'active' : undefined} aria-current={isActive(href) ? 'page' : undefined}>
+                  {item.label}
+                  {hasDropdown && <span class="nav-caret" aria-hidden="true" />}
+                </a>
+                {hasDropdown && (
+                  <ul class="sub-nav">
+                    {categories.map((c) => (
+                      <li>
+                        <a href={c.href} class={isActive(c.href) ? 'active' : undefined} aria-current={isActive(c.href) ? 'page' : undefined}>{c.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <details class="mobile-nav">
+      <summary>{dict.header.menu}</summary>
+      <nav aria-label={dict.header.mobileNavAria}>
+        <ul>
+          {
+            navItems.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+                {item.dynamic === 'categories' && categories.length > 0 && (
+                  <ul>
+                    {categories.map((c) => (
+                      <li>
+                        <a href={c.href} class={isActive(c.href) ? 'active' : undefined} aria-current={isActive(c.href) ? 'page' : undefined}>{c.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="mobile-lang">
+          {
+            switches.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  hreflang={LOCALE_META[item.locale].htmlLang}
+                  lang={LOCALE_META[item.locale].htmlLang}
+                  aria-label={dict.header.switchAria(item.label)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </details>
+
+    <div class="lang-switch-group">
+      {
+        switches.map((item) => (
+          <a
+            class="lang-switch"
+            href={item.href}
+            hreflang={LOCALE_META[item.locale].htmlLang}
+            lang={LOCALE_META[item.locale].htmlLang}
+            aria-label={dict.header.switchAria(item.label)}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+
+    <a class="btn btn--primary btn--sm header-cta" href={`${localizePath(locale, ROUTES.quote)}?cta=header`}>{dict.nav.quote}</a>
+  </div>
+</header>
+
+{
+  /* 仅首页浮层需要：滚动后切换成实底，否则白字会压在白底内容上 */
+  variant === 'overlay' && (
+    <script is:inline>
+      (function () {
+        var header = document.querySelector('.site-header--overlay');
+        if (!header) return;
+        function update() {
+          header.classList.toggle('is-scrolled', window.scrollY > 24);
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      })();
+    </script>
+  )
+}
+
+<style>
+  /* 页眉配色变量：solid 深字浅底；overlay（首页浮层）覆盖为白字透明底；滚动后还原 */
+  .site-header {
+    --header-fg: var(--color-text);
+    --header-fg-muted: var(--color-muted);
+    --header-border: var(--color-border);
+    border-bottom: 1px solid var(--header-border);
+    position: sticky;
+    top: 0;
+    background: var(--color-bg);
+    z-index: 50;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    height: var(--header-h);
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: var(--fs-h3);
+    letter-spacing: -0.01em;
+    color: var(--header-fg);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .main-nav {
+    flex: 1;
+  }
+
+  .main-nav > ul {
+    display: flex;
+    gap: var(--space-6);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .main-nav a {
+    color: var(--color-text);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+  }
+
+  /*
+   * 顶级导航：链接占满页眉高度，指示条贴着页眉底边（与分隔线齐平）。
+   * 悬停/当前页时从左侧展开——这是企业站导航的标准做法，
+   * 之前的「文字下划线」看起来像超链接，「贴着文字的短条」像渲染残留。
+   */
+  .main-nav > ul > li > a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: var(--header-h);
+    padding: 0 2px;
+    font-weight: 500;
+    color: var(--header-fg);
+  }
+
+  .main-nav > ul > li > a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    background: var(--color-link);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-2) var(--ease);
+  }
+
+  .main-nav > ul > li > a:hover::after,
+  .main-nav > ul > li > a.active::after {
+    transform: scaleX(1);
+  }
+
+  .main-nav > ul > li > a:hover,
+  .main-nav > ul > li > a.active {
+    color: var(--color-link);
+  }
+
+  .main-nav a.active,
+  .main-nav a:hover {
+    color: var(--color-link);
+  }
+
+  .nav-group {
+    position: relative;
+  }
+
+  /* 下拉指示：小箭头，展开时翻转——否则用户不知道这一项可展开 */
+  .nav-caret {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .nav-group:hover .nav-caret,
+  .nav-group:focus-within .nav-caret {
+    transform: translateY(1px) rotate(225deg);
+  }
+
+  .sub-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    /* 宽度随最长条目文本收缩，避免固定 220px 在短文本下右侧留白；
+       max-width 兜底：真实品类名过长时不撑破视口 */
+    width: max-content;
+    max-width: min(320px, calc(100vw - 2 * var(--gutter)));
+    white-space: nowrap;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-2);
+    list-style: none;
+    margin: 0;
+    box-shadow: var(--shadow-md);
+  }
+
+  .nav-group:hover .sub-nav,
+  .nav-group:focus-within .sub-nav {
+    display: block;
+  }
+
+  .sub-nav a {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+  }
+
+  .sub-nav a:hover {
+    background: var(--color-action-soft);
+  }
+
+  /* 当前所在品类：浅蓝底 + 链接色，层级低于顶级导航的激活态 */
+  .sub-nav a.active {
+    background: var(--color-action-soft);
+    color: var(--color-link);
+    font-weight: 500;
+  }
+
+  /* 页眉 CTA：使用全局按钮体系；这里只保留布局占位与浮层态的降权 */
+  .header-cta {
+    flex-shrink: 0;
+  }
+
+  /* 移动端把页眉 CTA 提到 44px 触控高度 */
+  @media (max-width: 768px) {
+    .header-cta {
+      min-height: 44px;
+    }
+
+    /* logo 也是返回首页的触摸入口，补到 44px 高 */
+    .site-header .brand {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  /*
+   * 首页透明浮层上把 CTA 降权为白描边：首屏只留「浏览产品」一个蓝色主按钮，
+   * 页眉不与 hero 抢焦点。滚动变实底（.is-scrolled）后恢复信号蓝实底。
+   */
+  .site-header--overlay .header-cta {
+    background: transparent;
+    border-color: rgb(255 255 255 / 55%);
+    color: var(--color-on-dark);
+  }
+
+  .site-header--overlay .header-cta:hover {
+    background: rgb(255 255 255 / 12%);
+    border-color: #fff;
+    color: var(--color-on-dark);
+  }
+
+  .site-header--overlay.is-scrolled .header-cta {
+    background: var(--color-action);
+    border-color: var(--color-action);
+    color: #fff;
+  }
+
+  .site-header--overlay.is-scrolled .header-cta:hover {
+    background: var(--color-action-hover);
+    border-color: var(--color-action-hover);
+    color: #fff;
+  }
+
+  /* 语言入口：与 CTA 视觉区分，用文字链而不是按钮，避免多个主按钮争焦点 */
+  .lang-switch-group {
+    display: flex;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .lang-switch {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--fs-sm);
+    color: var(--header-fg-muted);
+    border: 1px solid var(--header-border);
+    border-radius: var(--radius);
+    padding: 9px 14px;
+    text-decoration: none;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .lang-switch:hover {
+    color: var(--header-fg);
+    border-color: var(--header-fg);
+    text-decoration: none;
+  }
+
+  /*
+   * 首页变体：透明浮层盖在深色 hero 上，白字（参考站首页的做法）。
+   * 滚动超过阈值后加 .is-scrolled 还原为 solid 配色——否则白字压在白底内容上，
+   * 且 fixed 元素会一直叠在后续内容上（参考站 is-scrolled 的做法）。
+   * 两种状态的配色差异全部走 --header-* 变量，这里只改容器背景与变量值；
+   * 悬停/当前页的品牌色对两种状态相同，沿用上面的基础规则。
+   */
+  .site-header--overlay {
+    --header-fg: #fff;
+    --header-fg-muted: rgb(255 255 255 / 72%);
+    --header-border: rgb(255 255 255 / 35%);
+    position: fixed;
+    left: 0;
+    right: 0;
+    background: transparent;
+    border-bottom-color: transparent;
+    box-shadow: none;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .site-header--overlay.is-scrolled {
+    --header-fg: var(--color-text);
+    --header-fg-muted: var(--color-muted);
+    --header-border: var(--color-border);
+    background: var(--color-bg);
+    border-bottom-color: var(--color-action);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* 浮层上不显示指示条（页眉底边贴着的是 hero，不是分隔线） */
+  .site-header--overlay .main-nav > ul > li > a::after {
+    display: none;
+  }
+
+  /* 导航项禁止内部折行；中等宽度收窄间距，避免把「产品中心」这类词挤断行 */
+  .main-nav > ul > li > a {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1280px) {
+    .main-nav > ul {
+      gap: var(--space-4);
+    }
+  }
+
+  .mobile-nav {
+    display: none;
+  }
+
+  @media (max-width: 1024px) {
+    .main-nav {
+      display: none;
+    }
+
+    /* 页眉高度走 --header-h token（768 以下由 tokens 自动降为 60px） */
+    .header-inner {
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .mobile-nav {
+      display: block;
+      margin-left: auto;
+    }
+
+    /* overlay 态下 summary 继承 --header-fg（白字），solid 态为深字 */
+    .mobile-nav summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      cursor: pointer;
+      list-style: none;
+      padding: 0 var(--space-3);
+      border: 1px solid var(--header-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-sm);
+      color: var(--header-fg);
+    }
+
+    .mobile-nav summary::-webkit-details-marker {
+      display: none;
+    }
+
+    /* 移动面板：白底深字，固定在页眉正下方；overlay 态也不会出现深字压深底 */
+    .mobile-nav nav {
+      position: absolute;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      max-height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      background: var(--color-bg);
+      color: var(--color-text);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-md);
+      padding: var(--space-4);
+      z-index: var(--z-mobile-nav);
+    }
+
+    .mobile-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .mobile-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .mobile-nav > nav > ul > li {
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .mobile-nav > nav > ul > li:last-child {
+      border-bottom: 0;
+    }
+
+    .mobile-nav > nav > ul > li > ul {
+      padding-left: var(--space-4);
+      margin-top: var(--space-2);
+      font-size: var(--fs-sm);
+    }
+
+    .mobile-nav > nav > ul > li > ul li {
+      padding: 2px 0;
+    }
+
+    /* 移动端语言切换：页眉语言钮在 480 以下隐藏后的替代入口 */
+    .mobile-lang {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .mobile-lang a {
+      padding: 0 var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-sm);
+      color: var(--color-text);
+      text-decoration: none;
+    }
+  }
+
+  /*
+   * ≤480px 极窄屏：语言钮让位给主 CTA（语言入口仍在移动菜单）；
+   * 330px 下品牌 + Menu + CTA 的最小内容宽度约 306px，24px gutter 下会顶到
+   * 右边缘——压缩字号、间距与按钮内边距，保留两侧 24px 对齐；360px 以上视觉不变。
+   */
+  @media (max-width: 480px) {
+    .lang-switch-group {
+      display: none;
+    }
+
+    .site-header .header-inner {
+      gap: var(--space-2);
+    }
+
+    .site-header .brand {
+      font-size: var(--fs-body);
+    }
+
+    .site-header .mobile-nav summary {
+      padding: 0 var(--space-2);
+    }
+
+    .site-header .header-cta {
+      padding: 0 8px;
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "D2",
+  "name": "D2 Body mist",
+  "category": "category-d",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Mist",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "喷雾"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "100 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "Unisex",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "男女通用"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Natural",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "自然质感"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Citrus notes",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "柑橘调"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/d2.webp",
+  "seoTitle": "D2 Mist for unisex — 100 ml",
+  "seoDescription": "D2 is a mist in fragrance with 100 ml pack size, unisex suitability and citrus notes as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "D2 香体喷雾",
+      "seoTitle": "D2 mist — 100 ml，通用适用",
+      "seoDescription": "D2 是香氛系列的喷雾，规格 100 ml，适用于通用，核心成分为柑橘调。本页列出完整参数与采购信息。"
+    }
+  }
+}

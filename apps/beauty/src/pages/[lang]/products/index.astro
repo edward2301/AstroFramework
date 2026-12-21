@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../../layouts/PageShell.astro';
+import ProductsBody from '../../../components/pages/ProductsBody.astro';
+import { isDefaultLocale, langSegment, pageRoutes } from '../../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  pageRoutes('products')
+    .filter((route) => !isDefaultLocale(route.locale))
+    .map((route) => ({ params: { lang: langSegment(route.locale) }, props: route.props }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+if (page.body !== 'products') throw new Error(`[route] 产品总览版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><ProductsBody {...page.bodyProps} /></PageShell>

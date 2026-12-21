@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "B6",
+  "name": "B6 Leave-in mist",
+  "category": "category-b",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Mist",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "喷雾"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "100 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "All hair",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "所有发质"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Natural",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "自然质感"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Argan oil",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "摩洛哥坚果油"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/b6.webp",
+  "seoTitle": "B6 Mist for all hair — 100 ml",
+  "seoDescription": "B6 is a mist in haircare with 100 ml pack size, all hair suitability and argan oil as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "B6 免洗喷雾",
+      "seoTitle": "B6 mist — 100 ml，所有发质适用",
+      "seoDescription": "B6 是护发系列的喷雾，规格 100 ml，适用于所有发质，核心成分为摩洛哥坚果油。本页列出完整参数与采购信息。"
+    }
+  }
+}

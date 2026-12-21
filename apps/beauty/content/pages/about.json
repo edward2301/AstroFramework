@@ -1,0 +1,43 @@
+{
+  "path": "/about/",
+  "layout": "section",
+  "nav": {
+    "main": {
+      "order": 50,
+      "label": {
+        "en": "About",
+        "zh": "关于我们"
+      }
+    },
+    "footer": {
+      "column": "company",
+      "order": 10,
+      "label": {
+        "en": "About Us",
+        "zh": "关于我们"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "About Aurea — OEM Beauty Supplier",
+      "description": "Aurea manufactures standard-model beauty and personal care products for distributors and private-label partners worldwide."
+    },
+    "zh": {
+      "title": "关于我们 — Aurea 公司介绍与资质",
+      "description": "面向经销商与自有品牌合作伙伴提供标准型号美容与个人护理产品，规格文档齐全，支持出口包装与批量交付。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "About Aurea",
+      "intro": "Aurea supplies standard-model beauty and personal care products to distributors and private-label partners, with documented formulas and export-ready packs.",
+      "current": "Send your channel and claim requirements and we will confirm the models and documentation that fit."
+    },
+    "zh": {
+      "heading": "关于 Aurea",
+      "intro": "Aurea 面向经销商与自有品牌合作伙伴供应标准型号美容与个人护理产品，提供完整配方文件与出口包装。",
+      "current": "把渠道与宣称要求发给我们，我们会回复合适的型号与文件清单。"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "draft": false,
+  "name": "A6",
+  "code": "A6",
+  "category": "category-a",
+  "seoTitle": "A6 — Range −0.1–0 MPa, Accuracy ±0.5% FS, Output 4–20 mA",
+  "seoDescription": "A6: Range −0.1–0 MPa, Accuracy ±0.5% FS, Output 4–20 mA. CE and RoHS marked; full specifications and mounting dimensions are listed on this page.",
+  "image": "/images/models/a6.webp",
+  "locales": {
+    "zh": {
+      "name": "A6",
+      "seoTitle": "型号A6 — 量程 −0.1–0 MPa，精度 ±0.5% FS，输出 4–20 mA",
+      "seoDescription": "型号A6：量程 −0.1–0 MPa，精度 ±0.5% FS，输出 4–20 mA。通过 CE 与 RoHS 认证，完整规格与安装尺寸见本页。"
+    }
+  },
+  "specs": [
+    {
+      "id": "range",
+      "group": "performance",
+      "value": "−0.1–0 MPa",
+      "featured": true
+    },
+    {
+      "id": "accuracy",
+      "group": "performance",
+      "value": "±0.5% FS",
+      "featured": true
+    },
+    {
+      "id": "output",
+      "group": "electrical",
+      "value": "4–20 mA",
+      "featured": true
+    },
+    {
+      "id": "connection",
+      "group": "mechanical",
+      "value": "G1/4",
+      "featured": true
+    },
+    {
+      "id": "ip",
+      "group": "mechanical",
+      "value": "IP65",
+      "featured": true
+    },
+    {
+      "id": "dimensions",
+      "group": "mechanical",
+      "value": "Ø 26 × 92 mm (body, thread excluded)",
+      "featured": false,
+      "locales": {
+        "zh": {
+          "value": "Ø 26 × 92 mm（不含螺纹）"
+        }
+      }
+    }
+  ],
+  "status": "active",
+  "certifications": [
+    "CE",
+    "RoHS"
+  ]
+}

@@ -1,0 +1,172 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 纯检查 + 用测试域名跑完整构建。构建守卫会拒绝占位域名（example.com/localhost 等），
+# 因此 CI 注入 SITE_URL=https://ci.<app>.test 通过后构建，产物仅用于验证、不发布。
+# 真实域名发布仍走本地/部署流程的 REQUIRE_REAL_DOMAIN 闸门。
+# 布局体检（check:layout）与本地共用 Playwright chromium，在 checks 矩阵里双视口阻断执行。
+# 多 app：矩阵项与 packages/core/src/app-registry.ts 的 appIds() 保持一致；新增 app 时在此加一项。
+permissions:
+  contents: read
+
+jobs:
+  # 全局检查不依赖具体 app：不进矩阵、不用「首 app」特例，新增 app 自动覆盖。
+  global-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: 环境诊断
+        run: |
+          node -v
+          npm -v
+          npm ci --include=optional
+          npm ls lightningcss || true
+      - name: 文档对账
+        run: npm run check:docs
+      - name: Lint
+        run: npm run lint
+      - name: 单测（全 app，APP env 由 run.mjs 注入）
+        run: node packages/tooling/run.mjs test --all
+
+  checks:
+    needs: global-checks
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [industry, beauty]
+    env:
+      APP: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # lastmod 由 git log 推导，需要完整历史
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: 环境诊断
+        run: |
+          node -v
+          npm -v
+          npm config get omit
+          npm config get optional
+          npm ci --include=optional
+          npm ls lightningcss || true
+
+      - name: 完整构建（测试域名，产物不发布）
+        env:
+          SITE_URL: https://ci.${{ matrix.app }}.test
+        run: npm run build -- --app ${{ matrix.app }}
+
+      - name: 产物断言
+        run: |
+          DIST="apps/${{ matrix.app }}/dist"
+          test -f "$DIST/404.html"
+          test -f "$DIST/zh/404.html"
+          test -f "$DIST/_redirects"
+          # site.json 路径由 app-registry 的 contentDir 派生：每个 app 的 contentDir 都指向各自 apps/<id>/content。
+          SITE_JSON="$(APP="${{ matrix.app }}" node -e 'const { resolveApp } = require("@astro-framework/core/app-registry"); process.stdout.write(`${resolveApp(process.env.APP).contentDir}/config/site.json`)')"
+          # noindex=true 时 sitemap 集成不产出任何文件（全站不索引），属正确行为
+          if grep -q '"noindex": true' "$SITE_JSON"; then
+            echo "noindex=true：跳过 sitemap 产物断言"
+            if [ -e "$DIST/sitemap-index.xml" ]; then
+              echo "警告：noindex=true 却生成了 sitemap-index.xml，请核对 site.json 与构建环境"
+            fi
+          else
+            test -f "$DIST/sitemap-index.xml"
+          fi
+          echo "所有必需产物存在"
+
+      # 部署前 smoke：用刚构建的产物启动本地 preview，只做 HTTP 契约检查，不连线上域名。
+      - name: 部署前 smoke（curl 预览）
+        run: |
+          set -euo pipefail
+          PORT=4321
+          BASE="http://127.0.0.1:${PORT}"
+          APP_ID="${{ matrix.app }}"
+          SITE_JSON="$(APP="$APP_ID" node -e 'const { resolveApp } = require("@astro-framework/core/app-registry"); process.stdout.write(`${resolveApp(process.env.APP).contentDir}/config/site.json`)')"
+          # astro preview 必须在 app 目录内启动：--root 会让 lastmod 反查 app 失败。
+          (cd "apps/${APP_ID}" && npx astro preview --host 127.0.0.1 --port "${PORT}" > /tmp/astro-preview.log 2>&1) &
+          PREVIEW_PID=$!
+          trap '(cd "apps/${APP_ID}" && npx astro preview stop >/dev/null 2>&1) || kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 3 "$BASE/" -o /dev/null 2>/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then cat /tmp/astro-preview.log; exit 1; fi
+
+          # 先落盘再 grep：管道直连 grep -q 时后者命中即退出，curl 写入触发 EPIPE(23)，
+          # 在 pipefail 下会让整步偶发失败（与页面内容无关）。
+          curl -fsS --max-time 10 "$BASE/" -o /tmp/smoke-home.html
+          grep -q 'lang="en"' /tmp/smoke-home.html
+          curl -fsS --max-time 10 "$BASE/zh/" -o /tmp/smoke-home-zh.html
+          grep -q 'lang="zh-CN"' /tmp/smoke-home-zh.html
+          # 唯一 h1：结构契约（与 test:visual 同源，curl 层轻量抽样）
+          h1_count="$(grep -o '<h1' /tmp/smoke-home.html | wc -l || true)"
+          [ "$h1_count" -eq 1 ]
+          # SEO 抽样：按站点 noindex 状态验证语言入口契约。noindex 页不得输出
+          # canonical/hreflang alternate/og:url/JSON-LD；非 noindex 页必须输出完整三语 hreflang。
+          if grep -q '"noindex": true' "$SITE_JSON"; then
+            if grep -q 'rel="canonical"\|rel="alternate"\|application/ld+json\|property="og:url"' /tmp/smoke-home.html; then
+              echo "noindex 站点不应输出 canonical/hreflang/JSON-LD/og:url"; exit 1
+            fi
+          else
+            grep -q 'rel="canonical"' /tmp/smoke-home.html
+            grep -q 'hreflang="en"' /tmp/smoke-home.html
+            grep -q 'hreflang="zh-CN"' /tmp/smoke-home.html
+            grep -q 'hreflang="x-default"' /tmp/smoke-home.html
+            grep -q 'application/ld+json' /tmp/smoke-home.html
+          fi
+
+          status="$(curl -sS --max-time 10 -o /tmp/smoke-404.html -w '%{http_code}' "$BASE/definitely-missing/")"
+          [ "$status" = "404" ]
+          grep -q 'name="robots" content="noindex, follow"' /tmp/smoke-404.html
+          if grep -q 'rel="canonical"' /tmp/smoke-404.html; then
+            echo "404 页不应输出 canonical"; exit 1
+          fi
+
+          curl -fsS --max-time 10 "$BASE/robots.txt" -o /tmp/smoke-robots.txt
+          grep -q 'User-agent:' /tmp/smoke-robots.txt
+
+          if grep -q '"noindex": true' "$SITE_JSON"; then
+            status="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$BASE/sitemap-index.xml")"
+            [ "$status" = "404" ]
+          else
+            curl -fsS --max-time 10 "$BASE/sitemap-index.xml" -o /tmp/smoke-sitemap.xml
+            grep -q '<sitemapindex' /tmp/smoke-sitemap.xml
+          fi
+          echo "部署前 smoke 通过"
+
+      # 布局体检：与本地 check:layout 同一套 Playwright 实现，双视口阻断。
+      - name: 布局检查（1600 / 390）
+        run: |
+          npx playwright install chromium --with-deps
+          npm run check:layout -- --app ${{ matrix.app }} 1600
+          npm run check:layout -- --app ${{ matrix.app }} 390
+
+      # 构建产物预算：按模板阈值（阈值 owner 为 check-budget.mjs），阻断异常增长。
+      - name: 构建产物预算
+        run: npm run check:budget -- --strict
+
+      # 结构契约：九类页面 × 双视口，断言页面可达 / 唯一 h1 / <main> / skip link /
+      # html[lang] / 图片 alt / 表单标签 / tabindex / 无横向溢出。
+      # chromium 已由上方布局检查步骤安装；不做截图对比（视觉未定稿）。
+      - name: 结构契约检查
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+        run: npm run test:visual

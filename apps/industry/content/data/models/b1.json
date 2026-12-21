@@ -1,0 +1,64 @@
+{
+  "draft": false,
+  "name": "B1",
+  "code": "B1",
+  "category": "category-b",
+  "seoTitle": "B1 — Range 0.5–10 m³/h, Accuracy ±1.0% RD, Body Material 304 stainless steel",
+  "seoDescription": "B1: Range 0.5–10 m³/h, Accuracy ±1.0% RD, Body Material 304 stainless steel. CE and RoHS marked; full specifications and mounting dimensions are listed on this page.",
+  "image": "/images/models/b1.webp",
+  "locales": {
+    "zh": {
+      "name": "B1",
+      "seoTitle": "型号B1 — 量程 0.5–10 m³/h，精度 ±1.0% RD，表体材质 304 不锈钢",
+      "seoDescription": "型号B1：量程 0.5–10 m³/h，精度 ±1.0% RD，表体材质 304 不锈钢。通过 CE 与 RoHS 认证，完整规格与安装尺寸见本页。"
+    }
+  },
+  "specs": [
+    {
+      "id": "range",
+      "group": "performance",
+      "value": "0.5–10 m³/h",
+      "featured": true
+    },
+    {
+      "id": "accuracy",
+      "group": "performance",
+      "value": "±1.0% RD",
+      "featured": true
+    },
+    {
+      "id": "body-material",
+      "group": "mechanical",
+      "value": "304 stainless steel",
+      "featured": true
+    },
+    {
+      "id": "connection",
+      "group": "mechanical",
+      "value": "DN25 flange",
+      "featured": true
+    },
+    {
+      "id": "output",
+      "group": "electrical",
+      "value": "Pulse / 4–20 mA",
+      "featured": true
+    },
+    {
+      "id": "dimensions",
+      "group": "mechanical",
+      "value": "Ø 32 × 105 mm (body, thread excluded)",
+      "featured": false,
+      "locales": {
+        "zh": {
+          "value": "Ø 32 × 105 mm（不含螺纹）"
+        }
+      }
+    }
+  ],
+  "status": "active",
+  "certifications": [
+    "CE",
+    "RoHS"
+  ]
+}

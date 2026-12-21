@@ -1,0 +1,69 @@
+---
+/**
+ * 型号规格区：按 group 分组的规格表（参数单源 specs 投影后的 specGroups）。
+ * 纯展示组件，接收已本地化的 specGroups，不做数据计算、不读集合。
+ */
+import SectionTitle from '../layout/SectionTitle.astro';
+
+interface Props {
+  title: string;
+  specGroups: { title: string; rows: { k: string; v: string }[] }[];
+}
+const { title, specGroups } = Astro.props;
+---
+
+<SectionTitle title={title} />
+<div class="spec-grid">
+  {
+    specGroups.map((group) => (
+      <div class="spec-group">
+        <h3>{group.title}</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label={group.title}>
+          <table class="spec-table">
+            <tbody>
+              {group.rows.map((row) => (
+                <tr>
+                  <th scope="row">{row.k}</th>
+                  <td>{row.v}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  /* 规格：auto-fit 网格，组标题小号大写，表格行更紧 */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-6) var(--space-7);
+    margin-bottom: var(--space-8);
+  }
+
+  .spec-group {
+    min-width: 0;
+  }
+
+  .spec-group h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .spec-table {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .spec-table th,
+  .spec-table td {
+    padding: 6px 10px;
+    line-height: var(--lh-data);
+  }
+</style>

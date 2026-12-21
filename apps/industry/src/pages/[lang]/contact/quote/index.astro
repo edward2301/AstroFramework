@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../../../layouts/PageShell.astro';
+import QuoteBody from '../../../../components/pages/QuoteBody.astro';
+import { isDefaultLocale, langSegment, pageRoutes } from '../../../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  pageRoutes('quote')
+    .filter((route) => !isDefaultLocale(route.locale))
+    .map((route) => ({ params: { lang: langSegment(route.locale) }, props: route.props }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+if (page.body !== 'quote') throw new Error(`[route] 询价页版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><QuoteBody {...page.bodyProps} /></PageShell>

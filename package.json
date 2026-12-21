@@ -1,0 +1,54 @@
+{
+  "name": "astro-framework-root",
+  "private": true,
+  "type": "module",
+  "version": "0.0.1",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^24.14.1",
+    "npm": ">=9.6.5"
+  },
+  "scripts": {
+    "dev": "node packages/tooling/run.mjs dev",
+    "build": "node packages/tooling/run.mjs build",
+    "check": "node packages/tooling/run.mjs check",
+    "preview": "node packages/tooling/run.mjs preview",
+    "deploy": "node packages/tooling/run.mjs deploy",
+    "astro": "node packages/tooling/run.mjs astro",
+    "build:all": "node packages/tooling/run.mjs build --all",
+    "check:all": "node packages/tooling/run.mjs check --all",
+    "validate:all": "node packages/tooling/run.mjs validate --all",
+    "deploy:all": "node packages/tooling/run.mjs deploy --all",
+    "validate": "node packages/tooling/validate-content.mjs",
+    "check-links": "node packages/tooling/check-links.mjs",
+    "check:docs": "node packages/tooling/check-doc-sync.mjs && node packages/tooling/check-skills.mjs",
+    "check:secrets": "node packages/tooling/check-secrets.mjs",
+    "check:skills": "node packages/tooling/check-skills.mjs",
+    "check:layout": "node packages/tooling/check-layout.mjs",
+    "check:redirects": "node packages/tooling/check-redirects.mjs",
+    "check:css": "node packages/tooling/check-css-scope.mjs",
+    "check:budget": "node packages/tooling/check-budget.mjs",
+    "lint": "eslint .",
+    "test": "npm run -w @astro-framework/tests test",
+    "test:all": "node packages/tooling/run.mjs test --all",
+    "test:visual": "playwright test --config packages/tests/playwright.config.ts"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^1.7.0",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.160.1"
+  }
+}

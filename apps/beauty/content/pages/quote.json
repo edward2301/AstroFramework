@@ -1,0 +1,28 @@
+{
+  "path": "/contact/quote/",
+  "layout": "quote",
+  "nav": {
+    "footer": {
+      "column": "contact",
+      "order": 10,
+      "label": {
+        "en": "Request a Quote",
+        "zh": "获取报价"
+      }
+    }
+  },
+  "crumb": {
+    "en": "Request a Quote",
+    "zh": "获取报价"
+  },
+  "seo": {
+    "en": {
+      "title": "Request a Quote for Beauty Products",
+      "description": "Send your model codes, quantities and destination country to our sales team. We reply with unit price, lead time and private-label options."
+    },
+    "zh": {
+      "title": "获取报价 — 提供型号、数量与目的国即可",
+      "description": "提交所需型号与数量，我们在一个工作日内回复单价、供货周期与可选替代方案，支持小批量试单、出口包装与自有品牌要求。"
+    }
+  }
+}

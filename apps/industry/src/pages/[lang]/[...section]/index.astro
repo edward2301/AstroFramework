@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../../layouts/PageShell.astro';
+import SectionBody from '../../../components/pages/SectionBody.astro';
+import { isDefaultLocale, langSegment, pageRoutes, restSegments } from '../../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  pageRoutes('section')
+    .filter((route) => !isDefaultLocale(route.locale))
+    .map((route) => ({
+      params: { lang: langSegment(route.locale), section: restSegments(route.path) },
+      props: route.props,
+    }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+if (page.body !== 'section') throw new Error(`[route] 栏目页版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><SectionBody {...page.bodyProps} /></PageShell>

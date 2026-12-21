@@ -1,0 +1,355 @@
+---
+/**
+ * 首页主体。
+ *
+ * 只负责渲染，不取数、不拼 SEO —— 数据与元标签由路由层准备后传入。
+ * 中英文路由共用本组件，差异只来自 locale 与已本地化的数据。
+ *
+ * 结构：hero（8/4 栏，左文案 + 右编号事实）→ 品类网格 → 维度选型色带 → CTA。
+ */
+import CtaBand from '../layout/CtaBand.astro';
+import SectionTitle from '../layout/SectionTitle.astro';
+import CategoryCard from '../cards/CategoryCard.astro';
+import ConditionCard from '../catalog/ConditionCard.astro';
+import { t } from '../../i18n/ui';
+import { localizePath, type Locale } from '@astro-framework/core';
+import { ROUTES, detailPath } from '../../data/routes';
+import type { DimensionId } from '../../data/conditions';
+import { organizationFor } from '../../data/organization';
+import { SITE } from '../../data/site';
+
+interface Props {
+  locale: Locale;
+  categories: { id: string; name: string; intro: string; image?: string }[];
+  conditions: {
+    id: DimensionId;
+    image: string;
+    modelCount: number;
+    values: { id: string; count: number }[];
+    href: string;
+    name: string;
+    summary: string;
+  }[];
+  /** 目录内型号总数：导语用它 */
+  totalModels: number;
+}
+
+const { locale, categories, conditions, totalModels } = Astro.props;
+const dict = t(locale);
+/** 标题按逗号切分：中文用全角逗号，英文用半角；第一段独立成行，避免宽限制内拆词 */
+const h1Parts = dict.home.h1.split(locale === 'zh' ? '，' : ',');
+const titleHead = h1Parts[0];
+const titleTail = h1Parts.length > 1 ? h1Parts.slice(1).join(locale === 'zh' ? '，' : ', ').trim() : null;
+---
+
+<section class:list={['hero', locale === 'en' && 'hero--en', locale === 'zh' && 'hero--zh']}>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      {/* 品牌眉标仅在中文页显示：中文 h1 去掉了英文前缀，需要它承载品牌；
+          英文页 h1 本身含品牌词（如 "Brand products"），再加眉标会重复 */}
+      {locale === 'zh' && <p class="hero-eyebrow">{SITE.name}</p>}
+      <h1>
+        {titleTail ? (
+          <>
+            {titleHead}{locale === 'zh' ? '，' : ','}<br />
+            <span class:list={['h1-tail', locale === 'zh' && 'zh-h1-tail']}>{titleTail}</span>
+          </>
+        ) : titleHead}
+      </h1>
+      <p class="lead">{dict.home.lead(categories.length, totalModels)}</p>
+      <div class="actions">
+        <a class="btn btn--primary btn--lg" href={localizePath(locale, ROUTES.products)}>
+          {dict.home.browseProducts}
+        </a>
+      </div>
+    </div>
+
+    {/* 可核验事实：编号 + 细线分隔，无面板底色；措辞来自 organization.qualityFacts */}
+    <aside class="proof" aria-label={dict.home.trust.link}>
+      <ol>
+        {organizationFor(locale).qualityFacts.map((fact) => <li>{fact}</li>)}
+      </ol>
+      <a class="proof-link" href={localizePath(locale, ROUTES.certifications)}>
+        {dict.home.trust.link} →
+      </a>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <SectionTitle
+      title={dict.home.categories}
+      href={localizePath(locale, ROUTES.products)}
+      linkLabel={dict.home.browseProducts}
+    />
+    <ul class="grid-list card-grid card-grid--categories">
+      {
+        categories.map((c) => (
+          <li>
+            <CategoryCard
+              href={localizePath(locale, detailPath.category(c.id))}
+              name={c.name}
+              intro={c.intro.length > 80 ? `${c.intro.slice(0, 80)}…` : c.intro}
+              linkLabel={`${dict.home.viewModels} →`}
+              image={c.image}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+{
+  conditions.length > 0 && (
+    <section class="section band">
+      <div class="container">
+        <SectionTitle
+          title={dict.conditions.title}
+          href={localizePath(locale, ROUTES.products)}
+          linkLabel={dict.home.browseProducts}
+        >
+          <a
+            slot="actions"
+            class="section-title-link"
+            href={localizePath(locale, ROUTES.applications)}
+          >{dict.home.viewApplications}</a>
+        </SectionTitle>
+        <ul class="grid-list condition-grid" style={`--condition-cols: ${conditions.length}`}>
+          {conditions.map((c) => (
+            <li>
+              <ConditionCard
+                href={c.href}
+                name={c.name}
+                summary={c.summary}
+                modelCountLabel={dict.products.modelsUnit(c.modelCount)}
+                valueCountLabel={dict.conditions.valueUnit(c.values.length)}
+                linkLabel={dict.category.detailLink}
+                image={c.image}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+{/* 首页唯一的转化横条：hero 之后直到页脚的询价入口 */}
+<CtaBand locale={locale} />
+
+<style>
+  /*
+   * hero 深色背景：透明页眉浮在上面（白字），所以这里必须是深色底、白字。
+   * 顶部内边距先补回固定页眉的高度（--header-h），再留出呼吸空间。
+   */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: calc(var(--header-h) + var(--space-8)) 0 var(--space-9);
+    background: var(--gradient-hero);
+  }
+
+  /* 科技网格纹理：只作装饰，不参与命中；遮罩向右下淡出，避免抢正文 */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line-dark) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line-dark) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: linear-gradient(115deg, #000 0%, transparent 70%);
+    mask-image: linear-gradient(115deg, #000 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /*
+   * 中文 hero 顶部：320–480 为 120px，481–512 平滑回到 124px，
+   * 之后保持 124px；避免 480/481 的 4px 跳变。
+   */
+  .hero--zh {
+    padding-top: calc(
+      var(--header-h) + clamp(calc(var(--space-7) + var(--space-3)), 12.5vw, var(--space-8))
+    );
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
+    align-items: start;
+  }
+
+  .hero-copy {
+    grid-column: 1 / -1;
+  }
+
+  /* 品牌眉标：与 h1 解耦，避免中英混排挤进标题宽度导致断字 */
+  .hero-eyebrow {
+    margin: 0 0 var(--space-4);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-on-dark-active);
+  }
+
+  .hero h1 {
+    max-width: 16ch;
+    color: var(--color-on-dark);
+  }
+
+  /* 英文标题用全部可用宽度：中文 16ch 约 8 字，英文同值只有 16 字符会拆词。
+     配合逗号切分，第一段独立成行、第二段用全宽自然排布。 */
+  .hero--en h1 {
+    max-width: 100%;
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+  }
+
+  /* 逗号后的整句保持一行，避免 320px 只剩一个「项」的孤字 */
+  .zh-h1-tail {
+    white-space: nowrap;
+  }
+
+  .lead {
+    max-width: var(--measure-lead);
+    font-size: var(--fs-lead);
+    color: var(--color-on-dark-muted);
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-5);
+  }
+
+  /* 编号事实列表：只有 1px 细线，无底色、无描边面板 */
+  .proof {
+    grid-column: 1 / -1;
+  }
+
+  .proof ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .proof li {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+    padding: var(--space-3) 0;
+    border-top: 1px solid rgb(255 255 255 / 14%);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    color: var(--color-on-dark-muted);
+  }
+
+  .proof li::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--color-on-dark);
+  }
+
+  .proof li:last-child {
+    border-bottom: 1px solid rgb(255 255 255 / 14%);
+  }
+
+  .proof-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--space-4);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--color-on-dark-active);
+  }
+
+  .proof-link:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* 宽屏 8/4：左文案、右事实，h1 先落眼 */
+  @media (min-width: 1024px) {
+    .hero-copy {
+      grid-column: span 8;
+    }
+
+    .proof {
+      grid-column: span 4;
+    }
+  }
+
+  /*
+   * 英文标题更长：320–360px 下标题 32–36px、顶部留白 112px，
+   * 到 480px 平滑回到 36px / 124px；中文 hero 不受影响。
+   */
+  @media (max-width: 480px) {
+    .hero--en {
+      padding-top: calc(var(--header-h) + clamp(52px, 14.44vw, var(--space-8)));
+    }
+
+    .hero--en h1 {
+      font-size: clamp(2rem, 10vw, 2.25rem);
+    }
+
+    /* 568px 首屏：导语降一档、按钮间距收紧，主 CTA 可完整落在首屏内 */
+    .hero--en .lead {
+      font-size: var(--fs-body);
+    }
+
+    .hero--en .actions {
+      gap: var(--space-2);
+    }
+  }
+
+  /* 色带走全局 .band；这里只保留卡片网格节奏 */
+  .card-grid {
+    gap: var(--space-5);
+  }
+
+  /* 品类网格：固定 4 列，多的自动换行；卡片宽度不随条目数变化 */
+  .card-grid--categories {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* 维度选型：列数由行业配置的维度数决定 */
+  .condition-grid {
+    grid-template-columns: repeat(var(--condition-cols, 5), minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  /* 平板 2 列，手机 1 列 */
+  @media (max-width: 1024px) {
+    .card-grid--categories,
+    .condition-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .card-grid--categories,
+    .condition-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .condition-grid > li {
+    display: flex;
+  }
+
+  /* li 用 flex 让卡片在同行拉齐 */
+  .card-grid > li {
+    display: flex;
+  }
+</style>

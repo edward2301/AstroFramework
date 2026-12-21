@@ -1,0 +1,127 @@
+---
+/**
+ * 内页页头：full-bleed 深色深色带，面包屑 + h1 + lead + meta + actions。
+ *
+ * 必须放在 `.section` 之外（紧贴页头下方），内部自带 container；
+ * 放进 `.section > .container` 会出现双重内缩。
+ * 紧跟其后的首个 `.section` 由全局规则 `.page-header + .section` 收紧上边距，
+ * 避免页头与首块内容之间出现空带。
+ *
+ * 两个槽：默认槽为标题下方的整宽横铺层（如品类页横排选型要点），有内容才渲染；
+ * actions 槽为右上角事实/动作区。
+ */
+import Breadcrumb from '../seo/Breadcrumb.astro';
+import { t } from '../../i18n/ui';
+import type { Locale } from '@astro-framework/core';
+import type { Crumb } from '../../lib/seo/breadcrumb';
+
+interface Props {
+  locale: Locale;
+  crumbs: Crumb[];
+  title: string;
+  /** 标题下的一行概述 */
+  lead?: string;
+  /** 一行数据摘要（型号数、参数数、停产数），tabular 数字 */
+  meta?: string;
+  /** 横幅内宽度：wide 1920 / narrow 1280 */
+  width?: 'wide' | 'narrow';
+  /** 左右栏垂直对齐：默认底部对齐（按钮场景），传 start 让两栏顶部对齐 */
+  align?: 'start' | 'end';
+}
+
+const { locale, crumbs, title, lead, meta, width = 'wide', align = 'end' } = Astro.props;
+const dict = t(locale);
+---
+
+<div class="page-header">
+  <div class:list={['container', 'page-header-inner', width === 'narrow' && 'page-header-inner--narrow', align === 'start' && 'page-header-inner--start']}>
+    <div class="page-header-text">
+      <Breadcrumb items={crumbs} label={dict.breadcrumb.aria} />
+      <h1>{title}</h1>
+      {lead && <p class="page-header-lead">{lead}</p>}
+      {meta && <p class="page-header-meta">{meta}</p>}
+    </div>
+    <div class="page-header-actions">
+      <slot name="actions" />
+    </div>
+  </div>
+  {Astro.slots.has('default') && (
+    <div class:list={['container', 'page-header-wide', width === 'narrow' && 'page-header-inner--narrow']}>
+      <slot />
+    </div>
+  )}
+</div>
+
+<style>
+  .page-header {
+    background: var(--gradient-cta);
+    padding: var(--space-6) 0;
+    box-shadow: inset 0 -2px 0 var(--color-action);
+  }
+
+  .page-header-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+
+  .page-header-inner--narrow {
+    max-width: var(--container-narrow);
+  }
+
+  /* 顶部对齐：左栏含额外内容（如选型要点）时，两栏从顶部齐平 */
+  .page-header-inner--start {
+    align-items: flex-start;
+  }
+
+  .page-header-text {
+    min-width: 0;
+  }
+
+  .page-header h1 {
+    margin: var(--space-2) 0 0;
+    max-width: 22ch;
+    font-size: var(--fs-h1);
+    font-weight: 600;
+    color: var(--color-on-dark);
+  }
+
+  .page-header-lead {
+    margin: var(--space-3) 0 0;
+    max-width: var(--measure-lead);
+    font-size: var(--fs-lead);
+    line-height: var(--lh-body);
+    color: var(--color-on-dark-muted);
+  }
+
+  .page-header-meta {
+    margin: var(--space-2) 0 0;
+    font-size: var(--fs-xs);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-on-dark-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  /* 默认槽：标题下方的整宽横铺层，细线分隔 */
+  .page-header-wide {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid rgb(255 255 255 / 14%);
+  }
+
+  @media (max-width: 768px) {
+    .page-header-inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

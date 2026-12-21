@@ -1,0 +1,14 @@
+---
+import PageShell from '../../../layouts/PageShell.astro';
+import QuoteBody from '../../../components/pages/QuoteBody.astro';
+import { isDefaultLocale, pageRoutes } from '../../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../../lib/pages/render';
+
+const entry = pageRoutes('quote').find((route) => isDefaultLocale(route.locale));
+if (!entry) throw new Error('[route] 未登记询价页条目');
+
+const page = await loadPage(entry.props as PageInput);
+if (page.body !== 'quote') throw new Error(`[route] 询价页版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><QuoteBody {...page.bodyProps} /></PageShell>

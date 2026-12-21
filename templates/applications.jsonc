@@ -1,0 +1,44 @@
+// 应用方向填写模板 · 用法见 templates/README.md
+// ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+//   [ ] condition 先描述工况与约束，不空泛
+//   [ ] criteria 给判断依据，与推荐型号的适用范围一致
+//   [ ] recommended 每个 id 指向已发布型号、数量在配置区间内
+//   [ ] cautions 写风险/限制，不只写「请联系我们」
+//   [ ] seoTitle/seoDescription 中英各自撰写、全站唯一
+// ──────────────────────────────────────────────────
+// 标记：[必填] / [可选] / [默认] / [易漏] / [双语] / [SEO]，见 README.md
+// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/industry/content/data/applications/<id>.json
+
+{
+  // [默认] false；true = 不建路由、不进列表、不能被引用
+  "draft": false,
+  // [可选][易漏] 栏目卡片配图：public/ 下 /images/applications/<id>.webp；无图卡片不渲染图片
+  "image": "/images/applications/<id>.webp",
+  // [必填][双语] 应用方向名称
+  "name": "<户外长期运行>",
+  // [必填][双语] 工况描述
+  "condition": "<描述适用工况>",
+  // [必填][双语] 至少 1 项，选型判据
+  "criteria": ["<判据 1>", "<判据 2>"],
+  // [必填] 2–5 个已发布型号 id（不是型号 code 或显示名）
+  "recommended": ["<a1>", "<a2>"],
+  // [默认] [] [易漏] 注意事项；无则整个「注意事项」区块消失
+  "cautions": [],
+  // [必填][双语][SEO] 只写本体，不写品牌后缀；信息完整独特、全站唯一（无数值长度门槛）
+  "seoTitle": "<按 seo-copy 规则撰写>",
+  // [必填][双语][SEO] 同上，信息完整独特、全站唯一（无数值长度门槛），不要复制英文句
+  "seoDescription": "<按 seo-copy 规则撰写>",
+  // [双语] 整块缺失即构建失败；必填字段见 REQUIRED_TRANSLATION
+  "locales": {
+    "zh": {
+      "name": "<中文应用方向名称>",
+      "condition": "<中文工况描述>",
+      "criteria": ["<中文判据 1>", "<中文判据 2>"],
+      // [双语][可选] 可缺省回落英文
+      "cautions": [],
+      // [双语][SEO] 中文独立撰写，信息完整独特（无数值长度门槛）
+      "seoTitle": "<按 seo-copy 规则撰写>",
+      "seoDescription": "<按 seo-copy 规则撰写>"
+    }
+  }
+}

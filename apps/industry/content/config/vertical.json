@@ -1,0 +1,657 @@
+{
+  "id": "industrial",
+  "schema": {
+    "model": {
+      "keyParamCount": 5,
+      "factFields": [
+        {
+          "key": "certifications",
+          "labelKey": "model.certifications",
+          "kind": "chips"
+        }
+      ],
+      "specs": [
+        {
+          "id": "range",
+          "group": "performance"
+        },
+        {
+          "id": "accuracy",
+          "group": "performance"
+        },
+        {
+          "id": "output",
+          "group": "electrical"
+        },
+        {
+          "id": "power",
+          "group": "electrical"
+        },
+        {
+          "id": "input",
+          "group": "electrical"
+        },
+        {
+          "id": "connection",
+          "group": "mechanical"
+        },
+        {
+          "id": "ip",
+          "group": "mechanical"
+        },
+        {
+          "id": "body-material",
+          "group": "mechanical"
+        },
+        {
+          "id": "dimensions",
+          "group": "mechanical"
+        }
+      ],
+      "specGroups": [
+        "performance",
+        "electrical",
+        "mechanical"
+      ]
+    },
+    "category": {
+      "introMin": 300,
+      "introMinTranslated": 150,
+      "comparison": {
+        "min": 5,
+        "max": 7
+      }
+    },
+    "application": {
+      "recommended": {
+        "min": 2,
+        "max": 5
+      }
+    },
+    "about": {
+      "sectionsMin": 2
+    },
+    "enums": {
+      "modelStatus": {
+        "active": true,
+        "discontinued": true
+      },
+      "discontinuedValue": "discontinued",
+      "faqCluster": {
+        "selection": true,
+        "params": true,
+        "install": true,
+        "troubleshoot": true
+      },
+      "docType": {
+        "datasheet": true,
+        "manual": true,
+        "drawing": true,
+        "certificate": true
+      }
+    },
+    "requiredTranslation": {
+      "categories": [
+        "name",
+        "intro",
+        "seoTitle",
+        "seoDescription"
+      ],
+      "models": [
+        "name",
+        "seoTitle",
+        "seoDescription"
+      ],
+      "applications": [
+        "name",
+        "condition",
+        "criteria",
+        "seoTitle",
+        "seoDescription"
+      ],
+      "cases": [
+        "title",
+        "background",
+        "requirements",
+        "selection",
+        "seoTitle",
+        "seoDescription"
+      ],
+      "about": [
+        "responseValue",
+        "responseLabel",
+        "sections"
+      ]
+    }
+  },
+  "conditions": {
+    "dimensions": [
+      {
+        "id": "ip",
+        "keyAliases": [
+          "IP Rating"
+        ],
+        "values": [
+          "ip65",
+          "ip67",
+          "ip68"
+        ],
+        "image": "/images/conditions/ip.webp",
+        "labelKey": "conditions.dimensions.ip",
+        "rules": [
+          {
+            "pattern": "\\bip\\s*(\\d{2})\\b",
+            "capture": 1,
+            "thresholds": [
+              {
+                "min": 68,
+                "bucket": "ip68"
+              },
+              {
+                "min": 67,
+                "bucket": "ip67"
+              },
+              {
+                "min": 65,
+                "bucket": "ip65"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "connection",
+        "keyAliases": [
+          "Connection",
+          "Process Connection"
+        ],
+        "values": [
+          "conn-threaded",
+          "conn-flanged"
+        ],
+        "image": "/images/conditions/connection.webp",
+        "labelKey": "conditions.dimensions.connection",
+        "rules": [
+          {
+            "pattern": "\\bflange\\b",
+            "bucket": "conn-flanged"
+          },
+          {
+            "pattern": "\\bthread\\b|^(g|m|dn)\\d",
+            "bucket": "conn-threaded"
+          }
+        ]
+      },
+      {
+        "id": "output",
+        "keyAliases": [
+          "Output"
+        ],
+        "values": [
+          "out-current",
+          "out-hart",
+          "out-voltage",
+          "out-pulse",
+          "out-digital"
+        ],
+        "image": "/images/conditions/output.webp",
+        "labelKey": "conditions.dimensions.output",
+        "rules": [
+          {
+            "pattern": "hart",
+            "bucket": "out-hart"
+          },
+          {
+            "pattern": "rs485|rs-485",
+            "bucket": "out-digital"
+          },
+          {
+            "pattern": "pulse",
+            "bucket": "out-pulse"
+          },
+          {
+            "pattern": "\\b\\d+\\s*-\\s*\\d+\\s*v\\b|\\bvoltage\\b",
+            "bucket": "out-voltage"
+          },
+          {
+            "pattern": "4\\s*-\\s*20\\s*ma|current|\\dma\\b",
+            "bucket": "out-current"
+          }
+        ]
+      },
+      {
+        "id": "range",
+        "keyAliases": [
+          "Range"
+        ],
+        "values": [
+          "range-pressure",
+          "range-flow",
+          "range-level",
+          "range-temperature"
+        ],
+        "image": "/images/conditions/range.webp",
+        "labelKey": "conditions.dimensions.range",
+        "rules": [
+          {
+            "pattern": "m3\\s*\\/\\s*h|m\\^3\\s*\\/\\s*h|\\bflow\\b",
+            "bucket": "range-flow"
+          },
+          {
+            "pattern": "\\bmpa\\b|\\bbar\\b|\\bpa\\b",
+            "bucket": "range-pressure"
+          },
+          {
+            "pattern": "\\bc\\b|°c|temperature",
+            "bucket": "range-temperature"
+          },
+          {
+            "pattern": "\\bm\\b",
+            "bucket": "range-level"
+          }
+        ]
+      },
+      {
+        "id": "accuracy",
+        "keyAliases": [
+          "Accuracy"
+        ],
+        "values": [
+          "acc-high",
+          "acc-standard",
+          "acc-economy"
+        ],
+        "image": "/images/conditions/accuracy.webp",
+        "labelKey": "conditions.dimensions.accuracy",
+        "rules": [
+          {
+            "pattern": "±\\s*(\\d+(?:\\.\\d+)?)",
+            "capture": 1,
+            "unit": "%\\s*fs",
+            "thresholds": [
+              {
+                "max": 0.25,
+                "bucket": "acc-high"
+              },
+              {
+                "max": 1,
+                "bucket": "acc-standard"
+              },
+              {
+                "bucket": "acc-economy"
+              }
+            ]
+          },
+          {
+            "pattern": "±\\s*(\\d+(?:\\.\\d+)?)",
+            "capture": 1,
+            "unit": "%\\s*rd",
+            "thresholds": [
+              {
+                "max": 1,
+                "bucket": "acc-standard"
+              },
+              {
+                "bucket": "acc-economy"
+              }
+            ]
+          },
+          {
+            "pattern": "±\\s*(\\d+(?:\\.\\d+)?)",
+            "capture": 1,
+            "unit": "°c",
+            "thresholds": [
+              {
+                "max": 0.5,
+                "bucket": "acc-high"
+              },
+              {
+                "bucket": "acc-standard"
+              }
+            ]
+          },
+          {
+            "pattern": "±\\s*(\\d+(?:\\.\\d+)?)",
+            "capture": 1,
+            "unit": "\\bmm\\b",
+            "thresholds": [
+              {
+                "max": 5,
+                "bucket": "acc-high"
+              },
+              {
+                "bucket": "acc-economy"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "overrides": {}
+  },
+  "sections": {
+    "/applications/": {
+      "collection": "applications",
+      "fields": {
+        "title": "name",
+        "meta": "condition",
+        "image": "image"
+      },
+      "href": {
+        "kind": "detail",
+        "detailPath": "application"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.modelsCovered"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "recommended"
+          }
+        }
+      ]
+    },
+    "/case-studies/": {
+      "collection": "cases",
+      "fields": {
+        "title": "title",
+        "meta": "background",
+        "image": "image"
+      },
+      "href": {
+        "kind": "detail",
+        "detailPath": "caseStudy"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.modelsCovered"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "config"
+          }
+        }
+      ]
+    },
+    "/resources/guides/": {
+      "collection": "guides",
+      "fields": {
+        "title": "title",
+        "meta": "tldr",
+        "image": "image"
+      },
+      "href": {
+        "kind": "detail",
+        "detailPath": "guide"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.modelsCovered"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "relatedModels"
+          }
+        }
+      ]
+    },
+    "/resources/faq/": {
+      "collection": "faqs",
+      "fields": {
+        "title": "question",
+        "meta": "cluster",
+        "image": "image"
+      },
+      "href": {
+        "kind": "detail",
+        "detailPath": "faq"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.clusters"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "cluster"
+          }
+        }
+      ]
+    },
+    "/certifications/": {
+      "collection": "downloads",
+      "filter": {
+        "field": "docType",
+        "equals": "certificate"
+      },
+      "fields": {
+        "title": "title",
+        "meta": "version",
+        "badge": "docType",
+        "image": "image"
+      },
+      "href": {
+        "kind": "file"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.files"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.standards"
+          },
+          "value": {
+            "kind": "orgCerts"
+          }
+        }
+      ]
+    },
+    "/resources/downloads/": {
+      "collection": "downloads",
+      "fields": {
+        "title": "title",
+        "meta": "version",
+        "badge": "docType",
+        "image": "image"
+      },
+      "href": {
+        "kind": "file"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "heading"
+          },
+          "value": {
+            "kind": "count"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.docTypes"
+          },
+          "value": {
+            "kind": "unique",
+            "field": "docType"
+          }
+        }
+      ]
+    },
+    "/about/": {
+      "collection": "about",
+      "fields": {
+        "title": "t",
+        "meta": "d",
+        "href": "hrefPath",
+        "image": "image"
+      },
+      "href": {
+        "kind": "path"
+      },
+      "metrics": [
+        {
+          "label": {
+            "kind": "dict",
+            "key": "section.standards"
+          },
+          "value": {
+            "kind": "orgCerts"
+          }
+        },
+        {
+          "label": {
+            "kind": "dict",
+            "key": "about.responseLabel"
+          },
+          "value": {
+            "kind": "aboutResponse"
+          }
+        }
+      ]
+    }
+  },
+  "seo": {
+    "keywordOwnership": {
+      "home": {
+        "owns": [
+          "OEM",
+          "supplier",
+          "压力变送器",
+          "流量计"
+        ],
+        "forbidden": [
+          "catalogue",
+          "model range",
+          "全部产品",
+          "产品总览"
+        ]
+      },
+      "products": {
+        "owns": [
+          "catalog",
+          "model range",
+          "?dimension="
+        ],
+        "forbidden": [
+          "压力变送器",
+          "流量计"
+        ]
+      },
+      "applications": {
+        "owns": [
+          "洁净工艺",
+          "面板安装",
+          "长周期免维护"
+        ],
+        "forbidden": [
+          "按工况选型",
+          "catalogue"
+        ]
+      },
+      "about": {
+        "owns": [],
+        "forbidden": []
+      },
+      "quote": {
+        "owns": [],
+        "forbidden": []
+      },
+      "caseStudies": {
+        "owns": [],
+        "forbidden": []
+      },
+      "certifications": {
+        "owns": [],
+        "forbidden": []
+      },
+      "guides": {
+        "owns": [],
+        "forbidden": []
+      },
+      "faq": {
+        "owns": [],
+        "forbidden": []
+      },
+      "downloads": {
+        "owns": [],
+        "forbidden": []
+      }
+    }
+  },
+  "migrations": [
+    {
+      "kind": "flattenChildSegment",
+      "collection": "models",
+      "parentField": "category",
+      "segment": "products"
+    }
+  ],
+  "placeholders": [
+    {
+      "file": "apps/industry/content/config/site.json",
+      "pattern": "Example Industrial|XXXXXXXX|example\\.com"
+    },
+    {
+      "file": "apps/industry/content/config/organization.json",
+      "pattern": "Example Industrial|88 Industrial Road|\\+86-000|sales@example\\.com|XXXX"
+    },
+    {
+      "file": "apps/industry/wrangler.toml",
+      "pattern": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "features": {
+    "conditions": true,
+    "statusFilter": true,
+    "replacements": true
+  }
+}

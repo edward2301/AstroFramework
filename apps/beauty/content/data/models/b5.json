@@ -1,0 +1,74 @@
+{
+  "draft": false,
+  "code": "B5",
+  "name": "B5 Scalp serum",
+  "category": "category-b",
+  "status": "active",
+  "replacement": [],
+  "specs": [
+    {
+      "id": "format",
+      "group": "product-facts",
+      "value": "Serum",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "精华"
+        }
+      }
+    },
+    {
+      "id": "volume",
+      "group": "product-facts",
+      "value": "50 ml",
+      "featured": true
+    },
+    {
+      "id": "suitability",
+      "group": "product-facts",
+      "value": "All hair",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "所有发质"
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "group": "product-facts",
+      "value": "Natural",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "自然质感"
+        }
+      }
+    },
+    {
+      "id": "ingredient",
+      "group": "product-facts",
+      "value": "Niacinamide",
+      "featured": true,
+      "locales": {
+        "zh": {
+          "value": "烟酰胺"
+        }
+      }
+    }
+  ],
+  "certifications": [
+    "ISO 22716",
+    "Cruelty free"
+  ],
+  "image": "/images/models/b5.webp",
+  "seoTitle": "B5 Serum for all hair — 50 ml",
+  "seoDescription": "B5 is a serum in haircare with 50 ml pack size, all hair suitability and niacinamide as the key ingredient. Full specifications and ordering details are listed on this page.",
+  "locales": {
+    "zh": {
+      "name": "B5 头皮精华",
+      "seoTitle": "B5 serum — 50 ml，所有发质适用",
+      "seoDescription": "B5 是护发系列的精华，规格 50 ml，适用于所有发质，核心成分为烟酰胺。本页列出完整参数与采购信息。"
+    }
+  }
+}

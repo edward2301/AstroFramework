@@ -1,0 +1,109 @@
+---
+/**
+ * 品类页「按应用选型」band：反查本品类型号被哪些应用推荐，给出场景与型号 chip。
+ * 纯展示组件，接收已本地化的应用聚合数据，不做数据计算、不读集合。
+ */
+import SectionTitle from '../layout/SectionTitle.astro';
+import { localizePath } from '@astro-framework/core';
+import { detailPath } from '../../data/routes';
+import type { Locale } from '@astro-framework/core';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  applications: { id: string; name: string; condition: string; models: { id: string; code: string }[] }[];
+}
+const { locale, title, applications } = Astro.props;
+---
+
+{
+  applications.length > 0 && (
+    <section class="section band">
+      <div class="container">
+        <SectionTitle title={title} />
+        <ul class="app-grid">
+          {applications.map((app) => (
+            <li class="app-card">
+              <h3>{app.name}</h3>
+              <p class="app-condition">{app.condition}</p>
+              <ul class="app-models">
+                {app.models.map((m) => (
+                  <li>
+                    <a class="chip mono" href={localizePath(locale, detailPath.model(m.id))}>
+                      {m.code}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  /* 按应用选型：维度卡网格，无图片、数据驱动 */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .app-card {
+    border-top: 2px solid var(--color-ink);
+    padding-top: var(--space-3);
+  }
+
+  .app-card h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-data);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .app-condition {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-body);
+    color: var(--color-muted);
+  }
+
+  .app-models {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 可点 chip = 蓝色实心按钮，与灰色认证 chip 区分 */
+  .app-models .chip {
+    font-size: var(--fs-xs);
+    background: var(--color-action);
+    border-color: var(--color-action);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .app-models .chip:hover {
+    background: var(--color-action-hover);
+    border-color: var(--color-action-hover);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .app-models .chip:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>

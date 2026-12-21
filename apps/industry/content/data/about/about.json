@@ -1,0 +1,45 @@
+{
+  "draft": false,
+  "responseValue": "1",
+  "responseLabel": "working day reply",
+  "sections": [
+    {
+      "t": "Production and inspection",
+      "d": "Production follows documented work instructions with incoming and outgoing inspection on every batch. Specifications are version-controlled, and each shipment can be matched to its test records.",
+      "image": "/images/pages/about-production.webp",
+      "hrefPage": "certifications"
+    },
+    {
+      "t": "Documentation you can audit",
+      "d": "Every model ships with a datasheet, dimensional drawing and compliance certificates. Documents carry version numbers so procurement can audit what was quoted against what was delivered.",
+      "image": "/images/pages/about-documents.webp",
+      "hrefPage": "downloads"
+    },
+    {
+      "t": "Response commitments",
+      "d": "Quote requests are answered within one working day with unit price, lead time and suitable alternatives. After-sales issues are handled by the same team that handled the original enquiry.",
+      "image": "/images/pages/about-inspection.webp",
+      "hrefPage": "quote"
+    }
+  ],
+  "locales": {
+    "zh": {
+      "responseValue": "1",
+      "responseLabel": "个工作日回复",
+      "sections": [
+        {
+          "t": "生产与检验",
+          "d": "生产按受控作业指导执行，每批次执行来料与出厂检验。规格文档受版本管理，每批出货可对应到相应检验记录，便于追溯。"
+        },
+        {
+          "t": "可审计的文档",
+          "d": "每个型号随附规格书、外形尺寸图与合规证书。文档带版本号，采购可据以核对报价与交付的一致性。"
+        },
+        {
+          "t": "响应承诺",
+          "d": "询价在一个工作日内回复单价、交货期与可选替代方案。售后问题由接待原询价的同一团队跟进，不转外包。"
+        }
+      ]
+    }
+  }
+}

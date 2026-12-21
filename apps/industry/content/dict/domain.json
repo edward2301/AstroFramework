@@ -1,0 +1,438 @@
+{
+  "en": {
+    "cta": {
+      "title": "Not sure which model fits? Send us your operating conditions and we will confirm the right model and lead time."
+    },
+    "home": {
+      "h1": "Industrial components, every parameter accounted for",
+      "lead": "{categories} product categories and {models} standard models. Every model page carries full specifications, mounting dimensions and downloadable datasheets, so you can shortlist before you enquire.",
+      "browseProducts": "Browse products",
+      "requestQuote": "Request a Quote",
+      "categories": "Product categories",
+      "viewModels": "View models",
+      "viewApplications": "View application directions →",
+      "trust": {
+        "link": "View quality and certifications"
+      }
+    },
+    "products": {
+      "h1": "Product catalog",
+      "lead": "{categories} categories and {models} models, each with full specifications, mounting dimensions and datasheet links. Filter by category or operating condition, search by model code or parameter, then open any model for the complete picture.",
+      "categoriesUnit": "{count} categories",
+      "modelsUnit": "{count} models",
+      "filterAll": "All models",
+      "filterLabel": "Filter by category",
+      "dimensionFilterLabel": "Filter by operating condition",
+      "dimensionAll": "All conditions",
+      "dimensionNoJs": "Condition filters need JavaScript. All models are shown below.",
+      "clearAll": "Clear all filters",
+      "searchLabel": "Search models",
+      "searchPlaceholder": "Model code, name or parameter",
+      "clearSearch": "Clear search",
+      "availabilityLabel": "Filter by availability",
+      "availabilityAll": "Availability: All",
+      "availabilityActive": "Availability: In stock",
+      "availabilityDiscontinued": "Availability: Discontinued",
+      "resultCount": "{count} {unit}",
+      "modelUnit": "model",
+      "modelUnitPlural": "models",
+      "empty": "No models match this filter.",
+      "tableHint": "Swipe horizontally to see all columns.",
+      "loadMore": "Load more models",
+      "showingCountTemplate": "Showing {shown} of {total} models",
+      "allShownTemplate": "All {total} models shown",
+      "modelColumn": "Model",
+      "keyParamsColumn": "Key parameters",
+      "statusColumn": "Status",
+      "detailsColumn": "Details",
+      "active": "Active",
+      "resultCountOne": "model",
+      "resultCountOther": "models"
+    },
+    "category": {
+      "discontinued": "Discontinued",
+      "discontinuedNote": "Includes {count} discontinued {unit}, marked for reference. Replacement options are listed on each model page.",
+      "howToSelect": "How to select",
+      "modelsTitle": "Models",
+      "about": "About this category",
+      "paramsUnit": "{count} parameters",
+      "certificationsUnit": "{count} {unit}",
+      "viewSwitchLabel": "Model view",
+      "viewCards": "Cards",
+      "viewTable": "Table",
+      "detailLink": "View details →",
+      "moq": "MOQ",
+      "leadTime": "Lead time",
+      "payment": "Payment",
+      "applicationBand": "Select by application",
+      "discontinuedNoteOne": "model",
+      "discontinuedNoteOther": "models",
+      "certificationsUnitOne": "certification",
+      "certificationsUnitOther": "certifications"
+    },
+    "conditions": {
+      "title": "Select by operating condition",
+      "dimensions": {
+        "ip": "Ingress protection",
+        "connection": "Process connection",
+        "output": "Output signal",
+        "range": "Measurement range",
+        "accuracy": "Accuracy class"
+      },
+      "summary": {
+        "ip": "Match the enclosure rating to the installation zone.",
+        "connection": "Threaded or flanged, sized to the line.",
+        "output": "Signal compatible with your control input.",
+        "range": "Pressure, flow, level or temperature spans.",
+        "accuracy": "Accuracy class from high precision to economy."
+      },
+      "values": {
+        "ip65": "IP65",
+        "ip67": "IP67",
+        "ip68": "IP68",
+        "conn-threaded": "Threaded",
+        "conn-flanged": "Flanged",
+        "out-current": "4–20 mA",
+        "out-hart": "HART",
+        "out-voltage": "0–10 V",
+        "out-pulse": "Pulse",
+        "out-digital": "RS485",
+        "range-pressure": "Pressure",
+        "range-flow": "Flow",
+        "range-level": "Level",
+        "range-temperature": "Temperature",
+        "acc-high": "High precision",
+        "acc-standard": "Standard",
+        "acc-economy": "Economy"
+      },
+      "valueUnit": "{count} {unit}",
+      "valueUnitOne": "option",
+      "valueUnitOther": "options"
+    },
+    "model": {
+      "discontinuedTitle": "This model has been discontinued.",
+      "superseded": " It is superseded by the models listed under Replacement below.",
+      "support": " Spare parts and service support remain available — contact us for details.",
+      "datasheet": "Download datasheet (PDF)",
+      "specs": "Specifications",
+      "certifications": "Certifications",
+      "replacement": "Replacement",
+      "applications": "Applications",
+      "relatedCases": "Related case studies",
+      "otherModels": "Other models in this category",
+      "spec": {
+        "range": "Range",
+        "accuracy": "Accuracy",
+        "output": "Output",
+        "power": "Power supply",
+        "input": "Input signal",
+        "connection": "Connection",
+        "ip": "Ingress protection",
+        "body-material": "Body material",
+        "dimensions": "Dimensions"
+      },
+      "specGroup": {
+        "performance": "Performance",
+        "electrical": "Electrical",
+        "mechanical": "Mechanical and environment"
+      }
+    },
+    "detail": {
+      "criteria": "Matching criteria",
+      "recommendedModels": "Recommended models",
+      "cautions": "Cautions",
+      "background": "Background",
+      "requirements": "Customer requirements",
+      "selection": "Model selection",
+      "results": "Field results",
+      "configuredModels": "Configured models",
+      "date": "Published {date}",
+      "updated": "Updated {date}",
+      "relatedModels": "Related models",
+      "relatedFaqs": "Related questions"
+    },
+    "about": {
+      "responseLabel": "working day reply"
+    },
+    "quote": {
+      "h1": "Request a quote",
+      "lead": "Send the model codes and quantities you need. We reply with unit price, lead time and available alternatives — {response}.",
+      "whatToInclude": "What to include",
+      "items": [
+        "Required quantity and target delivery date",
+        "Process medium, range and connection if you need a selection check",
+        "Destination country and preferred Incoterm"
+      ],
+      "itemModelExample": "Model code, for example {code}",
+      "browseFirst": "Browse the catalog first",
+      "directContact": "Direct contact",
+      "telLabel": "Telephone",
+      "addressLabel": "Address",
+      "formTitle": "Send a request",
+      "fModel": "Model code",
+      "fQty": "Quantity",
+      "fConditions": "Operating conditions",
+      "fCompany": "Company",
+      "fName": "Contact name",
+      "fEmail": "Email",
+      "fNotes": "Notes",
+      "submit": "Send request",
+      "submitting": "Sending…",
+      "success": "Request received. We will reply with price and lead time shortly.",
+      "error": "We could not send your request. Please try again.",
+      "retry": "Retry",
+      "formHint": "Your request is sent securely to our team. Fields marked * are required.",
+      "noJs": "This form needs JavaScript to send. Please email us at the address in the footer, or call the number listed there.",
+      "steps": [
+        "Send the model, quantity and operating conditions.",
+        "We reply with price, lead time and alternatives.",
+        "Confirm the model and lead time; the same team follows the order through."
+      ],
+      "errRequired": "Please fill in the required fields.",
+      "errEmail": "Please enter a valid email address."
+    },
+    "section": {
+      "statusTitle": "Current status",
+      "quality": "Quality and certifications",
+      "related": "Related pages",
+      "items": "In this section",
+      "modelsCovered": "Models covered",
+      "standards": "Standards",
+      "files": "compliance files",
+      "docTypes": "Document types",
+      "clusters": "Topics",
+      "guides": "Guides",
+      "downloads": "Downloads",
+      "clusterLabels": {
+        "selection": "Selection",
+        "params": "Parameters",
+        "install": "Installation",
+        "troubleshoot": "Troubleshooting"
+      },
+      "docTypeLabels": {
+        "datasheet": "Datasheet",
+        "manual": "Manual",
+        "drawing": "Drawing",
+        "certificate": "Certificate"
+      }
+    }
+  },
+  "zh": {
+    "cta": {
+      "title": "不确定选哪款？把工况发给我们，帮你确认型号与货期"
+    },
+    "home": {
+      "h1": "工业品选型，每一项参数都有据可查",
+      "lead": "现有 {categories} 个品类、{models} 个标准型号。每个型号页都提供完整规格、安装尺寸与可下载资料，便于在询价前完成初步筛选。",
+      "browseProducts": "浏览产品",
+      "requestQuote": "获取报价",
+      "categories": "产品品类",
+      "viewModels": "查看型号",
+      "viewApplications": "查看应用方向 →",
+      "trust": {
+        "link": "查看认证与质量"
+      }
+    },
+    "products": {
+      "h1": "产品目录",
+      "lead": "共 {categories} 个品类、{models} 个型号，每个型号页都提供完整规格、安装尺寸与资料下载。可按品类或工况筛选，也可按型号编码、名称与参数搜索，进入型号页查看全部细节。",
+      "categoriesUnit": "{count} 个品类",
+      "modelsUnit": "{count} 个型号",
+      "filterAll": "全部型号",
+      "filterLabel": "按品类筛选",
+      "dimensionFilterLabel": "按工况筛选",
+      "dimensionAll": "全部工况",
+      "dimensionNoJs": "工况筛选需要 JavaScript，下方展示全部型号。",
+      "clearAll": "清除全部筛选",
+      "searchLabel": "搜索型号",
+      "searchPlaceholder": "型号编码、名称或参数",
+      "clearSearch": "清除搜索",
+      "availabilityLabel": "按在售状态筛选",
+      "availabilityAll": "在售状态：全部",
+      "availabilityActive": "在售状态：仅在售",
+      "availabilityDiscontinued": "在售状态：仅停售",
+      "resultCount": "{count} 个型号",
+      "modelUnit": "个型号",
+      "modelUnitPlural": "个型号",
+      "empty": "没有符合条件的型号。",
+      "tableHint": "左右滑动查看完整参数。",
+      "loadMore": "加载更多型号",
+      "showingCountTemplate": "已显示 {shown} / {total} 个型号",
+      "allShownTemplate": "已显示全部 {total} 个型号",
+      "modelColumn": "型号",
+      "keyParamsColumn": "关键参数",
+      "statusColumn": "状态",
+      "detailsColumn": "详情",
+      "active": "在售",
+      "resultCountOne": "个型号",
+      "resultCountOther": "个型号"
+    },
+    "category": {
+      "discontinued": "停售",
+      "discontinuedNote": "其中 {count} 个型号已停售，保留页面供查阅。替代型号列在各型号页的「替代型号」中。",
+      "howToSelect": "选型要点",
+      "modelsTitle": "型号一览",
+      "about": "品类说明",
+      "paramsUnit": "{count} 项参数",
+      "certificationsUnit": "{count} 项认证",
+      "viewSwitchLabel": "型号视图",
+      "viewCards": "卡片",
+      "viewTable": "列表",
+      "detailLink": "查看详情 →",
+      "moq": "起订量",
+      "leadTime": "交货期",
+      "payment": "付款方式",
+      "applicationBand": "按应用选型",
+      "discontinuedNoteOne": "个型号",
+      "discontinuedNoteOther": "个型号",
+      "certificationsUnitOne": "项认证",
+      "certificationsUnitOther": "项认证"
+    },
+    "conditions": {
+      "title": "按工况选型",
+      "dimensions": {
+        "ip": "防护等级",
+        "connection": "过程连接",
+        "output": "输出信号",
+        "range": "量程与单位",
+        "accuracy": "精度等级"
+      },
+      "summary": {
+        "ip": "按安装区域选择外壳防护等级。",
+        "connection": "螺纹或法兰，按管径选连接。",
+        "output": "输出信号与控制系统输入匹配。",
+        "range": "压力、流量、液位或温度量程。",
+        "accuracy": "从高精度到经济型的精度档位。"
+      },
+      "values": {
+        "ip65": "IP65",
+        "ip67": "IP67",
+        "ip68": "IP68",
+        "conn-threaded": "螺纹连接",
+        "conn-flanged": "法兰连接",
+        "out-current": "4–20 mA",
+        "out-hart": "HART",
+        "out-voltage": "0–10 V",
+        "out-pulse": "脉冲",
+        "out-digital": "RS485",
+        "range-pressure": "压力",
+        "range-flow": "流量",
+        "range-level": "液位",
+        "range-temperature": "温度",
+        "acc-high": "高精度",
+        "acc-standard": "标准",
+        "acc-economy": "经济型"
+      },
+      "valueUnit": "{count} 个档位",
+      "valueUnitOne": "个档位",
+      "valueUnitOther": "个档位"
+    },
+    "model": {
+      "discontinuedTitle": "该型号已停售。",
+      "superseded": " 替代型号见下方「替代型号」一栏。",
+      "support": " 备件与售后支持仍然提供，详情请联系我们。",
+      "datasheet": "下载规格书（PDF）",
+      "specs": "技术规格",
+      "certifications": "认证",
+      "replacement": "替代型号",
+      "applications": "适用方向",
+      "relatedCases": "相关案例",
+      "otherModels": "同品类其他型号",
+      "spec": {
+        "range": "量程",
+        "accuracy": "精度",
+        "output": "输出",
+        "power": "供电方式",
+        "input": "输入信号",
+        "connection": "接口",
+        "ip": "防护等级",
+        "body-material": "表体材质",
+        "dimensions": "外形尺寸"
+      },
+      "specGroup": {
+        "performance": "性能",
+        "electrical": "电气",
+        "mechanical": "机械与环境"
+      }
+    },
+    "detail": {
+      "criteria": "匹配条件",
+      "recommendedModels": "适用型号",
+      "cautions": "注意事项",
+      "background": "案例背景",
+      "requirements": "客户需求",
+      "selection": "选型说明",
+      "results": "运行效果",
+      "configuredModels": "配置型号",
+      "date": "发布于 {date}",
+      "updated": "更新于 {date}",
+      "relatedModels": "相关型号",
+      "relatedFaqs": "相关问题"
+    },
+    "about": {
+      "responseLabel": "个工作日回复"
+    },
+    "quote": {
+      "h1": "获取报价",
+      "lead": "请提供所需型号与数量，我们回复单价、交货期与可选替代方案——{response}。",
+      "whatToInclude": "建议提供以下信息",
+      "items": [
+        "需求数量与期望交货日期",
+        "如需协助选型，请说明介质、量程与接口",
+        "目的国与偏好的贸易术语"
+      ],
+      "itemModelExample": "型号编码，例如 {code}",
+      "browseFirst": "先浏览产品目录",
+      "directContact": "直接联系",
+      "telLabel": "电话",
+      "addressLabel": "地址",
+      "formTitle": "填写询价信息",
+      "fModel": "型号编码",
+      "fQty": "数量",
+      "fConditions": "工况条件",
+      "fCompany": "公司名称",
+      "fName": "联系人",
+      "fEmail": "邮箱",
+      "fNotes": "备注",
+      "submit": "发送询价",
+      "submitting": "正在发送…",
+      "success": "询价已收到，我们会尽快回复价格与交期。",
+      "error": "发送失败，请重试。",
+      "retry": "重试",
+      "formHint": "提交后询价将安全发送给我们的团队。带 * 为必填项。",
+      "noJs": "此表单需要 JavaScript 才能发送。请直接发邮件给我们，地址见页脚；也可拨打页脚列出的电话。",
+      "steps": [
+        "提交型号、数量与工况条件。",
+        "我们回复价格、交期与可替代型号。",
+        "确认型号与交期，后续由同一团队跟进。"
+      ],
+      "errRequired": "请填写必填项。",
+      "errEmail": "请输入有效的邮箱地址。"
+    },
+    "section": {
+      "statusTitle": "当前状态",
+      "quality": "认证与质量",
+      "related": "相关入口",
+      "items": "本栏目内容",
+      "modelsCovered": "推荐型号",
+      "standards": "合规标准",
+      "files": "份合规文件",
+      "docTypes": "文档类型",
+      "clusters": "主题",
+      "guides": "指南",
+      "downloads": "资料下载",
+      "clusterLabels": {
+        "selection": "选型",
+        "params": "参数",
+        "install": "安装",
+        "troubleshoot": "故障排查"
+      },
+      "docTypeLabels": {
+        "datasheet": "规格书",
+        "manual": "手册",
+        "drawing": "图纸",
+        "certificate": "证书"
+      }
+    }
+  }
+}

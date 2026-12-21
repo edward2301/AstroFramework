@@ -1,0 +1,46 @@
+{
+  "draft": false,
+  "image": "/images/applications/humid-outdoor.webp",
+
+  "name": "Humid or outdoor installation",
+  "condition": "Condensing humidity, occasional water spray and wide day–night swings. Catalog level models cover 0–4 / 6 / 8 m at IP68 (C1/C3) or IP67 (C2); B1/B2 are 304 flow meters with DN25/DN40 flanges — check model pages before quoting.",
+  "criteria": [
+    "For level points, select by protection: C1/C3 are IP68 (0–4 / 0–8 m), C2 is IP67 (0–6 m).",
+    "B1/B2 flow meters are 304 stainless steel (0.5–10 / 1–20 m³/h); no IP rating is listed — confirm enclosure separately.",
+    "Connections differ: C1/C3 use G1 male, C2 a DN80 flange, B1/B2 DN25/DN40 flanges — match the process port.",
+    "Cable entry direction and drain path must be checked after mounting, not before."
+  ],
+  "recommended": [
+    "b1",
+    "b2",
+    "c1",
+    "c2",
+    "c3"
+  ],
+  "cautions": [
+    "IP68/IP67 covers the housing only — it is not a substitute for a protective enclosure or waterproof junction box.",
+    "C1/C3 are ±0.25% FS, C2 is ±5 mm; the accuracy classes are not interchangeable across level points.",
+    "Condensation drains need a slope; confirm seal compatibility before the first run."
+  ],
+  "seoTitle": "Humid outdoor selection: IP and flange by model",
+  "seoDescription": "Outdoor selection by catalog model: C1/C3 IP68 at 0–4/0–8 m, C2 IP67 at 0–6 m, plus B1/B2 304 flow meters at DN25/DN40 — check the model pages.",
+  "locales": {
+    "zh": {
+      "name": "高湿或户外安装",
+      "condition": "存在凝露、偶发喷淋、昼夜温差较大。在库液位型号覆盖 0–4/6/8 m，C1/C3 为 IP68、C2 为 IP67；B1/B2 为 304 流量计、DN25/DN40 法兰。选型前按型号页参数核对。",
+      "criteria": [
+        "液位点按防护选：C1/C3 为 IP68（0–4/0–8 m），C2 为 IP67（0–6 m）。",
+        "B1/B2 流量计为 304 不锈钢（0.5–10/1–20 m³/h），型号未列防护等级，需单独确认外壳。",
+        "连接分 G1 外螺纹（C1/C3）、DN80 法兰（C2）与 DN25/DN40 法兰（B1/B2），按工艺接口选。",
+        "进线方向与排水路径须在安装完成后复核，而不是安装前。"
+      ],
+      "cautions": [
+        "IP68/IP67 只覆盖壳体，不能替代防护箱或防水接线盒。",
+        "液位精度分档：C1/C3 为 ±0.25% FS、C2 为 ±5 mm，不同点位不可互换。",
+        "凝露排水口需留坡度；首次运行前确认密封材质与介质相容。"
+      ],
+      "seoTitle": "高湿户外选型：防护等级与接液材质按型号定",
+      "seoDescription": "高湿与户外选型：液位点按 C1/C3 的 IP68 与 C2 的 IP67 选，流量点核对 B1/B2 的 304 材质与 DN25/DN40 法兰，确认进线排水与防护箱，参数以型号页为准。"
+    }
+  }
+}

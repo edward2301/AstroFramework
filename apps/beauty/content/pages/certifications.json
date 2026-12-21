@@ -1,0 +1,43 @@
+{
+  "path": "/certifications/",
+  "layout": "section",
+  "nav": {
+    "main": {
+      "order": 45,
+      "label": {
+        "en": "Quality",
+        "zh": "认证与质量"
+      }
+    },
+    "footer": {
+      "column": "company",
+      "order": 30,
+      "label": {
+        "en": "Quality & Certifications",
+        "zh": "认证与质量"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Quality and Certifications for Beauty Products",
+      "description": "Quality management and product certification for beauty products: applicable standards, batch inspection records and traceability documentation."
+    },
+    "zh": {
+      "title": "质量体系与产品认证 — Beauty 适用标准",
+      "description": "说明 Beauty 产品的质量管理与认证安排：适用标准、批次检验记录、合规声明与追溯文件的发放方式，以及如何按型号索取。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "Quality and Certifications",
+      "intro": "Our quality management arrangements for beauty products: applicable standards, batch inspection records and the documents issued with each model.",
+      "current": "Ask for a document list by model code; we reply with the applicable issue and version."
+    },
+    "zh": {
+      "heading": "认证与质量",
+      "intro": "Beauty 产品的质量管理安排：适用标准、批次检验记录与随型号发放的文件。",
+      "current": "按型号编码索取文件清单，我们会回复适用版本与签发信息。"
+    }
+  }
+}

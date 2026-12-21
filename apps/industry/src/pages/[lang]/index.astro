@@ -1,0 +1,21 @@
+---
+/**
+ * 非默认语言的首页。与 `src/pages/index.astro` 一一对应，只是多了 `[lang]` 段。
+ * 两套文件是 CSS 按页下发的代价：每个版式必须独立成路由，不能再用一个 rest 分发器。
+ */
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../layouts/PageShell.astro';
+import HomeBody from '../../components/pages/HomeBody.astro';
+import { isDefaultLocale, langSegment, pageRoutes } from '../../lib/pages/routes';
+import { loadPage, type PageInput } from '../../lib/pages/render';
+
+export const getStaticPaths = (async () =>
+  pageRoutes('home')
+    .filter((route) => !isDefaultLocale(route.locale))
+    .map((route) => ({ params: { lang: langSegment(route.locale) }, props: route.props }))) satisfies GetStaticPaths;
+
+const page = await loadPage(Astro.props as PageInput);
+if (page.body !== 'home') throw new Error(`[route] 首页版式不匹配：${page.body}`);
+---
+
+<PageShell page={page}><HomeBody {...page.bodyProps} /></PageShell>

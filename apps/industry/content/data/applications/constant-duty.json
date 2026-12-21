@@ -1,0 +1,46 @@
+{
+  "draft": false,
+  "image": "/images/applications/constant-duty.webp",
+
+  "name": "Constant duty operation",
+  "condition": "Stable temperature and clean medium on a fixed duty point. Five catalog models cover −0.1–0 MPa vacuum through 0–1.6 / 10 / 40 / 60 MPa, with ±0.1 to ±0.5% FS accuracy — check against the model pages before quoting.",
+  "criteria": [
+    "Pick the range band by duty point: A1 0–1.6, A2 0–10, A5 0–40, A3 0–60 MPa; A6 is vacuum −0.1–0 MPa only.",
+    "Match the output: A1/A2/A3/A6 are 4–20 mA, A5 is 0–10 V — they are not interchangeable.",
+    "Match protection to location: A1/A2/A6 are IP65, A3/A5 are IP67.",
+    "Record both the range band and model code on the drawing so a later replacement is sized the same way."
+  ],
+  "recommended": [
+    "a1",
+    "a2",
+    "a3",
+    "a5",
+    "a6"
+  ],
+  "cautions": [
+    "Do not pin the range at the working value: the catalog bands jump from 0–10 to 0–40 to 0–60 MPa, so leave headroom.",
+    "Accuracy differs by model — A5 ±0.1%, A3 ±0.25%, A1/A2/A6 ±0.5% FS — recheck after a medium change.",
+    "Connections are G1/4 (A1/A2/A6) or G1/2 (A3/A5); confirm the thread before a process change."
+  ],
+  "seoTitle": "Constant duty: range, output and IP by model",
+  "seoDescription": "Constant duty selection by catalog band: A1 0–1.6, A2 0–10, A5 0–40, A3 0–60 MPa and A6 vacuum, with ±0.1 to ±0.5% FS, 4–20 mA or 0–10 V and IP65/IP67.",
+  "locales": {
+    "zh": {
+      "name": "恒定工况运行",
+      "condition": "温度稳定、介质洁净、长期运行在固定工况点。在库型号覆盖真空 −0.1–0 MPa 与 0–1.6/10/40/60 MPa，精度 ±0.1 至 ±0.5% FS，选型前按型号页参数核对。",
+      "criteria": [
+        "按工况点选量程档：A1 0–1.6、A2 0–10、A5 0–40、A3 0–60 MPa；A6 仅适用于真空 −0.1–0 MPa。",
+        "核对输出：A1/A2/A3/A6 为 4–20 mA，A5 为 0–10 V，两者不可互换。",
+        "按安装位置选防护：A1/A2/A6 为 IP65，A3/A5 为 IP67。",
+        "把量程档与型号编码一并标在图纸上，后续替换按同一口径选型。"
+      ],
+      "cautions": [
+        "量程不要压在工作值上：在库档位从 0–10 跳到 0–40、0–60 MPa，需留余量。",
+        "精度按型号区分：A5 ±0.1%、A3 ±0.25%、A1/A2/A6 ±0.5% FS，换介质后复核。",
+        "接口分 G1/4（A1/A2/A6）与 G1/2（A3/A5），工艺变更前确认螺纹。"
+      ],
+      "seoTitle": "恒定工况选型：量程档、输出与防护按型号定",
+      "seoDescription": "恒定工况选型：按工况点选 A1 至 A6 的量程档与真空档，核对 4–20 mA 与 0–10 V 输出差异、IP65 与 IP67 防护，记录型号编码便于后续替换，参数以型号页为准。"
+    }
+  }
+}

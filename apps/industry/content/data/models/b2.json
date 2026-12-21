@@ -1,0 +1,64 @@
+{
+  "draft": false,
+  "name": "B2",
+  "code": "B2",
+  "category": "category-b",
+  "seoTitle": "B2 — Range 1–20 m³/h, Accuracy ±1.0% RD, Body Material 304 stainless steel",
+  "seoDescription": "B2: Range 1–20 m³/h, Accuracy ±1.0% RD, Body Material 304 stainless steel. CE and RoHS marked; full specifications and mounting dimensions are listed on this page.",
+  "image": "/images/models/b2.webp",
+  "locales": {
+    "zh": {
+      "name": "B2",
+      "seoTitle": "型号B2 — 量程 1–20 m³/h，精度 ±1.0% RD，表体材质 304 不锈钢",
+      "seoDescription": "型号B2：量程 1–20 m³/h，精度 ±1.0% RD，表体材质 304 不锈钢。通过 CE 与 RoHS 认证，完整规格与安装尺寸见本页。"
+    }
+  },
+  "specs": [
+    {
+      "id": "range",
+      "group": "performance",
+      "value": "1–20 m³/h",
+      "featured": true
+    },
+    {
+      "id": "accuracy",
+      "group": "performance",
+      "value": "±1.0% RD",
+      "featured": true
+    },
+    {
+      "id": "body-material",
+      "group": "mechanical",
+      "value": "304 stainless steel",
+      "featured": true
+    },
+    {
+      "id": "connection",
+      "group": "mechanical",
+      "value": "DN40 flange",
+      "featured": true
+    },
+    {
+      "id": "output",
+      "group": "electrical",
+      "value": "Pulse",
+      "featured": true
+    },
+    {
+      "id": "dimensions",
+      "group": "mechanical",
+      "value": "Ø 32 × 105 mm (body, thread excluded)",
+      "featured": false,
+      "locales": {
+        "zh": {
+          "value": "Ø 32 × 105 mm（不含螺纹）"
+        }
+      }
+    }
+  ],
+  "status": "active",
+  "certifications": [
+    "CE",
+    "RoHS"
+  ]
+}
