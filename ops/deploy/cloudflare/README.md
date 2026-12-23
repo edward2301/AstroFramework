@@ -345,10 +345,7 @@ Pages 的部署回滚只影响静态产物，**不会回滚 D1 数据**。表结
 - 生产建议在 Cloudflare 对 `/api/inquiry` 配置 WAF / Rate Limiting（按 IP + 路径，
   与已启用的 Turnstile 叠加），作为按邮箱计数的补充；每 app 各配一份，规则记入下方台账。
   以下均为**建议值（尚未配置）**：勾选框仅在 Dashboard 中实际生效后才勾选，不得先勾后配。
-  **口径待决策**：`docs/production-acceptance.md` §WAF 边缘限流验证 另记有 zone 级 60 秒 / Block 候选方案，与本节 Free 档每域名限流建议值冲突；裁决见 `docs/改进计划.md` X05 / R09，未裁决前不得按任一参数写入生产。
-  **当前优先级（待 X05 裁决后执行）**：只做下面的「① 限流规则」即可（约 5 分钟，成本最低的兜底）；两站 `noindex=true`、
-  询盘为 0 条，暂无强烈攻击面。② 自定义规则与 Bot Fight Mode **暂缓**，等有真实流量、收到垃圾询盘
-  或开放索引后再启用。
+  **口径已裁决（X05，2026-12-23）**：采用本节 Free 档每域名 1 条限流规则（10 秒窗口 / 5 次 / 先 Managed Challenge），`docs/production-acceptance.md` §WAF 边缘限流验证 仅保留指针与验证清单。当前**尚未写入生产**（OAuth token 调 rulesets 返回 `10000 Authentication error`，见 `docs/改进计划.md` R09）；② 自定义规则与 Bot Fight Mode **暂缓**，等有真实流量、收到垃圾询盘或开放索引后再启用。
 
 #### Free 档限制（决定规则形态）
 

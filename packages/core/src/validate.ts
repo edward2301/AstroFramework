@@ -93,9 +93,24 @@ async function sha256Hex(raw: string): Promise<string> {
     .join('');
 }
 
-/** 限流计数表主键：对规范邮箱做 SHA-256，避免以明文邮箱作主键（仅用于计数，不认证）。 */
-export async function emailHashFor(email: string): Promise<string> {
-  return sha256Hex(normalizeEmail(email));
+/** 基于 Secret 的 HMAC-SHA-256（hex）；密钥由每 app 的 RATE_LIMIT_HMAC_SECRET 注入。 */
+async function hmacSha256Hex(raw: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/** 限流计数表主键：对规范邮箱做带密钥 HMAC-SHA-256，避免明文邮箱与枚举推测。 */
+export async function emailHashFor(email: string, secret: string): Promise<string> {
+  return hmacSha256Hex(normalizeEmail(email), secret);
 }
 
 /**
