@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import type { z } from 'astro/zod';
+import type { z } from 'zod';
 import type { Locale } from '@astro-framework/core';
 import {
   modelLocales,

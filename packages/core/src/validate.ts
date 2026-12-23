@@ -4,7 +4,7 @@
  * 校验范围：字段白名单、必填、长度上限、邮箱格式、语言、honeypot。
  * Turnstile siteverify 与限流/去重涉及运行时环境，放在 API 层处理。
  */
-import { z } from 'astro/zod';
+import { z } from 'zod';
 import { LOCALES } from './routing.ts';
 
 /** 各字段长度上限：防止超长输入写入 D1 或撑爆邮件正文 */

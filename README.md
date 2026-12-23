@@ -82,6 +82,7 @@ Node 版本以 `.nvmrc` 为准（`package.json` 的 `engines` 同时约束 node 
 | `npm run dev` / `npm run build` | 开发服务器 / 构建（check + 内容体检 + 链接检查） |
 | `npm run check` / `npm run test` | 类型检查 / 单测 |
 | `npm run validate` / `npm run check:docs` | 内容体检 / 文档对账 + skill 自检 |
+| `npm run check:architecture` | 架构边界守卫（CI 阻断） |
 | `npm run check:redirects` / `npm run check:layout` | 301 / 全站布局体检（CI 阻断） |
 | `npm run check:secrets` | 生产 Secrets 核验（Release Gate 强制项） |
 | `npm run deploy` | 构建并部署（常规生产发版走 push `main`） |

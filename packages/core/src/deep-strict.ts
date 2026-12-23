@@ -1,15 +1,15 @@
 /**
  * 递归 strict 工具（架构唯一 owner）。
  *
- * Zod（astro/zod 固定版本）的 `.strict()` 只作用于当前 ZodObject；配置与页面条目里
+ * Zod（根依赖固定版本）的 `.strict()` 只作用于当前 ZodObject；配置与页面条目里
  * 大量嵌套对象仍是默认 strip 模式，填错字段名会被静默丢弃。这里按 schema 结构递归
  * 重建容器，让任意一层出现未知字段都在 parse 阶段失败。
  *
- * 用 instanceof 判断容器类型而非 `def.type` 字符串：astro/zod 版本固定，类名稳定。
+ * 用 instanceof 判断容器类型而非 `def.type` 字符串：zod 版本固定，类名稳定。
  * 非容器（string / number / enum / literal 等）原样返回——尤其 `enumKeys` 是
  * `z.record(...).refine(...)`，重建记录时必须把 refine 挂回去，不能丢。
  */
-import { z } from 'astro/zod';
+import { z } from 'zod';
 
 /** Zod 4 把 refine / custom check 存在 def.checks 上 */
 type CheckedDef = { checks?: z.core.$ZodCheck<unknown>[] };

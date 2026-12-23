@@ -4,7 +4,7 @@
  * 条目本身是纯 JSON（entries/<id>.json）；这里补回 definePage 曾提供的编译期检查，
  * 并在 index.ts 的加载期用 safeParse 响亮失败。
  */
-import { z } from 'astro/zod';
+import { z } from 'zod';
 import { LOCALES, type Locale } from '@astro-framework/core';
 import { deepStrict } from '@astro-framework/core';
 

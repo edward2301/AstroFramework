@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 // content.config.ts 静态 import astro:content（Astro 虚拟模块），测试里 mock 掉取数部分。
 // localize 只用其导出的 zod schema，zod 本身是真实包。
 vi.mock('astro:content', async () => {
-  const { z } = await import('astro/zod');
+  const { z } = await import('zod');
   return {
     defineCollection: (x: unknown) => x,
     reference: () => z.string().optional(),

@@ -1,6 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost as industryInquiry } from '../../apps/industry/functions/api/inquiry';
 import { onRequestPost as beautyInquiry } from '../../apps/beauty/functions/api/inquiry';
+
+describe('询盘入口共享实现', () => {
+  it('两个 app 的 Pages Functions 入口均直接复用同一份 handler', () => {
+    expect(industryInquiry).toBe(beautyInquiry);
+    for (const app of ['industry', 'beauty']) {
+      const src = readFileSync(new URL(`../../apps/${app}/functions/api/inquiry.ts`, import.meta.url), 'utf8');
+      expect(src).toContain("export { onRequestPost } from '@astro-framework/inquiry/handler';");
+    }
+  });
+});
 
 const valid = {
   model: 'A1',

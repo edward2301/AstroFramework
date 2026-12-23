@@ -14,6 +14,7 @@ Node 版本以 `.nvmrc` 为准，`.node-version` 与 `package.json` 的 `engines
 | `npm run dev` / `npm run build` | 本地开发 / 构建（串起 check + validate + 链接检查） |
 | `npm run check` / `npm run test` / `npm run test:all` | 类型检查 / Vitest 单测（默认 app / 全 app） |
 | `npm run validate` / `npm run check:docs` | 内容体检 / 文档对账 + skill 自检 |
+| `npm run check:architecture` | 架构边界守卫（CI 阻断） |
 | `npm run check:redirects` / `npm run check:layout` | 301 校验 / 全站布局体检（CI 阻断） |
 | `npm run deploy` | 构建并部署到 Cloudflare Pages |
 

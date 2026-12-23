@@ -4,7 +4,7 @@
  * 配置文件是纯 JSON（各 app 内容树的 config/vertical.json）；形状约束在这里声明，
  * z.output 派生出所有下游类型。枚举用「键控对象」表示，加载器从键恢复字面量类型。
  */
-import { z } from 'astro/zod';
+import { z } from 'zod';
 import { deepStrict } from './deep-strict.ts';
 import { SECTION_COLLECTIONS } from './collections.ts';
 

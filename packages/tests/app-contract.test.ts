@@ -26,8 +26,8 @@ const readAssembly = (appId: string, file: string): string => {
 const sourceFile = (source: string) =>
   ts.createSourceFile('contract.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 
-/** 提取顶层具名导出：export { ... } from / export type / 函数 / 类 / 接口 / 类型别名 / 枚举 / 变量 */
-function exportedNames(source: string): Set<string> {
+/** 提取顶层具名导出：export { ... } from / export * from（递归展开同目录模块）/ export type / 函数 / 类 / 接口 / 类型别名 / 枚举 / 变量 */
+function exportedNames(source: string, appId?: string, visited = new Set<string>()): Set<string> {
   const names = new Set<string>();
   const isExported = (node: ts.Node) =>
     ts.canHaveModifiers(node) &&
@@ -38,6 +38,17 @@ function exportedNames(source: string): Set<string> {
       const clause = node.exportClause;
       if (clause && ts.isNamedExports(clause)) {
         for (const e of clause.elements) names.add(e.name.text);
+      } else if (appId && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+        const spec = node.moduleSpecifier.text;
+        if (spec.startsWith('./') && !spec.includes('/', 2)) {
+          const target = path.basename(spec) + '.ts';
+          if (!visited.has(target)) {
+            visited.add(target);
+            for (const name of exportedNames(readAssembly(appId, target), appId, visited)) {
+              names.add(name);
+            }
+          }
+        }
       }
       return;
     }
@@ -96,7 +107,7 @@ const KINDS = ['static', 'category', 'model', 'application', 'caseStudy', 'guide
 describe('跨 app 页面装配共同契约', () => {
   const [first, ...rest] = APPS;
   const base = {
-    shared: exportedNames(readAssembly(first.id, 'page-assembly-shared.ts')),
+    shared: exportedNames(readAssembly(first.id, 'page-assembly-shared.ts'), first.id),
     catalog: exportedNames(readAssembly(first.id, 'catalog-assembly.ts')),
     editorial: exportedNames(readAssembly(first.id, 'editorial-assembly.ts')),
   };
@@ -105,7 +116,7 @@ describe('跨 app 页面装配共同契约', () => {
   for (const app of [first, ...rest]) {
     describe(app.id, () => {
       it('共享层 AST 导出面包含全部公共符号', () => {
-        const names = exportedNames(readAssembly(app.id, 'page-assembly-shared.ts'));
+        const names = exportedNames(readAssembly(app.id, 'page-assembly-shared.ts'), app.id);
         for (const sym of SHARED_EXPORTS) {
           expect(names.has(sym), `${app.id} 共享层缺少 ${sym}`).toBe(true);
         }
@@ -142,7 +153,7 @@ describe('跨 app 页面装配共同契约', () => {
       });
 
       it('装配模块可被 TypeScript 解析（无语法错误）', () => {
-        for (const file of ['page-assembly-shared.ts', 'catalog-assembly.ts', 'editorial-assembly.ts', 'render.ts']) {
+        for (const file of ['page-types.ts', 'page-helpers.ts', 'page-assembly-shared.ts', 'catalog-assembly.ts', 'editorial-assembly.ts', 'render.ts']) {
           const result = ts.transpileModule(readAssembly(app.id, file), {
             fileName: file,
             reportDiagnostics: true,
@@ -159,7 +170,7 @@ describe('跨 app 页面装配共同契约', () => {
   it('所有 app 的装配家族导出面一致（AST 符号集合，非字节一致）', () => {
     for (const app of rest) {
       const cur = {
-        shared: exportedNames(readAssembly(app.id, 'page-assembly-shared.ts')),
+        shared: exportedNames(readAssembly(app.id, 'page-assembly-shared.ts'), app.id),
         catalog: exportedNames(readAssembly(app.id, 'catalog-assembly.ts')),
         editorial: exportedNames(readAssembly(app.id, 'editorial-assembly.ts')),
       };
