@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro/content/config';
 import { glob } from 'astro/loaders';
-import { z } from 'astro/zod';
+import { z } from 'zod';
 import { LOCALES, CONTENT_COLLECTIONS } from '@astro-framework/core';
 
 /** schema 只依赖行业配置中被 zod 约束使用到的字段，避免反向依赖 app。 */

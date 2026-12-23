@@ -24,7 +24,7 @@ const models = [
 ];
 
 vi.mock('astro:content', async () => {
-  const { z } = await import('astro/zod');
+  const { z } = await import('zod');
   return {
     defineCollection: (x: unknown) => x,
     reference: () => z.string().optional(),

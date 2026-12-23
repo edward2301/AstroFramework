@@ -188,4 +188,4 @@
 `docs/上手指南.md` §2.2 的 `test:visual` 行与 `docs/开发框架设计.md` §8.4；用例数量与视口矩阵
 以测试代码为准，不在此固化数字。交互用例仅 desktop 视口跑，mobile 按设计跳过）。
 
-**C5 关闭条件**（写入 `docs/剩余待办.md`）：① 提交中态 `aria-busy` + live region、`tabs Home/End`、`.view-tab ≥44px` 三处镜像已修且 build/test:visual 通过；② `test:visual` 增补断言双 app 全绿；③ 上述 SOP 对重点页面在双 app × 双语言逐页完成，记录表无未修复的「不通过」；④ `check:docs`、`git diff --check` 通过、三处镜像一致。其中 ③ 的读屏与真人对比度由运营/测试同学执行；本仓库交付手册、修正与自动化实测，不代填真人走查结论。
+**C5 关闭条件**（写入 `docs/改进计划.md`）：① 提交中态 `aria-busy` + live region、`tabs Home/End`、`.view-tab ≥44px` 三处镜像已修且 build/test:visual 通过；② `test:visual` 增补断言双 app 全绿；③ 上述 SOP 对重点页面在双 app × 双语言逐页完成，记录表无未修复的「不通过」；④ `check:docs`、`git diff --check` 通过、三处镜像一致。其中 ③ 的读屏与真人对比度由运营/测试同学执行；本仓库交付手册、修正与自动化实测，不代填真人走查结论。

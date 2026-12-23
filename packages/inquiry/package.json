@@ -1,0 +1,9 @@
+{
+  "name": "@astro-framework/inquiry",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./handler": "./src/handler.ts"
+  }
+}

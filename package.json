@@ -25,6 +25,7 @@
     "validate": "node packages/tooling/validate-content.mjs",
     "check-links": "node packages/tooling/check-links.mjs",
     "check:docs": "node packages/tooling/check-doc-sync.mjs && node packages/tooling/check-skills.mjs",
+    "check:architecture": "node packages/tooling/check-architecture.mjs",
     "check:secrets": "node packages/tooling/check-secrets.mjs",
     "check:skills": "node packages/tooling/check-skills.mjs",
     "check:layout": "node packages/tooling/check-layout.mjs",
@@ -38,7 +39,8 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "astro": "^7.5.1"
+    "astro": "^7.5.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

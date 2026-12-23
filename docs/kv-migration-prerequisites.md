@@ -2,7 +2,7 @@
 
 > 状态：**规划中，当前未实施**。仓库没有 KV binding、没有运行时读写 KV 的代码，本文件只记录技术定位与实施前必须满足的条件。
 >
-> 口径约定见 `docs/开发框架设计.md` §7.5、`docs/Astro-Cloudflare-Pages-D1-品牌站架构方案.html` §5.5、`ops/deploy/cloudflare/README.md`：图片与 PDF **始终**由 `public/` 随 `dist/` 静态发布，Workers KV **不用于存放静态文件**；若将来引入 KV，只作为**缓存数据**使用，且当前不嵌入业务。
+> 口径约定见 `docs/开发框架设计.md` §1.2、§7.5 与 `ops/deploy/cloudflare/README.md`：图片与 PDF **始终**由 `public/` 随 `dist/` 静态发布，Workers KV **不用于存放静态文件**；若将来引入 KV，只作为**缓存数据**使用，且当前不嵌入业务。
 
 ---
 

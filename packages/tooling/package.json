@@ -4,8 +4,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./compose-pack": "./compose-pack.mjs",
-    "./industry-loader": "./shared/industry-loader.mjs",
-    "./lastmod": "./lastmod.mjs"
+    "./industry-loader": "./shared/industry-loader.mjs"
   }
 }

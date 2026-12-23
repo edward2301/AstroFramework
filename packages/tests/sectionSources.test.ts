@@ -80,7 +80,7 @@ const fixtures = vi.hoisted(() => ({
 }));
 
 vi.mock('astro:content', async () => {
-  const { z } = await import('astro/zod');
+  const { z } = await import('zod');
   const byCollection: Record<string, unknown[]> = {
     applications: fixtures.applications,
     cases: fixtures.cases,

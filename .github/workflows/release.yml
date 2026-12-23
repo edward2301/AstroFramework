@@ -2,15 +2,18 @@ name: Release Gate
 
 # 发布前检查闸门：文档对账 / 生产 Secrets 核验 / 单测 / 严格内容 / 真实域名 / 产物断言。
 # 与 ci.yml 的区别：这里不使用 continue-on-error，任一步失败即 workflow 失败。
-# 本 workflow 不直接部署，也不在服务端阻断 push；真实部署由 Cloudflare Pages Git 集成在
-# push main 后自动完成（每 app 一个 Pages 项目）。先过本闸门 + 人工验收，再 push main。
+# 本 workflow 不直接部署；真实部署由 Cloudflare Pages Git 集成在合并/推送到 main 后
+# 自动完成（每 app 一个 Pages 项目）。main 受 GitHub 服务端分支保护（要求 PR、必需检查
+# global-checks / checks (industry) / checks (beauty)、审批且禁止直接 push），
+# 因此进入 main 的 SHA 必已通过 CI；本闸门是发布前的严格检查（真实域名 / Secrets / 严格内容），
+# 先过本闸门 + 完成人工验收，再合并/推送 main。
 # 本闸门只允许从 main 手动触发（workflow_dispatch 可选任意 ref）：非 main 首步直接失败，
-# 避免"检查通过的 ref"与"实际部署的 main"脱节。通过只对该次检出的 SHA 有效；
-# push 前须人工核对 main 未前进，前进则重跑（私有仓库免费套餐无服务端 branch protection）。
+# 避免"检查通过的 SHA"与"实际部署的 main"脱节；通过只对该次检出的 SHA 有效，
+# 合并前仍须核对 main 未前进，前进则重跑。
 #
-# production 环境已创建；私有仓库免费套餐不支持 required_reviewers（B11 已关闭，
-# 见 docs/剩余待办.md 顶部说明），故不存在服务端审批门禁：本闸门仅作发布前检查，
-# push 到 main 即触发生产部署，不设服务端阻断。
+# production 环境已创建，公有库支持 required_reviewers（服务端审批门禁，历史编号 B11 已关闭）：
+# 本 workflow 的 environment: production 在审批通过后才运行并读取生产 Secrets。
+# 云端保护规则的启用与核对见 docs/改进计划.md R13、README.md §发版与验收。
 
 on:
   workflow_dispatch:
@@ -53,6 +56,7 @@ jobs:
           GATE_SHA="$(git rev-parse HEAD)"
           echo "GATE_SHA=$GATE_SHA" >> "$GITHUB_ENV"
           echo "::notice::Release Gate 检查的 commit：$GATE_SHA"
+          echo "::notice::对应 CI 证据可用 gh run list --commit $GATE_SHA 查询"
 
       - uses: actions/setup-node@v5
         with:

@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import rawConfig from '@app/content/config/vertical.json' with { type: 'json' };
 import { PAGES } from '@app/src/data/pages/index.ts';
 import { industryConfigSchema, deepStrict } from '@astro-framework/core';
-import { z } from 'astro/zod';
+import { z } from 'zod';
 import { pageSchema } from '@app/src/data/pages/schema.ts';
 
 type Mutable = { [key: string]: unknown };

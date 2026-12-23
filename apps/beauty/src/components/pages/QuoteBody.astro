@@ -114,7 +114,7 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
         {/* Turnstile：site key 配置后才渲染；widget 自行写入 cf-turnstile-response */}
         {turnstileSiteKey && (
           <div class="field field-wide turnstile-field">
-            <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+            <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-action="astro-inquiry"></div>
           </div>
         )}
         <input type="hidden" name="cfTurnstileResponse" value="" />

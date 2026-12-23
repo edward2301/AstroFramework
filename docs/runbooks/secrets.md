@@ -15,6 +15,7 @@
 | `CF_ACCOUNT_ID` | Email Sending 的 Cloudflare 账号 id（URL 路径用） | Cloudflare Secrets（线上）；本地 `.dev.vars` | 变更时 |
 | `MAIL_FROM` | Email Sending 发信地址（须为已 onboard 域名） | Cloudflare Secrets（线上）；本地 `.dev.vars` | 变更时 |
 | `MAIL_TO` | 询盘通知收件箱（Free 档须为已验证目标地址） | Cloudflare Secrets（线上）；本地 `.dev.vars` | 变更时 |
+| `TURNSTILE_EXPECTED_HOSTNAME` / `TURNSTILE_EXPECTED_ACTION` | 生产强制校验 siteverify 返回的 hostname 与 action（缺失即 fail-closed 400）；action 与前端 widget `data-action="astro-inquiry"` 一致 | Cloudflare Pages 构建/运行期变量（两 app 各配自身 hostname 与 `astro-inquiry`） | 域名或 widget 变更时 |
 | `SITE_URL` | canonical / sitemap 的域名来源 | CI / 部署环境变量 | 域名变更时 |
 | `CLOUDFLARE_API_TOKEN` / `ACCOUNT_ID` | Wrangler D1 运维 | 本地环境变量或仓库根 `.dev.vars`（gitignore + 仅当前用户可读；`set -a && source .dev.vars && set +a` 后跑 wrangler），均不入库 | 泄露时立即 |
 
