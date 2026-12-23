@@ -11,6 +11,7 @@
 - [ ] 记录本次 Gate 的 Actions run 链接与日志里的 `GATE_SHA`（被检查的 commit）；push 前核对
       `main` 当前 SHA 与该 SHA 一致，若 `main` 已前进则重新运行 Gate。
 - [ ] 留痕勾稽：用 `gh run list --commit "$GATE_SHA"` 记录同 SHA 的 CI run URL，合并/推送后核对 Cloudflare Pages deployment 的 commit SHA 与 `GATE_SHA` 一致；三者不一致则停止发布并排查。
+> **勾稽记录（2026-12-23，PR #1）**：合并 commit `5db7ad9`；CI run `https://github.com/edward2301/AstroFramework/actions/runs/51307244901`（`global-checks` / `checks (industry)` / `checks (beauty)` 全 success）；Cloudflare Pages 生产部署 industry `4a109d08-1808-4ed0-baf8-d0d6c1c3813f`、beauty `c506f1ec-db67-4f46-9847-1ec497a9d2a1`（均 `deploy/success`）。
 > **发布模型**：`main` 的 push 即生产部署触发动作（Cloudflare Pages Git 集成自动 build + deploy）。`main` 已由公有库服务端分支保护守住（要求 PR + 必需检查 + 审批，直接 push 会被拒绝）；`release.yml` 是发布前严格闸门，不直接部署，须先过闸门 + 完成本清单人工验收，再合并/推送到 `main`。闸门通过只对本次检出的 SHA 有效，不是永久"发布许可"，云端保护配置见 `docs/改进计划.md` R13。
 > **production Environment 审批规则适用**：公有库支持 `required_reviewers`，`release.yml` 的 `environment: production` 在审批通过后才运行并读取生产 Secrets；云端配置与核对见 `docs/改进计划.md` R13。
 - [ ] 已阅读 §6「真实内容与 Secrets」清单，真实域名/品牌/ICP 等占位项已按结论处理；`noindex` 按站点决定保持 `true`（非占位项，见 §6 与本节 noindex 项）。
