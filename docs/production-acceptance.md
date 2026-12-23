@@ -10,6 +10,7 @@
       该流程严格闸门**阻断**，任一步失败不得 push。
 - [ ] 记录本次 Gate 的 Actions run 链接与日志里的 `GATE_SHA`（被检查的 commit）；push 前核对
       `main` 当前 SHA 与该 SHA 一致，若 `main` 已前进则重新运行 Gate。
+- [ ] 留痕勾稽：用 `gh run list --commit "$GATE_SHA"` 记录同 SHA 的 CI run URL，合并/推送后核对 Cloudflare Pages deployment 的 commit SHA 与 `GATE_SHA` 一致；三者不一致则停止发布并排查。
 > **发布模型**：`main` 的 push 即生产部署触发动作（Cloudflare Pages Git 集成自动 build + deploy）。`main` 已由公有库服务端分支保护守住（要求 PR + 必需检查 + 审批，直接 push 会被拒绝）；`release.yml` 是发布前严格闸门，不直接部署，须先过闸门 + 完成本清单人工验收，再合并/推送到 `main`。闸门通过只对本次检出的 SHA 有效，不是永久"发布许可"，云端保护配置见 `docs/改进计划.md` R13。
 > **production Environment 审批规则适用**：公有库支持 `required_reviewers`，`release.yml` 的 `environment: production` 在审批通过后才运行并读取生产 Secrets；云端配置与核对见 `docs/改进计划.md` R13。
 - [ ] 已阅读 §6「真实内容与 Secrets」清单，真实域名/品牌/ICP 等占位项已按结论处理；`noindex` 按站点决定保持 `true`（非占位项，见 §6 与本节 noindex 项）。
@@ -23,15 +24,9 @@
 
 ## 2. 页面与路由
 
-基础 smoke 命令（404 / 404.html 301 / 尾斜杠 3xx / 正常页 200 / 中文 404 /
-`check-redirects.mjs`）复用 `ops/deploy/cloudflare/README.md` §5「部署后验证」，
-不在本文重复。在此之外补查：
-
-```sh
-curl -sI https://<域名>/ | head -1             # 200
-curl -sI https://<域名>/zh/ | head -1          # 200
-curl -sI https://<域名>/products/a1/ | head -1 # 200
-```
+线上部署后 smoke 命令（404 / 404.html 301 / 尾斜杠 3xx / 正常页 200 / 中文 404 /
+`check-redirects.mjs` / 安全响应头 / `/api/inquiry` 错误响应 / D1 binding 指向）
+唯一 owner 为 `ops/deploy/cloudflare/README.md` §5「部署后验证」，本文不重复命令。
 
 - [x] 404 页为 `noindex`，不输出 canonical / hreflang / og:url / JSON-LD（noindex 页不声明语言版本与结构化数据）。
 - [x] 尾斜杠行为一致（308 归一）。

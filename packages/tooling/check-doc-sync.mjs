@@ -16,6 +16,7 @@
  * 12. 生产验收清单 §6 回潮旧品牌/邮箱/电话/地址/迁移状态：该节只列路径与字段，值以 app config 为准
  * 13. ops/migrations/*.sql 的新增迁移未在 setup 脚本与 Cloudflare 运维 README 登记（新库初始化漏迁移）
  * 14. 当前文档把已废弃的 notify_failed 当作询盘业务状态（历史 migration 文件不在 docFiles，天然豁免）
+ * 15. 核心文档的 markdown 相对链接指向不存在的文件（防 X01 类已删文档死链回归）
  *
  * 说明：每个 app 的 src/** 由 app 自己持有、自由设计，本脚本不做跨 app 的骨架/字节对齐校验。
  *
@@ -290,6 +291,28 @@ for (const rel of docFiles) {
   numberedLines(rel).forEach((line, i) => {
     if (/notify_failed/.test(line)) {
       report(rel, i + 1, 'notify_failed 是已废弃的旧状态；改用 status=new/replied/closed 与 notification_status=pending/submitted/failed/config_missing（历史迁移见 ops/migrations）');
+    }
+  });
+}
+
+// 15) 核心文档的相对链接目标存在：防止 X01 类已删文档死链回归。
+for (const rel of docFiles) {
+  let inFence = false;
+  numberedLines(rel).forEach((line, i) => {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      return;
+    }
+    if (inFence) return;
+    const text = line.replace(/`[^`]*`/g, '');
+    for (const m of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+      const href = m[1].trim();
+      if (/^(https?:|mailto:|#)/.test(href) || href.includes('<')) continue;
+      const target = href.split('#')[0];
+      if (!target) continue;
+      if (!existsSync(path.resolve(root, path.dirname(rel), target))) {
+        report(rel, i + 1, `相对链接指向不存在的文件「${href}」`);
+      }
     }
   });
 }

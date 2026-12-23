@@ -155,8 +155,12 @@ async function verifyTurnstile(
       action?: string;
     };
     if (data.success !== true) return false;
-    // P2：服务端返回 hostname/action 且与预期配置一致时才接受；预期未配置则跳过（兼容旧部署）。
-    // 只做「配置了的才校验」，避免误伤未配置预期值的现有站点。
+    // 生产强制校验 hostname/action：预期值缺失即 fail-closed，避免把 widget 绑到错误站点；
+    // 本地开发环境允许不配置预期值，保持联调便利（dev bypass 仍严禁进生产）。
+    if (env.ENVIRONMENT !== 'development' && (!env.TURNSTILE_EXPECTED_HOSTNAME || !env.TURNSTILE_EXPECTED_ACTION)) {
+      console.error('[inquiry] 生产缺少 TURNSTILE_EXPECTED_HOSTNAME / TURNSTILE_EXPECTED_ACTION，拒绝提交（fail-closed）');
+      return false;
+    }
     if (env.TURNSTILE_EXPECTED_HOSTNAME && data.hostname !== env.TURNSTILE_EXPECTED_HOSTNAME) {
       console.warn('[inquiry] Turnstile hostname 不匹配预期，拒绝');
       return false;

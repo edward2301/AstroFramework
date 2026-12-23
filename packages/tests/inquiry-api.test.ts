@@ -331,6 +331,46 @@ describe.each([
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('action 不匹配'));
   });
 
+  it('生产缺少预期 hostname/action 时 fail-closed 拒绝 400，不写库', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ success: true, hostname: `${app}.hsyxonline.top`, action: 'astro-inquiry' }),
+      })
+    );
+    const { response, calls } = await post(
+      { ...valid, cfTurnstileResponse: 'tok' },
+      {},
+      { TURNSTILE_SECRET: 'test-secret', ENVIRONMENT: 'production' }
+    );
+    expect(response.status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('生产 hostname/action 均匹配预期时正常入库', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ success: true, hostname: `${app}.hsyxonline.top`, action: 'astro-inquiry' }),
+      })
+    );
+    const { response, calls } = await post(
+      { ...valid, cfTurnstileResponse: 'tok' },
+      {},
+      {
+        TURNSTILE_SECRET: 'test-secret',
+        ENVIRONMENT: 'production',
+        TURNSTILE_EXPECTED_HOSTNAME: `${app}.hsyxonline.top`,
+        TURNSTILE_EXPECTED_ACTION: 'astro-inquiry',
+      }
+    );
+    expect(response.status).toBe(200);
+    expect(calls.some((c) => c.sql.startsWith('INSERT INTO inquiries'))).toBe(true);
+  });
+
   it('siteverify 网络/超时失败时 fail-closed 返回 400，不写库', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.stubGlobal(

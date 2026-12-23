@@ -982,6 +982,26 @@ for (const [pageId, rule] of Object.entries(INDUSTRY.seo.keywordOwnership)) {
   }
 }
 
+/* ---------- 已发布页面正文占位词（X03） ---------- */
+// 仅扫 draft !== true 的页面正文；草稿（如待法务定稿的 privacy.json）允许 TODO。
+// 与 SEO 占位词检查共用 hasPlaceholder 与 softFail（严格模式升级为错误）。
+const PAGES_DIR = path.join(CTX.contentDir, 'pages');
+function collectTexts(node, out = []) {
+  if (typeof node === 'string') out.push(node);
+  else if (Array.isArray(node)) for (const item of node) collectTexts(item, out);
+  else if (node && typeof node === 'object') for (const value of Object.values(node)) collectTexts(value, out);
+  return out;
+}
+if (fs.existsSync(PAGES_DIR)) {
+  for (const file of fs.readdirSync(PAGES_DIR).filter((f) => f.endsWith('.json')).sort()) {
+    const data = JSON.parse(fs.readFileSync(path.join(PAGES_DIR, file), 'utf8'));
+    if (data.draft === true) continue;
+    if (collectTexts(data.content ?? {}).some((text) => hasPlaceholder(text))) {
+      softFail(`${PAGES_LABEL}/${file}`, '已发布页面正文含占位词（TODO / TBD / 待补等），须替换后再发布');
+    }
+  }
+}
+
 /* ---------- 输出 ---------- */
 
 /**

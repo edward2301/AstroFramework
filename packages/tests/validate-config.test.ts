@@ -223,4 +223,30 @@ describe('validate-content 配置软校验', () => {
     expect(status).toBe(1);
     expect(section(output, '错误')).toMatch(/对比表列 __UNKNOWN_PARAM__ 未在行业配置/);
   });
+
+  it('已发布页面正文含 TODO 默认告警，严格模式升级为错误', () => {
+    const dir = fixture('published-body-todo');
+    const rel = `${APP_DIR}/content/pages/about.json`;
+    editJson(dir, rel, (p) => {
+      p.content.en.current = 'TODO 正文待确认';
+    });
+    const relaxed = runValidate(dir);
+    expect(relaxed.status).toBe(0);
+    expect(section(relaxed.output, '警告')).toMatch(/已发布页面正文含占位词/);
+    const strict = runValidate(dir, true);
+    expect(strict.status).toBe(1);
+    expect(section(strict.output, '错误')).toMatch(/已发布页面正文含占位词/);
+  });
+
+  it('draft 页面正文含 TODO 不触发已发布页占位词告警', () => {
+    const dir = fixture('draft-body-todo');
+    const rel = `${APP_DIR}/content/pages/about.json`;
+    editJson(dir, rel, (p) => {
+      p.draft = true;
+      p.content.en.current = 'TODO 正文待确认';
+    });
+    const { status, output } = runValidate(dir);
+    expect(status).toBe(0);
+    expect(output).not.toMatch(/已发布页面正文含占位词/);
+  });
 });

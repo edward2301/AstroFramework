@@ -420,7 +420,22 @@ curl -s https://你的域名/zh/this-does-not-exist/ | grep -o '<html lang="[^"]
 # ⑥ 型号旧路径 301 实际跳转（en/zh、带/不带斜杠；条数见 dist/_redirects）
 npm run check:redirects -- --base https://你的域名
 # 期望：规则数与实际跳转数一致；每条 301 → 200 → canonical 为扁平路径
+
+# ⑦ 安全响应头存在（基线见 apps/<id>/public/_headers）
+curl -sI https://你的域名/ | grep -iE 'x-content-type-options|referrer-policy|strict-transport-security'
+
+# ⑧ /api/inquiry 缺 token 返回 400（生产 fail-closed 正确行为；切勿移除 TURNSTILE_SECRET）
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://你的域名/api/inquiry \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"A1","qty":"200","name":"Test","email":"test@example.com","locale":"en"}'
+# 期望 400；503 表示 TURNSTILE_SECRET 缺失（严重配置错误）
+
+# ⑨ D1 binding 指向本 app 自己的库（只读查询；<DB> 取该 app wrangler.toml 的 [[d1_databases]] 名称）
+npx wrangler d1 execute <DB> --remote --config apps/<id>/wrangler.toml --command "SELECT 1"
 ```
+
+本节是线上部署后 smoke 的唯一 owner；`docs/production-acceptance.md` §2 与 `.github/workflows/ci.yml` 的本地 preview smoke 均指向此处或各自承担本地契约。
+待 R10 云端配置 `TURNSTILE_EXPECTED_HOSTNAME` / `TURNSTILE_EXPECTED_ACTION` 后补真实浏览器提交项；待 R09 与 X05 口径裁决后补 WAF 命中项。
 
 ① 返回 200 最严重：说明误配了通配 200 rewrite 或 SPA fallback，全站每个错误网址都会变成首页副本。
 `public/_redirects` 里**不要**写 `/* /index.html 200` 之类的兜底规则。
