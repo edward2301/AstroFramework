@@ -21,7 +21,7 @@
 
 > **本项目当前进度（2026-12-16）**：§2 邮件、§3 Turnstile、§4 部署、§5 验证**均已通过**——
 > 询盘提交后能收到邮件、机器人 curl 被 400 拒绝。本文保留完整步骤供日后换账号/重建时照做；
-> 日常只需在换 key / 换收件邮箱时按对应小节重配并重部署。`SITE_URL`、site key 已配在 Pages 后台构建变量并验证生效。占位内容与型号规格属运营侧工作、`noindex` 按决定保持 `true`，均不作为技术待办（见 `docs/剩余待办.md`）。
+> 日常只需在换 key / 换收件邮箱时按对应小节重配并重部署。`SITE_URL`、site key 已配在 Pages 后台构建变量并验证生效。占位内容与型号规格属运营侧工作、`noindex` 按决定保持 `true`，均不作为技术待办（见 `docs/改进计划.md` §2）。
 
 ## 1. 准备：先备齐这些值
 
@@ -194,4 +194,4 @@ DELETE FROM inquiries WHERE email LIKE '%@example.com' AND created_at >= '2026-1
 - API Token / Secret Key 一旦进入聊天记录、日志或截图，**立即删除重建**，新值写回两站并重新部署
 - `MAIL_FROM` 只是显示名，不需真实存在；`MAIL_TO` 才是真实收件箱
 - Turnstile 已配好；`SITE_URL`、`PUBLIC_TURNSTILE_SITE_KEY` 已配在两站 Pages 后台构建变量（2026-12-16 验证线上绝对地址均为真实域名、无 `pages.dev`）
-- 占位内容与型号规格属运营侧工作、`noindex` 按决定保持 `true`，均不作为技术待办（见 `docs/剩余待办.md`）
+- 占位内容与型号规格属运营侧工作、`noindex` 按决定保持 `true`，均不作为技术待办（见 `docs/改进计划.md` §2）

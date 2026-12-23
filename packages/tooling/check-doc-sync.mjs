@@ -46,8 +46,8 @@ const report = (file, line, msg) => {
   issues.push(`${file}${line > 0 ? `:${line}` : ''} — ${msg}`);
 };
 
-// 技能目录可能新增，按目录枚举。选型 HTML 含竞品实测数字（如「462 页」），自动计数扫描会误报；
-// 其实现事实在全仓对账时人工核对，故不列入 docFiles。
+// 技能目录可能新增，按目录枚举。docFiles 只收核心设计/指南与运维手册；
+// 状态与任务台账类文档（如 docs/改进计划.md）由任务自身维护，不列入自动计数扫描。
 const skillDir = path.join(root, '.codebuddy', 'skills');
 const skillDocs = readdirSync(skillDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

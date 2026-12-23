@@ -10,10 +10,10 @@
       该流程严格闸门**阻断**，任一步失败不得 push。
 - [ ] 记录本次 Gate 的 Actions run 链接与日志里的 `GATE_SHA`（被检查的 commit）；push 前核对
       `main` 当前 SHA 与该 SHA 一致，若 `main` 已前进则重新运行 Gate。
-> **发布模型**：`main` 的 push 即生产部署触发动作（Cloudflare Pages Git 集成自动 build + deploy）。`release.yml` 是发布前检查闸门，不在服务端阻断 push，也不直接部署；须先过闸门 + 完成本清单人工验收，再 push 到 `main`。闸门通过只对本次检出的 SHA 有效，不是永久"发布许可"；私有仓库免费套餐无服务端 branch protection，此约束为流程约束。
-> **production Environment 审批规则不适用**：环境已创建（`release.yml` 引用），但私有仓库免费套餐不支持 `required_reviewers`（API 返回 422），当前 `protection_rules: []`，不存在服务端审批门禁，详见 `docs/剩余待办.md` 顶部说明。
+> **发布模型**：`main` 的 push 即生产部署触发动作（Cloudflare Pages Git 集成自动 build + deploy）。`main` 已由公有库服务端分支保护守住（要求 PR + 必需检查 + 审批，直接 push 会被拒绝）；`release.yml` 是发布前严格闸门，不直接部署，须先过闸门 + 完成本清单人工验收，再合并/推送到 `main`。闸门通过只对本次检出的 SHA 有效，不是永久"发布许可"，云端保护配置见 `docs/改进计划.md` R13。
+> **production Environment 审批规则适用**：公有库支持 `required_reviewers`，`release.yml` 的 `environment: production` 在审批通过后才运行并读取生产 Secrets；云端配置与核对见 `docs/改进计划.md` R13。
 - [ ] 已阅读 §6「真实内容与 Secrets」清单，真实域名/品牌/ICP 等占位项已按结论处理；`noindex` 按站点决定保持 `true`（非占位项，见 §6 与本节 noindex 项）。
-- [x] CI 绿只代表工程构建通过，**不代表**可上线；绿色 CI 不是合并门禁。
+- [x] CI 绿只代表工程构建与必需检查通过，**不代表**可上线；合并门禁另要求审批，上线仍须过 `release.yml` 与本清单人工验收。
 
 ## 1. 域名与传输
 
@@ -134,9 +134,9 @@ curl -X POST https://<域名>/api/inquiry \
 - [x] 备份恢复演练完成（`docs/runbooks/backup-restore.md`）。
 - [ ] 隐私政策、consent 策略、GSC 与分析、线索漏斗真实数据目标已具备。
 
-> **main 分支保护与 Environment 审批均不适用**：本仓为 GitHub 私有仓库 + 免费套餐，分支保护 / Rulesets 与 Environment `required_reviewers` 都需 Pro/Team/Enterprise（仅公开仓库免费），故不作为验收项。CI 在 PR / push 上运行但不构成合并门禁；先过 `release.yml` 阻断步骤与本清单人工验收，再 push 到 `main` 触发生产部署。详见 `docs/剩余待办.md` 顶部说明。
+> **main 分支保护与 Environment 审批均适用**：本仓为 GitHub 公有库，分支保护 / Rulesets 与 Environment `required_reviewers` 均可用；`main` 要求 PR + 必需状态检查（`global-checks`、`checks (industry)`、`checks (beauty)`）+ 审批且禁止直接 push，CI 构成服务端合并门禁；先过 `.github/workflows/release.yml` 阻断步骤与 `production` Environment 审批、完成本清单人工验收，再合并到 `main` 触发生产部署。云端保护规则启用与核对见 `docs/改进计划.md` R13。
 
-> **勾稽记录（2026-12-19）**：勾选依据为同日生产验收实测（域名 / HTTPS / 路由 / SEO / Secrets / D1 结构 / 静态扫描）与 `docs/剩余待办.md` 的 B4 / B5 / B6 / B9 已完成记录（2026-12-16 真实 E2E、备份演练、生产 smoke）。同日另完成一次真实询盘 E2E（industry 库，见 §4「真实询盘 E2E 实测记录」），据此勾选 rate_limits / notification_status 写入、邮件到达、E2E 主链路；`cta_id` 归因、失败态补发、移动端、Activity log 单独核验仍未覆盖。未勾选项保留为需真实提交证据或业务决策的人工项。
+> **勾稽记录（2026-12-19）**：勾选依据为同日生产验收实测（域名 / HTTPS / 路由 / SEO / Secrets / D1 结构 / 静态扫描）与历史已完成记录 B4 / B5 / B6 / B9（2026-12-16 真实 E2E、备份演练、生产 smoke；台账见 `docs/改进计划.md` §5）。同日另完成一次真实询盘 E2E（industry 库，见 §4「真实询盘 E2E 实测记录」），据此勾选 rate_limits / notification_status 写入、邮件到达、E2E 主链路；`cta_id` 归因、失败态补发、移动端、Activity log 单独核验仍未覆盖。未勾选项保留为需真实提交证据或业务决策的人工项。
 
 ## 剩余人工验收清单（按类别整理）
 
@@ -147,7 +147,7 @@ curl -X POST https://<域名>/api/inquiry \
 | # | 验收项（原章节） | 执行方式 | 需留存证据 |
 |---|---|---|---|
 | A1 | Release Gate 实跑（§0 第 1 项） | 在 push 到 `main` 前手动从 `main` ref 触发 `release.yml`（`workflow_dispatch`，非 main 首步失败），输入目标 app 与真实 `site_url`；任一步失败不得 push；push 前核对 main SHA 未前进，前进则重跑 | Actions run 链接 + 日志 `GATE_SHA` + 全部阻断步骤 success + main SHA 一致核对记录 |
-| A2 | §6 占位项按结论处理（§0 第 2 项） | 逐字段核对两 app 的 `site.json` / `organization.json` / `about.json`（品牌名、ICP、公司名、地址、电话、邮箱、成立年份、认证），确认 `noindex` 保持 `true` 为主动决策 | 逐字段签核记录（关联 `剩余待办.md` A10 / A11 / A12 / A13） |
+| A2 | §6 占位项按结论处理（§0 第 2 项） | 逐字段核对两 app 的 `site.json` / `organization.json` / `about.json`（品牌名、ICP、公司名、地址、电话、邮箱、成立年份、认证），确认 `noindex` 保持 `true` 为主动决策 | 逐字段签核记录（历史编号 A10 / A11 / A12 / A13，台账见 `docs/改进计划.md` §5） |
 
 ### B. 发信配置（2 项）
 
@@ -167,19 +167,19 @@ curl -X POST https://<域名>/api/inquiry \
 | C3 | 移动端提交与错误提示（§4） | 真机或浏览器移动端视口提交：成功一次、必填校验失败一次 | 成功写入 D1；失败时字段关联提示可读；截图或录屏 |
 | C4 | 真实写入/查询（§6） | 提交后查 `SELECT id, cta_id, status, notification_status, provider_message_id FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';`；再查 `SELECT email_hash, window_start, count FROM rate_limits WHERE email_hash = '<规范邮箱 SHA-256>';` | 唯一测试询盘；`status='new'`、`notification_status` 由 `pending` 进入 `submitted` 或预期失败态；`rate_limits` 计数为窗口内次数——结构核验不能替代；D1 查询结果 |
 | C5 | 邮件到达与 Activity log（§6） | 提交后查收件箱（含垃圾箱），并在 Cloudflare Email Sending Activity log 按时间/收件人定位 | 收件箱实际收到；Activity log 有 `provider_message_id` 与 `notification_status='submitted'`（受理 ≠ 送达，两者都须确认）；邮件截图 + log 记录 |
-| C6 | 端到端闭环（§6） | 真实页面 POST → D1 记录 → 邮件到达 → 受控触发一次失败 → 按 `docs/runbooks/deploy-rollback-incident.md` §5 人工补发，确认不重复建单 | 全链路可追踪；失败可观察；补发不重复创建询盘；完整链路记录（关联 `剩余待办.md` B4 / B5） |
+| C6 | 端到端闭环（§6） | 真实页面 POST → D1 记录 → 邮件到达 → 受控触发一次失败 → 按 `docs/runbooks/deploy-rollback-incident.md` §5 人工补发，确认不重复建单 | 全链路可追踪；失败可观察；补发不重复创建询盘；完整链路记录（历史编号 B4 / B5，台账见 `docs/改进计划.md` §5） |
 
 ### D. 运营决策（1 项）
 
 | # | 验收项（原章节） | 执行方式 | 需留存证据 |
 |---|---|---|---|
-| D1 | 隐私 / consent / 分析 / 漏斗（§6） | 定稿隐私政策与 consent 策略、决定是否接入 GSC 与分析、设定线索漏斗真实数据目标 | 业务确认记录（关联 `剩余待办.md` A5 / A9 / A11 / B8 / C9） |
+| D1 | 隐私 / consent / 分析 / 漏斗（§6） | 定稿隐私政策与 consent 策略、决定是否接入 GSC 与分析、设定线索漏斗真实数据目标 | 业务确认记录（历史编号 A5 / A9 / A11 / B8 / C9，台账见 `docs/改进计划.md` §5、§9） |
 
 > 前置提醒：C 组全部依赖真实 Turnstile widget token；curl 无 token 返回 400 是 fail-closed 的正确行为，**不得**为方便 curl 临时移除生产 `TURNSTILE_SECRET`（缺 secret 会 503 拒绝全部提交）。
 
 ## WAF 边缘限流验证（P2，尚未启用）
 
-> 方案已确认但**未写入生产**：当前 API token 缺 WAF 写权限，创建 ruleset 返回 HTTP 403，两生产 zone 均无规则（`剩余待办.md` B13）。应用层按邮箱限流（60 秒 / 4 次，超出返回 429）继续生效，WAF 是边缘第二层，二者并存。
+> 方案**未写入生产**，且**规则口径待决策**：当前 API token 缺 WAF 写权限，创建 ruleset 返回 HTTP 403，两生产 zone 均无规则（历史编号 B13，见 `docs/改进计划.md` R09 / X05）。`ops/deploy/cloudflare/README.md` §反垃圾与限流边界 给出 Free 档每域名 10 秒窗口 / Managed Challenge 的建议值，与本节 zone 级 60 秒 / Block 候选方案存在冲突；裁决前下表仅为历史候选方案，不得写入生产。应用层按邮箱限流（60 秒 / 4 次，超出返回 429）继续生效，WAF 是边缘第二层，二者并存。
 
 **目标规则（zone `hsyxonline.top`，覆盖 industry / beauty 两子域）**
 

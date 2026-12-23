@@ -29,7 +29,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 索引/总览 | `README.md` | 一屏定位、命令、目录、部署入口；不写逐步操作 |
 | 上手/操作 | `docs/上手指南.md` | 步骤、改哪里、报错→修法；不写设计论证 |
 | 设计/取舍 | `docs/开发框架设计.md` | 为什么、约束、边界；schema/代码只放摘要并指向源码 |
-| 选型论证 | `docs/Astro-Cloudflare-Pages-D1-品牌站架构方案.html` | 选型结论与竞品实测数据冻结；描述当前实现的事实（无论位于哪节）随实现对齐，按代码/配置 owner 校正 |
+| 架构决策与改进台账 | `docs/adr/`、`docs/改进计划.md` | 决策理由冻结在 ADR；改进任务与状态由 `docs/改进计划.md` 单点维护，事实按代码/配置 owner 校正 |
 | 运维手册 | `ops/deploy/cloudflare/README.md` | 可复制命令、D1、烟测、占位清单 |
 | Agent 入口 | `.codebuddy/CODEBUDDY.md` | 一段架构、命令表、规则与技能索引 |
 | 约束卡 | `.codebuddy/rules/*.md` | 只写必须遵守的约束，不写步骤 |

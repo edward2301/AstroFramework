@@ -60,7 +60,7 @@ CI 环境改用环境变量，不要写进仓库（`.env` 已在 `.gitignore` �
 
 **统一发布方式**：当前生产发版走 **Git 集成自动构建**——push 到 `main` 后 Cloudflare 云端 build + deploy（见文末「预览与回滚」）。本地 `npm run deploy`（默认 industry，或 `npm run deploy:all` / `npm run deploy -- --app <id>`）由 Wrangler 把 `dist/` 直接上传，仅作无 Git 集成时的备用路径，不作为常规发布方式。
 
-**发布模型**：`main` 的 push 即生产部署触发动作。`.github/workflows/release.yml`（`workflow_dispatch`）定位为**发布前检查闸门**—— push 前手动触发、执行严格阻断检查，但不在服务端阻断 push，也不直接部署（私有仓库免费套餐不支持分支保护 / Environment 审批）。**必须从 `main` ref 触发**（非 main 首步直接失败），闸门日志记录被检查的 `GATE_SHA`；通过只对该 SHA 有效，push 前须核对 main 未前进，前进则重跑。因此须先完成 `docs/production-acceptance.md` 的真实环境验收，再 push 到 `main`；绿色 CI 不是合并门禁。
+**发布模型**：`main` 的 push 即生产部署触发动作。`main` 已由公有库服务端分支保护守住（要求 PR + 必需检查 + 审批、禁止直接 push），CI 构成服务端合并门禁。`.github/workflows/release.yml`（`workflow_dispatch`）定位为**发布前检查闸门**——合并/推送前手动触发、执行严格阻断检查并走 `production` Environment 审批，但不直接部署。**必须从 `main` ref 触发**（非 main 首步直接失败），闸门日志记录被检查的 `GATE_SHA`；通过只对该 SHA 有效，合并前须核对 main 未前进，前进则重跑。因此须先完成 `docs/production-acceptance.md` 的真实环境验收，再合并到 `main`；云端保护规则启用与核对见 `docs/改进计划.md` R13。
 
 Git 集成下**每个 app 建一个 Pages 项目**，配置：
 
@@ -345,7 +345,8 @@ Pages 的部署回滚只影响静态产物，**不会回滚 D1 数据**。表结
 - 生产建议在 Cloudflare 对 `/api/inquiry` 配置 WAF / Rate Limiting（按 IP + 路径，
   与已启用的 Turnstile 叠加），作为按邮箱计数的补充；每 app 各配一份，规则记入下方台账。
   以下均为**建议值（尚未配置）**：勾选框仅在 Dashboard 中实际生效后才勾选，不得先勾后配。
-  **当前优先级**：只做下面的「① 限流规则」即可（约 5 分钟，成本最低的兜底）；两站 `noindex=true`、
+  **口径待决策**：`docs/production-acceptance.md` §WAF 边缘限流验证 另记有 zone 级 60 秒 / Block 候选方案，与本节 Free 档每域名限流建议值冲突；裁决见 `docs/改进计划.md` X05 / R09，未裁决前不得按任一参数写入生产。
+  **当前优先级（待 X05 裁决后执行）**：只做下面的「① 限流规则」即可（约 5 分钟，成本最低的兜底）；两站 `noindex=true`、
   询盘为 0 条，暂无强烈攻击面。② 自定义规则与 Bot Fight Mode **暂缓**，等有真实流量、收到垃圾询盘
   或开放索引后再启用。
 
