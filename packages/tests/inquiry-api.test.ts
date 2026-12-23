@@ -92,7 +92,13 @@ async function postImpl(
     // 默认带本地 bypass（ENVIRONMENT=development + TURNSTILE_DEV_BYPASS=1）：
     // 非 Turnstile 用例聚焦限流/去重/邮件等行为，不必各自配 secret。
     // 需要断言 fail-closed 或生产绕过语义的用例通过 envOverrides 显式覆盖。
-    env: { DB: db, ENVIRONMENT: 'development', TURNSTILE_DEV_BYPASS: '1', ...envOverrides },
+    env: {
+      DB: db,
+      ENVIRONMENT: 'development',
+      TURNSTILE_DEV_BYPASS: '1',
+      RATE_LIMIT_HMAC_SECRET: 'test-hmac-secret',
+      ...envOverrides,
+    },
     waitUntil(p: Promise<unknown>) {
       pending.push(p);
     },
@@ -166,6 +172,13 @@ describe.each([
     const { response, data } = await post(valid, { recentCount: 5 });
     expect(response.status).toBe(429);
     expect(data.errors?.join()).toContain('频繁');
+  });
+
+  it('缺少 RATE_LIMIT_HMAC_SECRET 时 fail-closed 返回 503，不降级为裸 SHA-256', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { response, calls } = await post(valid, {}, { RATE_LIMIT_HMAC_SECRET: '' });
+    expect(response.status).toBe(503);
+    expect(calls).toHaveLength(0);
   });
 
   it('限流用单条 UPSERT … RETURNING 原子语句，无独立 COUNT(*) 预检查', async () => {

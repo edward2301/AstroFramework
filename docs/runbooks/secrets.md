@@ -79,7 +79,7 @@ npx wrangler pages secret put MAIL_TO --project-name <app>
 
 ## 限流摘要数据保留策略
 
-`rate_limits.email_hash` 是规范邮箱的 SHA-256 摘要，用于 60 秒窗口的原子限流计数。它是**用于限流的邮箱摘要 / 假名化标识**，不是匿名数据——邮箱空间可被猜测，确定性摘要可被关联。因此：
+`rate_limits.email_hash` 是规范邮箱基于 `RATE_LIMIT_HMAC_SECRET` 的 HMAC-SHA-256 摘要，用于 60 秒窗口的原子限流计数。它是**带密钥的邮箱摘要 / 假名化标识**，不是匿名数据——仍可关联同一邮箱在密钥有效期内的多次提交，但无法被无密钥枚举推测。因此：
 
 - 限流表只保存摘要，不保存明文邮箱；询盘主表仍按业务需要保存邮箱原文。
 - 为 `rate_limits` 设短保留期，清理窗口起点超过 24 小时的行。清理前先只读确认影响范围：
@@ -91,4 +91,4 @@ npx wrangler pages secret put MAIL_TO --project-name <app>
   DELETE FROM rate_limits WHERE window_start < datetime('now', '-1 day');
   ```
 - 用**低频人工 SQL** 清理（如每周运维时执行），不要在每次询盘请求里附加全表清理——会给高频写路径增加无关写负载与锁竞争。
-- 当前阶段不引入 HMAC Secret 或轮换；若风险评估 / 数据合规要求提高，再单独评估。
+- `RATE_LIMIT_HMAC_SECRET` 轮换：先轮换 Secret 并在维护窗口清空 `rate_limits` 计数表，让近 60 秒窗口重新开始计数；handler 缺该 Secret 时 fail-closed 返回 503，不降级为裸 SHA-256。

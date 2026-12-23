@@ -32,10 +32,12 @@ interface Env {
   TURNSTILE_DEV_BYPASS?: string;
   /** 运行环境标识：仅本地 .dev.vars 设 'development'；缺省视为生产（fail-closed） */
   ENVIRONMENT?: string;
-  /** Turnstile siteverify 响应的预期 hostname（可选）；配置了才校验，防令牌跨站重放 */
+  /** Turnstile siteverify 响应的预期 hostname；生产必配，缺失即 fail-closed */
   TURNSTILE_EXPECTED_HOSTNAME?: string;
-  /** Turnstile siteverify 响应的预期 action（可选）；配置了才校验 */
+  /** Turnstile siteverify 响应的预期 action；生产必配，缺失即 fail-closed */
   TURNSTILE_EXPECTED_ACTION?: string;
+  /** 限流邮箱摘要 HMAC 密钥；缺失时 fail-closed，不降级为裸 SHA-256 */
+  RATE_LIMIT_HMAC_SECRET?: string;
   // Cloudflare Email Sending REST API（Pages Functions 无 send_email binding，只能用 REST）
   CF_ACCOUNT_ID?: string;
   CF_EMAIL_TOKEN?: string;
@@ -347,9 +349,14 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ ok: false, errors: ['服务暂时不可用，请稍后重试'] }, 503);
   }
 
+  if (!env.RATE_LIMIT_HMAC_SECRET) {
+    console.error('[inquiry] RATE_LIMIT_HMAC_SECRET 未配置，拒绝提交（fail-closed）');
+    return json({ ok: false, errors: ['服务暂时不可用，请稍后重试'] }, 503);
+  }
+
   try {
     // 限流/去重/入库统一用规范邮箱；原始输入（emailRaw）只用于邮件正文展示。
-    const emailHash = await emailHashFor(data.email);
+    const emailHash = await emailHashFor(data.email, env.RATE_LIMIT_HMAC_SECRET);
     if (await exceedsRateLimit(env, emailHash)) {
       return json({ ok: false, errors: ['提交过于频繁，请稍后再试'] }, 429);
     }

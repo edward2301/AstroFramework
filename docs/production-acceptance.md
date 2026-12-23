@@ -154,7 +154,7 @@ curl -X POST https://<域名>/api/inquiry \
 
 ### C. 真实提交 E2E（6 项，需在浏览器 widget 生成 token）
 
-> **执行约定**：用真实页面在浏览器提交（widget 生成 token）；curl 无 token 返回 400「人机验证失败」是 fail-closed 的正确行为，**不得**移除生产 `TURNSTILE_SECRET`。提交前记录时间、测试型号、测试邮箱、CTA 来源；收件箱检查含垃圾箱。D1 查询统一用 `npx wrangler d1 execute <DB> --remote --config apps/<id>/wrangler.toml --command "<SQL>"`（`<DB>` 取该 app `wrangler.toml` 的 `[[d1_databases]]` 名称），两 app 各查一次。邮箱入库为 trim + lowercase 的规范值、原始大小写只进邮件正文（`inquiry.ts` 的 `emailHashFor`）；`rate_limits.email_hash` 是规范邮箱的 SHA-256。
+> **执行约定**：用真实页面在浏览器提交（widget 生成 token）；curl 无 token 返回 400「人机验证失败」是 fail-closed 的正确行为，**不得**移除生产 `TURNSTILE_SECRET`。提交前记录时间、测试型号、测试邮箱、CTA 来源；收件箱检查含垃圾箱。D1 查询统一用 `npx wrangler d1 execute <DB> --remote --config apps/<id>/wrangler.toml --command "<SQL>"`（`<DB>` 取该 app `wrangler.toml` 的 `[[d1_databases]]` 名称），两 app 各查一次。邮箱入库为 trim + lowercase 的规范值、原始大小写只进邮件正文（`inquiry.ts` 的 `emailHashFor`）；`rate_limits.email_hash` 是规范邮箱基于 `RATE_LIMIT_HMAC_SECRET` 的 HMAC-SHA-256。
 
 | # | 验收项（原章节） | 执行方式（含核对 SQL） | 预期与留存证据 |
 |---|---|---|---|
@@ -175,29 +175,16 @@ curl -X POST https://<域名>/api/inquiry \
 
 ## WAF 边缘限流验证（P2，尚未启用）
 
-> 方案**未写入生产**，且**规则口径待决策**：当前 API token 缺 WAF 写权限，创建 ruleset 返回 HTTP 403，两生产 zone 均无规则（历史编号 B13，见 `docs/改进计划.md` R09 / X05）。`ops/deploy/cloudflare/README.md` §反垃圾与限流边界 给出 Free 档每域名 10 秒窗口 / Managed Challenge 的建议值，与本节 zone 级 60 秒 / Block 候选方案存在冲突；裁决前下表仅为历史候选方案，不得写入生产。应用层按邮箱限流（60 秒 / 4 次，超出返回 429）继续生效，WAF 是边缘第二层，二者并存。
+> 规则口径与参数唯一 owner 为 `ops/deploy/cloudflare/README.md` §反垃圾与限流边界（X05 已裁决：Free 档每域名 1 条限流规则，10 秒窗口 / 5 次 / 先 Managed Challenge，观察无误伤后再转 Block）。本文不另存规则值。
+> 当前**未写入生产**：现有 OAuth token 调 Cloudflare rulesets 返回 `10000 Authentication error`，且历史编号 B13 的 API token 缺 WAF 写权限（见 `docs/改进计划.md` R09 / X05）。应用层按邮箱 HMAC 摘要限流（60 秒 / 4 次，超出返回 429）与业务去重继续生效。
 
-**目标规则（zone `hsyxonline.top`，覆盖 industry / beauty 两子域）**
-
-| 项 | 值 |
-|---|---|
-| 表达式 | `(http.request.method eq "POST" and http.request.uri.path eq "/api/inquiry")` |
-| 动作 | Block |
-| 阈值 | 同 IP 60 秒 12 次 |
-| 应用层对照 | 60 秒 / 4 次每邮箱（`inquiry.ts` 的 `RATE_WINDOW_SECONDS` / `RATE_MAX_PER_WINDOW`，返回 429） |
-
-**启用方式（二选一）**
-
-1. Cloudflare Dashboard → 目标 zone → Security / WAF → 自定义规则，按上表参数新建；优先此路径，避免为单条规则扩大 API token 权限。
-2. 若走 API：为专用 token 补 `Zone:WAF:Edit`（或 `Account:WAF:Edit`）后重试创建 ruleset。
-
-**验证清单**
+**验证清单（按 ops README §反垃圾与限流边界的裁决参数执行）**
 
 - [ ] Dashboard / API 中规则可查，表达式与目标子域的 `/api/inquiry` 路径一致。
 - [ ] 正常提交（浏览器 widget token）通过，不被拦截，D1 正常写入。
-- [ ] 短时重复提交（同出口 IP）超过 12 次 / 60 秒后，边缘层返回拦截响应。
-- [ ] 共享出口 IP（企业 / 办公室 / 移动运营商）场景未明显误伤正常询盘——阈值按真实流量观察后再定，不直接用过低值。
-- [ ] 应用层按邮箱限流仍正常：同邮箱第 5 次提交返回应用层 429（早于边缘阈值时先触发应用层）。
+- [ ] 短时重复提交触发边缘层 Managed Challenge / 拦截响应。
+- [ ] 共享出口 IP（企业 / 办公室 / 移动运营商）场景未明显误伤正常询盘。
+- [ ] 应用层按邮箱限流仍正常（同邮箱第 5 次提交返回应用层 429）。
 - [ ] 验后两 app 应用层限流回归验证不受影响。
 
 **验收标准**：边缘规则可查、可验证、可维护；超限请求被拦截；正常用户不受明显影响；应用层邮箱限流仍工作。完成前不得标记为已启用。

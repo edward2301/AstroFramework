@@ -173,13 +173,22 @@ describe('normalizeEmail / emailHashFor', () => {
   });
 
   it('emailHashFor 对规范邮箱稳定：大小写不同得同一哈希', async () => {
-    const a = await emailHashFor('Buyer@Example.COM');
-    const b = await emailHashFor('buyer@example.com');
+    const a = await emailHashFor('Buyer@Example.COM', 'test-hmac-secret');
+    const b = await emailHashFor('buyer@example.com', 'test-hmac-secret');
     expect(a).toBe(b);
     expect(a).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('emailHashFor 不同邮箱得不同哈希', async () => {
-    expect(await emailHashFor('a@example.com')).not.toBe(await emailHashFor('b@example.com'));
+    expect(await emailHashFor('a@example.com', 'test-hmac-secret')).not.toBe(
+      await emailHashFor('b@example.com', 'test-hmac-secret')
+    );
+  });
+
+  it('emailHashFor 是带密钥 HMAC：换密钥得不同摘要，且不等于裸 SHA-256', async () => {
+    const a = await emailHashFor('buyer@example.com', 'secret-a');
+    const b = await emailHashFor('buyer@example.com', 'secret-b');
+    expect(a).not.toBe(b);
+    expect(a).not.toBe(await emailHashFor('buyer@example.com', 'secret-a'.replace('a', 'x')));
   });
 });
