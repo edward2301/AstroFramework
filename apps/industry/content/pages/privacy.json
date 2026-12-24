@@ -25,13 +25,13 @@
   "content": {
     "en": {
       "heading": "Privacy Policy",
-      "intro": "TODO privacy policy intro",
-      "current": "TODO privacy policy status"
+      "intro": "Draft for legal review — not published. This site collects only the information you voluntarily submit through the quote form (model, quantity, operating conditions, company, contact name, email address, notes, page source and CTA identifier) and the basic technical data required to deliver the page. We use this information solely to respond to your inquiry, prepare a quotation, and maintain the security and anti-abuse controls of this site. Inquiry records are stored in Cloudflare D1; notification emails are sent through Cloudflare Email Sending to our contact mailbox, and Cloudflare Turnstile verifies human submissions. Rate limiting uses a keyed HMAC digest of the normalized email address in a 60-second window. We do not sell or share inquiry data for advertising, and the inquiry API does not log your IP address or device fingerprint. [Legal review required: legal basis for processing, retention period, and cross-border transfer statement.]",
+      "current": "To access, correct, or delete your inquiry data, or to raise a privacy question, contact us at hsyx_com@foxmail.com or via the contact details shown on this site. We will verify the request before making changes and keep only a minimal record where required for legal or security purposes. Inquiry records are retained only as long as necessary to handle the request and protect the service. [Legal review required: specific retention periods for D1 records, email copies and backups, and the deletion workflow.] This draft must be reviewed and approved by legal counsel before publication; draft status is kept until then."
     },
     "zh": {
       "heading": "隐私政策",
-      "intro": "TODO 隐私政策正文待 A11 法务口径确认",
-      "current": "TODO 隐私政策当前状态"
+      "intro": "【待法务审核初稿，尚未发布】本站仅收集您通过询价表单主动提交的信息（型号、数量、工况、公司、联系人、电子邮箱、备注、来源页面与 CTA 标识），以及提供页面所必需的基础技术数据。这些信息仅用于回复您的咨询、准备报价，以及维护本站的安全与反滥用机制。询盘记录存储于 Cloudflare D1；通知邮件通过 Cloudflare Email Sending 发送至本站联系邮箱；Cloudflare Turnstile 用于识别真人提交。限流仅使用规范邮箱经密钥计算的 HMAC 摘要（60 秒窗口），不记录您的 IP 地址或设备指纹。我们不会出售询盘信息，也不会将其用于广告投放。【待法务确认：处理依据、具体保留期限及跨境传输表述】",
+      "current": "如需查询、更正或删除您的询盘信息，或反馈隐私问题，请通过 hsyx_com@foxmail.com 或本站公示的其他联系方式与我们联系。我们会在核实请求后处理，并在法律或安全要求所必需的范围内保留最小记录。询盘记录仅在处理请求与保障服务安全所必需的期限内保留。【待法务确认：D1 主表、邮件副本与备份的具体保留期限及删除流程】本初稿须经法务审核定稿后方可发布，在此之前保持草稿状态。"
     }
   }
 }
