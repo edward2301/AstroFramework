@@ -84,6 +84,21 @@ curl -X POST https://<域名>/api/inquiry \
 
 核验方式：Cloudflare D1 REST API 只读查询，与页面查询结果交叉核对一致。本轮未覆盖：`cta_id` 归因（带 `?cta=header` 的提交跳过）、失败态 `notification_status='failed'` 与人工补发（Pages Secret 值不可读、改错无法恢复，经授权讨论后取消）、移动端提交与错误提示、Activity log 单独核对（以 D1 `provider_message_id` + 收件箱到达替代）、WAF 规则（token 缺写权限，见文末章节）。
 
+**真实询盘 E2E 实测记录（2026-12-24，industry 生产库，脱敏）**
+
+| 项 | 实测值 |
+|---|---|
+| 提交方式 | 真人浏览器 `https://industry.hsyxonline.top/contact/quote/?cta=header` |
+| 入库记录 | `id=7`，`model=A1`，`qty=250`，`email=r10-e2e-20261224@example.com`，`status='new'`，`cta_id='header'` |
+| Turnstile（R10） | 生产 hostname/action 强校验通过，真 token 成功入库（自动化环境无法签发 token） |
+| CTA 归因（C2） | `cta_id='header'` 生产生效（静态页改客户端读取 `?cta=` 后） |
+| 限流摘要（R12） | `rate_limits` 新增 `email_hash=cf71b57c…`（HMAC-SHA-256，`count=1`） |
+| 通知状态 | `notification_status='config_missing'`、`provider_message_id=null`、`notification_error=null`；收件箱未收到邮件 |
+| 原因 | 生产运行期 `CF_ACCOUNT_ID` / `CF_EMAIL_TOKEN` / `MAIL_FROM` / `MAIL_TO` 至少一个为空（API 只回显名称、不回显值） |
+| 恢复（已执行） | 用实测可发信的四项值重设两站 Secrets 并重部署（industry `4174b843`、beauty `b0781940`）；按 `docs/runbooks/deploy-rollback-incident.md` §5 对 `id=7` 补发，Email Sending 返回 `success=true`、`queued=["hsyx_com@foxmail.com"]`、`message_id=<BiiXZ1j5RHlchRBGRcpUWiwGpuKkHKTe5hnv@hsyxonline.top>`；D1 `notification_status='submitted'`、`provider_message_id` 同值、`notification_error=null` |
+| 后续完整闭环（2026-12-24 06:18:38，`id=8`） | 真人浏览器新邮箱 `r10-email-verify-20261224@example.com` 提交 → `cta_id='header'`、`notification_status='submitted'`、`provider_message_id=<pHZzgoSfw8G9YBAlJzsRHiF70Zmazou4CgMw@hsyxonline.top>`、`rate_limits.email_hash=c5740fe3…`（HMAC-SHA-256）；收件箱 `hsyx_com@foxmail.com` 已确认收到邮件（含 `CTA: header`、备注 `R10/R06 email E2E`）。R10 / R06 C2 / R12 / 邮件送达全部通过 |
+| 待办 | `CF_EMAIL_TOKEN` 当前为可自动刷新的 OAuth token，长期应换为 Dashboard 创建的「Email Sending: Edit」专用 API Token（不过期）；R06 剩余失败态 `failed`、移动端真机、Activity log 仍待人工窗口 |
+
 ## 5. 运维
 
 - [ ] 邮件 SPF / DKIM / DMARC 已配置（Cloudflare Email Sending 域名 onboarding 自动完成，见 ops README §9）。
