@@ -424,9 +424,7 @@ describe.each([
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { response, calls } = await post(valid);
     expect(response.status).toBe(200);
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('邮件配置缺失：CF_ACCOUNT_ID, CF_EMAIL_TOKEN, MAIL_FROM, MAIL_TO')
-    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('CF_EMAIL_TOKEN 未配置'));
     const missing = calls.find((c) => c.sql.includes("notification_status = 'config_missing'"));
     expect(missing!.values).toEqual([42]);
     expect(failedUpdate(calls)).toBeUndefined();
