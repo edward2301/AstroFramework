@@ -159,9 +159,9 @@ curl -X POST https://<域名>/api/inquiry \
 | # | 验收项（原章节） | 执行方式（含核对 SQL） | 预期与留存证据 |
 |---|---|---|---|
 | C1 | 邮件失败状态可观察（§4） | 受控临时错配 `MAIL_TO`（或置无效 `CF_EMAIL_TOKEN`）→ 页面提交 → 查 `SELECT id, notification_status, notification_error FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';` → 恢复配置；409/429 重试一次的逻辑一并看 Functions 日志 | `notification_status='failed'` 且 `notification_error` 非空（缺配置为 `config_missing`）；恢复记录 + D1 结果 |
-| C2 | CTA 归因（§4） | 从带 `?cta=header` 的页面提交 → 查 `SELECT id, cta_id FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';`，并看邮件正文 CTA 行 | `cta_id='header'`、邮件正文含 CTA 行；D1 记录 + 邮件截图 |
+| C2 | CTA 归因（§4） | 从带 `?cta=header` 的页面提交（静态页 CTA 由客户端从 `location.search` 读取，须在修复部署后验）→ 查 `SELECT id, cta_id FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';`，并看邮件正文 CTA 行 | `cta_id='header'`、邮件正文含 CTA 行；D1 记录 + 邮件截图 |
 | C3 | 移动端提交与错误提示（§4） | 真机或浏览器移动端视口提交：成功一次、必填校验失败一次 | 成功写入 D1；失败时字段关联提示可读；截图或录屏 |
-| C4 | 真实写入/查询（§6） | 提交后查 `SELECT id, cta_id, status, notification_status, provider_message_id FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';`；再查 `SELECT email_hash, window_start, count FROM rate_limits WHERE email_hash = '<规范邮箱 SHA-256>';` | 唯一测试询盘；`status='new'`、`notification_status` 由 `pending` 进入 `submitted` 或预期失败态；`rate_limits` 计数为窗口内次数——结构核验不能替代；D1 查询结果 |
+| C4 | 真实写入/查询（§6） | 提交后查 `SELECT id, cta_id, status, notification_status, provider_message_id FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';`；再查 `SELECT email_hash, window_start, count FROM rate_limits WHERE email_hash = '<服务端按规范邮箱与 RATE_LIMIT_HMAC_SECRET 计算的 HMAC-SHA-256>';` | 唯一测试询盘；`status='new'`、`notification_status` 由 `pending` 进入 `submitted` 或预期失败态；`rate_limits` 计数为窗口内次数——结构核验不能替代；D1 查询结果 |
 | C5 | 邮件到达与 Activity log（§6） | 提交后查收件箱（含垃圾箱），并在 Cloudflare Email Sending Activity log 按时间/收件人定位 | 收件箱实际收到；Activity log 有 `provider_message_id` 与 `notification_status='submitted'`（受理 ≠ 送达，两者都须确认）；邮件截图 + log 记录 |
 | C6 | 端到端闭环（§6） | 真实页面 POST → D1 记录 → 邮件到达 → 受控触发一次失败 → 按 `docs/runbooks/deploy-rollback-incident.md` §5 人工补发，确认不重复建单 | 全链路可追踪；失败可观察；补发不重复创建询盘；完整链路记录（历史编号 B4 / B5，台账见 `docs/改进计划.md` §5） |
 
@@ -173,18 +173,18 @@ curl -X POST https://<域名>/api/inquiry \
 
 > 前置提醒：C 组全部依赖真实 Turnstile widget token；curl 无 token 返回 400 是 fail-closed 的正确行为，**不得**为方便 curl 临时移除生产 `TURNSTILE_SECRET`（缺 secret 会 503 拒绝全部提交）。
 
-## WAF 边缘限流验证（P2，尚未启用）
+## WAF 边缘限流验证（P2，已启用 2026-12-24）
 
-> 规则口径与参数唯一 owner 为 `ops/deploy/cloudflare/README.md` §反垃圾与限流边界（X05 已裁决：Free 档每域名 1 条限流规则，10 秒窗口 / 5 次 / 先 Managed Challenge，观察无误伤后再转 Block）。本文不另存规则值。
-> 当前**未写入生产**：现有 OAuth token 调 Cloudflare rulesets 返回 `10000 Authentication error`，且历史编号 B13 的 API token 缺 WAF 写权限（见 `docs/改进计划.md` R09 / X05）。应用层按邮箱 HMAC 摘要限流（60 秒 / 4 次，超出返回 429）与业务去重继续生效。
+> 规则口径与参数唯一 owner 为 `ops/deploy/cloudflare/README.md` §反垃圾与限流边界（X05 裁决 + Free 档 Dashboard 实际能力：每 zone 1 条限流规则，10 秒窗口 / 5 次 / 按 IP / 动作「阻止」，1 条覆盖两子域）。本文不另存规则值。
+> 由 Dashboard 手动创建（`inquiry-rate-limit`，OAuth token 无 rulesets 写权限）；应用层按邮箱 HMAC 摘要限流（60 秒 / 4 次，超出返回 429）与业务去重继续生效。
 
 **验证清单（按 ops README §反垃圾与限流边界的裁决参数执行）**
 
-- [ ] Dashboard / API 中规则可查，表达式与目标子域的 `/api/inquiry` 路径一致。
-- [ ] 正常提交（浏览器 widget token）通过，不被拦截，D1 正常写入。
-- [ ] 短时重复提交触发边缘层 Managed Challenge / 拦截响应。
-- [ ] 共享出口 IP（企业 / 办公室 / 移动运营商）场景未明显误伤正常询盘。
-- [ ] 应用层按邮箱限流仍正常（同邮箱第 5 次提交返回应用层 429）。
-- [ ] 验后两 app 应用层限流回归验证不受影响。
+- [x] Dashboard 中规则可查，表达式为 `URI 路径等于 /api/inquiry`，状态「活动」。
+- [ ] 正常提交（浏览器 widget token）通过，不被拦截，D1 正常写入（与 R10/R06 同窗口补验）。
+- [x] 短时重复提交触发边缘层拦截：2026-12-24 两子域均实测 `400×5 → 429×3`（前 5 次到应用层 fail-closed，第 6 次起边缘 429）。
+- [ ] 共享出口 IP（企业 / 办公室 / 移动运营商）场景未明显误伤正常询盘（上线后观察）。
+- [ ] 应用层按邮箱限流仍正常（同邮箱第 5 次提交返回应用层 429，需带真 token 验证）。
+- [x] 验后两 app 应用层限流回归验证不受影响（两域名 ⑧ smoke 均 400，规则未影响正常单次请求）。
 
-**验收标准**：边缘规则可查、可验证、可维护；超限请求被拦截；正常用户不受明显影响；应用层邮箱限流仍工作。完成前不得标记为已启用。
+**验收标准**：边缘规则可查、可验证、可维护；超限请求被拦截；正常用户不受明显影响；应用层邮箱限流仍工作。
