@@ -4,6 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 import { describe, expect, it } from 'vitest';
+import { evaluate } from '../tooling/hooks/guard-scaffold-write.mjs';
 
 // 仓库根与 hook 脚本（相对本测试文件）
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -15,16 +16,21 @@ const REPO_POSIX = REPO_ROOT.replace(/\\/g, '/');
 const fileUri = (rel: string) =>
   `file://${REPO_POSIX.startsWith('/') ? '' : '/'}${REPO_POSIX}/${rel}`;
 
-/** 喂 stdin JSON 给 hook，返回是否 deny（stdout 有 permissionDecision=deny）。 */
+/** 直接调用 hook 的纯判定函数，避免 150+ 次子进程启动；CLI 契约由下方单一用例覆盖。 */
 function denied(cwd: string, tool_name: string, tool_input: Record<string, unknown>): boolean {
-  const r = spawnSync(process.execPath, [HOOK], {
-    input: JSON.stringify({ cwd, tool_name, tool_input }),
-    encoding: 'utf8',
-  });
-  expect(r.status).toBe(0); // hook 任何情况都 fail-open，不卡死
-  if (!r.stdout.trim()) return false;
-  return JSON.parse(r.stdout).hookSpecificOutput?.permissionDecision === 'deny';
+  return evaluate({ cwd, tool_name, tool_input }).denied;
 }
+
+it('CLI 入口：stdin JSON → stdout deny / fail-open 退出码 0', () => {
+  const run = (input: object) =>
+    spawnSync(process.execPath, [HOOK], { input: JSON.stringify(input), encoding: 'utf8' });
+  const blocked = run({ cwd: BEAUTY, tool_name: 'Bash', tool_input: { command: 'echo x > ../../package.json' } });
+  expect(blocked.status).toBe(0);
+  expect(JSON.parse(blocked.stdout).hookSpecificOutput.permissionDecision).toBe('deny');
+  const allowed = run({ cwd: BEAUTY, tool_name: 'Bash', tool_input: { command: 'echo x > src/x' } });
+  expect(allowed.status).toBe(0);
+  expect(allowed.stdout.trim()).toBe('');
+});
 
 describe('guard-scaffold-write：写信号拦截', () => {
   it('拦截 Bash 写脚手架/对方 app/根文件', () => {
