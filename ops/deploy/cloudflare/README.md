@@ -335,34 +335,38 @@ Pages 的部署回滚只影响静态产物，**不会回滚 D1 数据**。表结
 
 ### 反垃圾与限流边界
 
-- 应用层：`inquiry.ts` 用 `rate_limits` 表按规范邮箱（SHA-256 哈希作主键）以单条
+- 应用层：`inquiry.ts` 用 `rate_limits` 表按规范邮箱（基于 `RATE_LIMIT_HMAC_SECRET` 的 HMAC-SHA-256 摘要作主键）以单条
   `UPSERT … RETURNING count` 原子统计近 60 秒提交数，阈值 4（超限时 429），消除原「先查后插」竞态；
   去重键含规范邮箱 / 型号 / 数量 / 工况 / 公司 / 备注，5 分钟时间窗；请求体带流式硬上限 16 KB。
   外部调用（Turnstile siteverify / Cloudflare Email Sending）统一 5 秒超时，失败按 fail-closed
   或只写 `notification_status='failed'`（配置缺失写 `config_missing`），线索不丢；409/429 短暂等待后重试一次。
 - **已知限制**：限流计数按邮箱哈希，更换邮箱仍可绕过；严格限额依赖边缘策略。并发同邮箱提交
   已在应用层原子化，不再有各自通过计数检查的问题。
-- 生产建议在 Cloudflare 对 `/api/inquiry` 配置 WAF / Rate Limiting（按 IP + 路径，
-  与已启用的 Turnstile 叠加），作为按邮箱计数的补充；每 app 各配一份，规则记入下方台账。
-  以下均为**建议值（尚未配置）**：勾选框仅在 Dashboard 中实际生效后才勾选，不得先勾后配。
-  **口径已裁决（X05，2026-12-23）**：采用本节 Free 档每域名 1 条限流规则（10 秒窗口 / 5 次 / 先 Managed Challenge），`docs/production-acceptance.md` §WAF 边缘限流验证 仅保留指针与验证清单。当前**尚未写入生产**（OAuth token 调 rulesets 返回 `10000 Authentication error`，见 `docs/改进计划.md` R09）；② 自定义规则与 Bot Fight Mode **暂缓**，等有真实流量、收到垃圾询盘或开放索引后再启用。
+- 生产已在 Cloudflare 对 `/api/inquiry` 配置 WAF / Rate Limiting（按 IP + 路径，
+  与已启用的 Turnstile 叠加），作为按邮箱计数的补充。两子域同属 `hsyxonline.top` 单个 zone，
+  故 **1 条 zone 级规则同时覆盖两站**；规则记入下方台账。
+  **口径与现状（X05，2026-12-23 裁决、2026-12-24 落地）**：Free 档每 zone 1 条限流规则
+  （10 秒窗口 / 5 次 / 按 IP）；Dashboard 的「速率限制规则」动作**只有「阻止」(Block)**，
+  没有 Managed Challenge / 缓解选项，故按 Block 启用。OAuth token 无 rulesets 写权限
+  （`10000 Authentication error`），规则由 Dashboard 手动创建；`docs/production-acceptance.md`
+  §WAF 边缘限流验证 仅保留指针与验证清单。② 自定义规则与 Bot Fight Mode **暂缓**，
+  等有真实流量、收到垃圾询盘或开放索引后再启用。
 
 #### Free 档限制（决定规则形态）
 
-- 自定义规则 **5 条**、限流规则 **1 条**（每个域名各一份额度）。
+- 自定义规则 **5 条**、限流规则 **1 条**（每个 zone 一份额度；本仓两子域同属 `hsyxonline.top` zone）。
 - 限流只支持按路径匹配、按 IP 计数，统计窗口固定 **10 秒**、缓解时长 **10 秒**；不支持 60 秒窗口或按方法计数。
-- 自定义规则没有 `Log` 动作（仅 Enterprise），因此试运行用 **Managed Challenge**，不要默认 Block 冷启动。
+- 速率限制规则的 Dashboard 动作只有 **「阻止」(Block)**，无 Managed Challenge / Log；自定义规则没有 `Log` 动作（仅 Enterprise），试运行可用 **Managed Challenge**。
 - Free 只有 Free Managed Ruleset；Cloudflare Managed / OWASP Core 需 Pro。
 
-#### ① 限流规则（当前优先做；每域名 1 条，唯一名额给询盘接口）
+#### ① 限流规则（已启用；每 zone 1 条，唯一名额给询盘接口）
 
-- [ ] 名称 `inquiry-rate-limit`；表达式 `(http.request.uri.path eq "/api/inquiry")`；
-  计数依据 **IP**、窗口 **10 秒**、阈值 **5 次**、缓解 **10 秒**；动作先 **Managed Challenge**，
-  观察一周无误伤后再改 **Block**。
+- [x] 名称 `inquiry-rate-limit`；表达式 `(http.request.uri.path eq "/api/inquiry")`；
+  计数依据 **IP**、窗口 **10 秒**、阈值 **5 次**、缓解 **10 秒**；动作 **阻止（Block）**（2026-12-24 Dashboard 启用）。
   > 计数延迟可达数秒，且公司 / NAT 出口 IP 共享计数；阈值不可调过低。这是减速带，不是精确计数器，
-  > 权威限额仍是应用层的按邮箱计数。
+  > 权威限额仍是应用层的按邮箱计数。若出现共享出口误伤，可直接在该规则页停用或删除（无需发版）。
 
-#### ② 自定义规则（暂缓；有真实流量或垃圾询盘后再配，每域名最多 3 条，留 2 条备用）
+#### ② 自定义规则（暂缓；有真实流量或垃圾询盘后再配，每 zone 最多 3 条，留 2 条备用）
 
 以下均限定 `/api/inquiry`，暂不配置，保留备查：
 
@@ -379,17 +383,18 @@ Pages 的部署回滚只影响静态产物，**不会回滚 D1 数据**。表结
 
 #### 验证与回滚（针对 ① 限流规则；② 启用后再复跑）
 
-1. 先开 Managed Challenge 版本；用真实浏览器从两个不同网络各提交一次询盘，确认 HTTP 200 且 D1 新增记录。
-2. 查看 Cloudflare → Security / Analytics 的规则命中数；正常用户被挑战则调高阈值或改回 Challenge。
-3. 确认无误伤后再把限流动作切 **Block**，再跑一次真实提交。
+1. 短时连发 8 次 `POST /api/inquiry`：前 5 次应到应用层（缺 token 返回 400），第 6 次起由边缘层返回 429。
+   **实测（2026-12-24）**：`industry.hsyxonline.top` 与 `beauty.hsyxonline.top` 均为 `400×5 → 429×3`，
+   证明单个 zone 规则同时覆盖两子域；命中数可在 `Security / Analytics` 查看。
+2. 正常浏览器单次提交（带 Turnstile token）应 HTTP 200 且 D1 新增记录——待真人浏览器窗口补验（R10/R06）。
+3. 观察共享出口 IP（企业 / 办公室 / 移动运营商）是否误伤；有误伤则停用或删除该规则，不回滚代码。
 4. 在下方台账登记最终启用值（名称、表达式/阈值、动作、日期）；② 项在启用前保持「待配置」。
 
-#### 配置台账（每域名一行；未配置填「待配置」）
+#### 配置台账（zone 级一行，覆盖该 zone 下所有子域）
 
-| 域名 | 规则名 | 表达式 / 阈值 | 动作 | 启用日期 | 备注 |
+| Zone | 规则名 | 表达式 / 阈值 | 动作 | 启用日期 | 备注 |
 |---|---|---|---|---|---|
-| `industry.hsyxonline.top` | 待配置 | 待配置 | 待配置 | 待配置 | 仅 ① 优先；② 暂缓 |
-| `beauty.hsyxonline.top` | 待配置 | 待配置 | 待配置 | 待配置 | 仅 ① 优先；② 暂缓 |
+| `hsyxonline.top` | `inquiry-rate-limit` | `URI 路径等于 /api/inquiry`；IP / 10 秒 / 5 次 | 阻止（Block） | 2026-12-24 | 同时覆盖 `industry.` 与 `beauty.`；② 暂缓 |
 
 ---
 
@@ -415,24 +420,42 @@ curl -s https://你的域名/zh/this-does-not-exist/ | grep -o '<html lang="[^"]
 # 期望 zh-CN；返回 en 说明 dist/zh/404.html 没有生成
 
 # ⑥ 型号旧路径 301 实际跳转（en/zh、带/不带斜杠；条数见 dist/_redirects）
-npm run check:redirects -- --base https://你的域名
+#    多 app 仓库必须传 --app <id>，否则默认读 industry 的 dist/_redirects
+npm run check:redirects -- --app <id> --base https://你的域名
 # 期望：规则数与实际跳转数一致；每条 301 → 200 → canonical 为扁平路径
 
 # ⑦ 安全响应头存在（基线见 apps/<id>/public/_headers）
-curl -sI https://你的域名/ | grep -iE 'x-content-type-options|referrer-policy|strict-transport-security'
+curl -sI https://你的域名/ | grep -iE 'x-content-type-options|referrer-policy|permissions-policy'
 
 # ⑧ /api/inquiry 缺 token 返回 400（生产 fail-closed 正确行为；切勿移除 TURNSTILE_SECRET）
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://你的域名/api/inquiry \
   -H 'Content-Type: application/json' \
   -d '{"model":"A1","qty":"200","name":"Test","email":"test@example.com","locale":"en"}'
 # 期望 400；503 表示 TURNSTILE_SECRET 缺失（严重配置错误）
+# 注意：10 秒内连测超过 5 次会命中边缘限流返回 429（见「反垃圾与限流边界」），连测请间隔 >10 秒
 
 # ⑨ D1 binding 指向本 app 自己的库（只读查询；<DB> 取该 app wrangler.toml 的 [[d1_databases]] 名称）
 npx wrangler d1 execute <DB> --remote --config apps/<id>/wrangler.toml --command "SELECT 1"
 ```
 
 本节是线上部署后 smoke 的唯一 owner；`docs/production-acceptance.md` §2 与 `.github/workflows/ci.yml` 的本地 preview smoke 均指向此处或各自承担本地契约。
-待 R10 云端配置 `TURNSTILE_EXPECTED_HOSTNAME` / `TURNSTILE_EXPECTED_ACTION` 后补真实浏览器提交项；待 R09 与 X05 口径裁决后补 WAF 命中项。
+
+**线上 smoke 实测记录（2026-12-24，两域名均通过）**
+
+| 项 | industry.hsyxonline.top | beauty.hsyxonline.top |
+|---|---|---|
+| ① 不存在路径 | 404 | 404 |
+| ② `/404.html` 直访 | 301 | 301 |
+| ③ 漏尾斜杠 | 308 | 308 |
+| ④ 正常页 | 200 | 200 |
+| ⑤ 中文 404 `<html lang>` | `zh-CN` | `zh-CN` |
+| ⑥ `check:redirects -- --app <id> --base` | 112/112 通过 | 100/100 通过 |
+| ⑦ 安全响应头 | `x-content-type-options`、`referrer-policy`、`permissions-policy` 均存在 | 同左 |
+| ⑧ `/api/inquiry` 缺 token | 400（fail-closed） | 400（fail-closed） |
+| ⑨ D1 binding 只读查询 | `ok=1` | `ok=1` |
+
+> ⑥ 的线上跟随校验对 Cloudflare Pages 最终 3xx 归一到带尾斜杠路径做等价归一（`packages/tooling/check-redirects.mjs`），不把尾斜杠差异误报为跳转异常。
+> R09 边缘限流已启用并实测（`400×5 → 429×3`，见「反垃圾与限流边界」）；待真人浏览器提交补 R10/R06 真实 Turnstile 项。
 
 ① 返回 200 最严重：说明误配了通配 200 rewrite 或 SPA fallback，全站每个错误网址都会变成首页副本。
 `public/_redirects` 里**不要**写 `/* /index.html 200` 之类的兜底规则。

@@ -101,7 +101,8 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
 
         {/* 服务端字段：来源路径与 CTA 归因用于漏斗分析；honeypot 机器人会填，真人不可见 */}
         <input type="hidden" name="source" value={Astro.url.pathname} />
-        <input type="hidden" name="ctaId" value={Astro.url.searchParams.get('cta') ?? ''} />
+        {/* 静态页在构建期拿不到请求查询串，CTA 归因由客户端 collect() 从 location.search 读取 */}
+        <input type="hidden" name="ctaId" value="" />
         <input
           type="text"
           name="website"
@@ -244,6 +245,9 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
       // Turnstile widget 写入 cf-turnstile-response；未渲染时回退到空 hidden 字段
       const turnstileToken =
         get('cf-turnstile-response') || get('cfTurnstileResponse');
+      // 静态构建产物不随 ?cta= 变化，提交时从当前 URL 取归因；非法值忽略，避免阻断询盘
+      const cta = new URLSearchParams(window.location.search).get('cta') ?? '';
+      const ctaId = /^[a-z0-9][a-z0-9_-]*$/.test(cta) ? cta : '';
       return {
         model: get('model'),
         qty: get('qty'),
@@ -254,7 +258,7 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
         notes: get('notes'),
         locale: form.dataset.locale ?? 'en',
         source: get('source'),
-        ctaId: get('ctaId'),
+        ctaId,
         website: get('website'),
         cfTurnstileResponse: turnstileToken,
       };

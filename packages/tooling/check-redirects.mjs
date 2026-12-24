@@ -93,7 +93,9 @@ if (base) {
     }
 
     const followed = await fetch(base + source, { redirect: 'follow' });
-    if (followed.status !== 200 || new URL(followed.url).pathname !== target) {
+    // Cloudflare Pages 会把最终路径 3xx 归一到带尾斜杠版本；比较时忽略尾斜杠差异
+    const norm = (p) => p.replace(/\/+$/, '') || '/';
+    if (followed.status !== 200 || norm(new URL(followed.url).pathname) !== norm(target)) {
       problems.push(`HTTP 跟随 ${source}: ${followed.status} ${followed.url}`);
       continue;
     }
