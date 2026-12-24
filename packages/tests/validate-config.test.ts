@@ -34,8 +34,13 @@ function fixture(name: string): string {
     path.join(REPO, 'packages/tooling/shared/industry-loader.mjs'),
     path.join(dir, 'packages/tooling/shared/industry-loader.mjs')
   );
-  // app 不再持有物理 src；夹具从合成树取样。
-  for (const sub of ['src', 'content/data', 'content/config', 'content/pages', 'public']) {
+  fs.mkdirSync(path.join(dir, APP_DIR), { recursive: true });
+  // 只读的 src / public 用符号链接复用（validate-content 只读它们，测试也不改写）；
+  // 仅复制会被用例改写的内容目录，避免每个夹具重复搬运图片/PDF 等大文件。
+  for (const sub of ['src', 'public']) {
+    fs.symlinkSync(path.join(REPO, APP_DIR, sub), path.join(dir, APP_DIR, sub), 'junction');
+  }
+  for (const sub of ['content/data', 'content/config', 'content/pages']) {
     fs.cpSync(path.join(REPO, APP_DIR, sub), path.join(dir, APP_DIR, sub), { recursive: true });
   }
   // site 已通过 contentDir 读自己内容树的 config/pages，夹具内建同名 app 内容树即可。

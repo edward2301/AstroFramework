@@ -552,40 +552,47 @@ function inspectMcpTool(ti, cwd, ownApp) {
   return { denied: false };
 }
 
-let raw = '';
-process.stdin.setEncoding('utf8');
-for await (const chunk of process.stdin) raw += chunk;
+/** 纯判定逻辑，供单测直接调用，避免每次断言都起一个 Node 子进程。 */
+export function evaluate(input = {}) {
+  const cwd = input.cwd || process.cwd();
+  const tool = input.tool_name || '';
+  const ti = input.tool_input || {};
+  const ownApp = detectOwnApp(cwd);
+  try {
+    if (tool === 'Bash') return inspectBash(ti.command || '', cwd, ownApp);
+    if (/^(Edit|Write|MultiEdit|NotebookEdit)$/.test(tool)) return inspectFileTool(ti, cwd, ownApp);
+    if (/^mcp__/.test(tool)) return inspectMcpTool(ti, cwd, ownApp);
+  } catch {
+    // fail-open：任何内部异常都放行，不卡死会话
+  }
+  return { denied: false };
+}
 
-let input;
-try {
-  input = JSON.parse(raw);
-} catch {
+/** 仅作为 CLI hook 被直接执行时读 stdin 并输出；被 import 时不触发。 */
+const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isCli) {
+  let raw = '';
+  process.stdin.setEncoding('utf8');
+  for await (const chunk of process.stdin) raw += chunk;
+
+  let input;
+  try {
+    input = JSON.parse(raw);
+  } catch {
+    process.exit(0);
+  }
+
+  const result = evaluate(input);
+  if (result.denied) {
+    process.stdout.write(
+      JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: 'PreToolUse',
+          permissionDecision: 'deny',
+          permissionDecisionReason: result.reason,
+        },
+      }),
+    );
+  }
   process.exit(0);
 }
-
-const cwd = input.cwd || process.cwd();
-const tool = input.tool_name || '';
-const ti = input.tool_input || {};
-const ownApp = detectOwnApp(cwd);
-
-let result = { denied: false };
-try {
-  if (tool === 'Bash') result = inspectBash(ti.command || '', cwd, ownApp);
-  else if (/^(Edit|Write|MultiEdit|NotebookEdit)$/.test(tool)) result = inspectFileTool(ti, cwd, ownApp);
-  else if (/^mcp__/.test(tool)) result = inspectMcpTool(ti, cwd, ownApp);
-} catch {
-  process.exit(0);
-}
-
-if (result.denied) {
-  process.stdout.write(
-    JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: 'PreToolUse',
-        permissionDecision: 'deny',
-        permissionDecisionReason: result.reason,
-      },
-    }),
-  );
-}
-process.exit(0);
