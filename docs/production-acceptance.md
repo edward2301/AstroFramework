@@ -160,7 +160,7 @@ curl -X POST https://<域名>/api/inquiry \
 |---|---|---|---|
 | C1 | 邮件失败状态可观察（§4） | 受控临时错配 `MAIL_TO`（或置无效 `CF_EMAIL_TOKEN`）→ 页面提交 → 查 `SELECT id, notification_status, notification_error FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';` → 恢复配置；409/429 重试一次的逻辑一并看 Functions 日志 | `notification_status='failed'` 且 `notification_error` 非空（缺配置为 `config_missing`）；恢复记录 + D1 结果 |
 | C2 | CTA 归因（§4） | 从带 `?cta=header` 的页面提交（静态页 CTA 由客户端从 `location.search` 读取，须在修复部署后验）→ 查 `SELECT id, cta_id FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';`，并看邮件正文 CTA 行 | `cta_id='header'`、邮件正文含 CTA 行；D1 记录 + 邮件截图 |
-| C3 | 移动端提交与错误提示（§4） | 真机或浏览器移动端视口提交：成功一次、必填校验失败一次 | 成功写入 D1；失败时字段关联提示可读；截图或录屏 |
+| C3 | 移动端提交与错误提示（§4） | 真机或浏览器移动端视口提交：成功一次、必填校验失败一次 | 成功写入 D1；失败时字段关联提示可读；截图或录屏。本地 390px 视口 + Playwright 已验必填校验（4 字段 `aria-invalid=true` + 提示可见）、非法邮箱拦截、合法表单 POST 载荷含 `ctaId='header'`，待生产真机提交 |
 | C4 | 真实写入/查询（§6） | 提交后查 `SELECT id, cta_id, status, notification_status, provider_message_id FROM inquiries WHERE created_at >= '<提交时间>' AND email = '<规范邮箱>';`；再查 `SELECT email_hash, window_start, count FROM rate_limits WHERE email_hash = '<服务端按规范邮箱与 RATE_LIMIT_HMAC_SECRET 计算的 HMAC-SHA-256>';` | 唯一测试询盘；`status='new'`、`notification_status` 由 `pending` 进入 `submitted` 或预期失败态；`rate_limits` 计数为窗口内次数——结构核验不能替代；D1 查询结果 |
 | C5 | 邮件到达与 Activity log（§6） | 提交后查收件箱（含垃圾箱），并在 Cloudflare Email Sending Activity log 按时间/收件人定位 | 收件箱实际收到；Activity log 有 `provider_message_id` 与 `notification_status='submitted'`（受理 ≠ 送达，两者都须确认）；邮件截图 + log 记录 |
 | C6 | 端到端闭环（§6） | 真实页面 POST → D1 记录 → 邮件到达 → 受控触发一次失败 → 按 `docs/runbooks/deploy-rollback-incident.md` §5 人工补发，确认不重复建单 | 全链路可追踪；失败可观察；补发不重复创建询盘；完整链路记录（历史编号 B4 / B5，台账见 `docs/改进计划.md` §5） |
