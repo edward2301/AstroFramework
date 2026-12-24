@@ -31,7 +31,7 @@
 
 - [x] 404 页为 `noindex`，不输出 canonical / hreflang / og:url / JSON-LD（noindex 页不声明语言版本与结构化数据）。
 - [x] 尾斜杠行为一致（308 归一）。
-- [x] sitemap / robots 可访问，404 不进 sitemap。
+- [x] `robots.txt` 可访问（`Disallow: /`）；当前 `noindex=true` 下不生成 sitemap（`/sitemap-index.xml` 等返回 404 属预期，404 页更不会进 sitemap）。若日后将 `noindex` 改为 `false`，须重新验证 sitemap 生成与 404 排除。
 
 ## 3. SEO 技术
 
