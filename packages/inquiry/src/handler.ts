@@ -237,11 +237,14 @@ async function parseEmailOutcome(
   }
 }
 
+const EMAIL_ENV_KEYS = ['CF_ACCOUNT_ID', 'CF_EMAIL_TOKEN', 'MAIL_FROM', 'MAIL_TO'] as const;
+
 async function notifyByEmail(env: Env, id: number, subject: string, lines: string[]): Promise<void> {
-  // 凭证任一缺失 → 不发信，标记 config_missing；询盘 status 保持 new，由运维按 CLI 流程补发
-  if (!env.CF_ACCOUNT_ID || !env.CF_EMAIL_TOKEN || !env.MAIL_FROM || !env.MAIL_TO) {
+  // 凭证任一缺失 → 不发信，标记 config_missing；日志列出缺失的键名（不输出值），便于精准定位
+  const missing = EMAIL_ENV_KEYS.filter((key) => !env[key]);
+  if (missing.length) {
     console.warn(
-      `[inquiry] CF_EMAIL_TOKEN 未配置（或 CF_ACCOUNT_ID / MAIL_FROM / MAIL_TO 缺失），询盘 ${id} 标记 config_missing（需人工补发）`
+      `[inquiry] 邮件配置缺失：${missing.join(', ')}，询盘 ${id} 标记 config_missing（需人工补发）`
     );
     await env.DB.prepare(`UPDATE inquiries SET notification_status = 'config_missing' WHERE id = ?`)
       .bind(id)
