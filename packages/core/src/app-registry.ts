@@ -65,7 +65,7 @@ export const APPS: readonly AppDef[] = [
 
 const DEFAULT_APP: AppDef = APPS.find((a) => a.default) ?? APPS[0];
 
-/** 注册表声明的默认 app id（不受 APP env 影响，供 doc-sync 校对 release default）。 */
+/** 注册表声明的默认 app id（不受 APP env 影响）。 */
 export function defaultAppId(): string {
   return DEFAULT_APP.id;
 }

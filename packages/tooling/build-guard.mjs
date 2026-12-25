@@ -86,7 +86,7 @@ function assertNoPlaceholders(ctx, industry) {
 /**
  * noindex 闸门：仅 REQUIRE_NOINDEX_FALSE=1 时生效（发布闸门显式要求）。
  * 日常构建/CI/普通 deploy 不默认阻断——当前站点仍是占位内容，默认 noindex=true 保护示例。
- * release.yml 用本闸门替代原先内联的 node 断言，消除第二份实现。
+ * 发布前检查用本闸门替代原先内联的 node 断言，消除第二份实现。
  */
 export function assertNoindexFalse(ctx) {
   if (process.env.REQUIRE_NOINDEX_FALSE !== '1') return;

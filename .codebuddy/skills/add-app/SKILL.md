@@ -1,6 +1,6 @@
 ---
 name: add-app
-description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（自有 src 页面代码 + 内容树 + 行业配置 + Pages Functions + 域名），登记 app-registry / CI 矩阵 / release 选项，再定制成可独立部署的 Cloudflare Pages 项目。当用户说「新增项目 / 新增 app / 新开一个站 / 多项目并存」时使用；只换一个 app 的行业用 add-industry，只补单条内容用 content-*。"
+description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（自有 src 页面代码 + 内容树 + 行业配置 + Pages Functions + 域名），登记 app-registry / CI 矩阵，再定制成可独立部署的 Cloudflare Pages 项目。当用户说「新增项目 / 新增 app / 新开一个站 / 多项目并存」时使用；只换一个 app 的行业用 add-industry，只补单条内容用 content-*。"
 ---
 
 > 工作协议：通用规则见 `.codebuddy/rules/ai-collaboration.md`（启动时自动加载，此处不复述）；以下仅列本技能专属步骤：
@@ -35,7 +35,7 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 1. **建起点**：复制一个现有 app 的 `apps/<id>/src/**` + `functions/**` + `apps/<id>/public/{_headers,_redirects,favicon.svg}` 到 `apps/<id>/`，作为可自由设计的起点；之后按目标业务独立演化，不要求与来源 app 一致。同时复制 `apps/<id>/.codebuddy/settings.json` 到新 app，把 `permissions.deny` 里 `apps/<对方>/**` 的对方 app 名改为**除新 app 外所有已登记 app**（按 `appIds()` 逐个补 `Edit/Write/MultiEdit/NotebookEdit(**/apps/<其它>/**)`）；其余 deny 目录、`hooks`、`skillOverrides` 原样保留。
 2. **建内容**：复制最小必需 `content/**`（config / dict / pages / data/about stub），按目标业务录入——品牌（`content/config/site.json` / `organization.json`）、行业与内容（`add-industry` / `content-*`）、SEO 文案（`seo-copy`）；示例结构见顶层 `templates/`。
 3. **改身份**：`package.json` 的 name、`wrangler.toml` 的 name / database_name / database_id（全 0 占位由 `deploy-ops` 回填）、`astro.config.mjs` 的 `site` 与 `contentGuard({ app })`、`apps/<id>/src/content.config.ts` 与 `apps/<id>/src/data/config/load.ts` 的 app id 注释。
-4. **登记三处**：在 `packages/core/src/app-registry.ts` 追加 `AppDef`；在 `.github/workflows/ci.yml` 的 `matrix.app` 与 `.github/workflows/release.yml` 的 `app` 选项追加 id（两者必须等于 `appIds()`）。
+4. **登记两处**：在 `packages/core/src/app-registry.ts` 追加 `AppDef`；在 `.github/workflows/ci.yml` 的 `matrix.app` 追加 id（必须等于 `appIds()`）。
 5. **同步 lockfile**：`npm install --package-lock-only`，再用 `npm ci --dry-run` 确认。漏掉这步本地测试仍会过，但 Cloudflare Pages 的 `npm ci` 会因 lockfile 缺 workspace 失败。
 6. 上 Cloudflare 建独立 Pages 项目（Root=`apps/<id>/`、install/build/watch paths 见事实源），Secrets 按 app 配置。
 7. 跑「验证」确保新 app 独立构建、与既有 app 产物互不交叉。
@@ -51,14 +51,14 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 ## 验证
 ```sh
 npm ci --dry-run                # lockfile 与 package.json 一致（云端 gate）
-npm run check:docs              # 含 skill 自检 + CI/release 镜像
+npm run check:docs              # 含 skill 自检 + CI 矩阵镜像
 npm run lint
 npm run test:all
 npm run validate:all
 npm run check:all
 npm run build:all               # 产出多棵互不交叉的 dist
 ```
-退出标准：CI 矩阵与 `appIds()` 一致（check #8）、release 选项一致（check #10）、release default 跟随注册表（check #11）、wrangler `[vars]` 无 Secret 同名键（check #9）；新 app 与既有 app 均全绿、各自 `dist` 无交叉；新 app 的 `.codebuddy/settings.json` 已生成、deny 的「其它 app」清单完整、`skillOverrides` 七个管理员技能齐全（`npm run test` 的 `app-settings-guard` 会校验两份既有 app 的一致性，新增后应同步扩展该测试或人工核对）。
+退出标准：CI 矩阵与 `appIds()` 一致（check #8）、wrangler `[vars]` 无 Secret 同名键（check #9）；新 app 与既有 app 均全绿、各自 `dist` 无交叉；新 app 的 `.codebuddy/settings.json` 已生成、deny 的「其它 app」清单完整、`skillOverrides` 七个管理员技能齐全（`npm run test` 的 `app-settings-guard` 会校验两份既有 app 的一致性，新增后应同步扩展该测试或人工核对）。
 
 ## 移交
 - 换该 app 的行业 → `add-industry`

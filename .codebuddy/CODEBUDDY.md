@@ -31,7 +31,7 @@ Node 版本以 `.nvmrc` 为准，`.node-version` 与 `package.json` 的 `engines
 - 架构：`framework-arch`（全站架构与脚手架总管，判定「改什么 → 去哪个 skill」）
 - 内容录入：`content-model` · `content-category` · `content-application-case` · `content-resources` · `seo-copy`
 - 质量与多语言：`validate-fix` · `add-locale`
-- 项目扩展：`add-app`（新增独立项目/app，手工建 `apps/<id>/` 并登记 registry / CI 矩阵 / release 选项，页面代码各 app 自有、可自由设计；须一并生成该 app 的 `.codebuddy/settings.json` 护栏）· `add-industry`（换一个 app 的行业 preset/垂直站，框架代码不动）
+- 项目扩展：`add-app`（新增独立项目/app，手工建 `apps/<id>/` 并登记 registry / CI 矩阵，页面代码各 app 自有、可自由设计；须一并生成该 app 的 `.codebuddy/settings.json` 护栏）· `add-industry`（换一个 app 的行业 preset/垂直站，框架代码不动）
 - 运维：`deploy-ops`
 - 文档同步：`doc-sync`
 

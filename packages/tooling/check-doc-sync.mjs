@@ -11,9 +11,7 @@
  *  7. 禁用 token 回潮（已删除的入口/已迁移的文件形态不得重现）
  *  8. ci.yml 的 matrix.app 与 app-registry 的 appIds() 不一致（新增/移除 app 漏改 CI）
  *  9. wrangler.toml 的 [vars] 声明了 Secret 同名键（同名 var 会替换并删除线上 Secret）
- * 10. release.yml 的 workflow_dispatch app 选项与 app-registry 的 appIds() 不一致
- * 11. release.yml 的默认 app 与 app-registry 的默认 app（defaultAppId()）不一致
- * 12. 生产验收清单 §6 回潮旧品牌/邮箱/电话/地址/迁移状态：该节只列路径与字段，值以 app config 为准
+ * 12. 生产验收清单 §0 回潮旧品牌/邮箱/电话/地址/迁移状态：该节只列路径与字段，值以 app config 为准
  * 13. ops/migrations/*.sql 的新增迁移未在 setup 脚本与 Cloudflare 运维 README 登记（新库初始化漏迁移）
  * 14. 当前文档把已废弃的 notify_failed 当作询盘业务状态（历史 migration 文件不在 docFiles，天然豁免）
  * 15. 核心文档的 markdown 相对链接指向不存在的文件（防 X01 类已删文档死链回归）
@@ -29,12 +27,12 @@ import { DOC_BANNED_TOKENS } from './shared/deprecations.ts';
 import { cliAppContext } from './shared/app-context.mjs';
 import { findSecretVarConflicts } from './shared/secrets-hygiene.mjs';
 import {
-  findMatrixAppLine, findReleaseAppOptionsLine, findDefaultAppLine,
+  findMatrixAppLine,
 } from './shared/doc-sync-checks.mjs';
 
 // app 清单事实源；check 8 用它校对 ci.yml 的矩阵镜像。
 // 顶层 await 写法与 check-skills.mjs 一致（Node 24 类型擦除）。
-const { appIds, defaultAppId } = await import('@astro-framework/core/app-registry');
+const { appIds } = await import('@astro-framework/core/app-registry');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // 文档对账是全局的；其中指向「当前 app 源码」的检查用默认 app 的目录（industry）。
@@ -218,39 +216,7 @@ for (const rel of wranglerFiles) {
   }
 }
 
-// 10) release.yml 的 app 选项也是 app 清单的镜像：新 app 漏登记则无法过发布闸门。
-const releaseRel = '.github/workflows/release.yml';
-const releaseLines = existsSync(path.join(root, releaseRel)) ? numberedLines(releaseRel) : [];
-if (!releaseLines.length) {
-  report(releaseRel, 0, 'release workflow 不存在，无法校验 app 选项');
-} else {
-  const found = findReleaseAppOptionsLine(releaseLines);
-  if (!found) {
-    report(releaseRel, 0, '找不到 workflow_dispatch 的 app options 数组；格式变更后需同步本守卫');
-  } else {
-    const idx = found.idx;
-    const actual = new Set(found.ids);
-    const expected = new Set(registeredIds);
-    const missing = [...expected].filter((id) => !actual.has(id));
-    const extra = [...actual].filter((id) => !expected.has(id));
-    if (missing.length || extra.length) {
-      const parts = [];
-      if (missing.length) parts.push(`缺少 [${missing.join(', ')}]`);
-      if (extra.length) parts.push(`多余 [${extra.join(', ')}]`);
-      report(releaseRel, idx + 1, `release app 选项与 appIds() 不一致：${parts.join('；')}`);
-    }
-  }
-}
-
-// 11) release.yml 的默认 app 必须与 app-registry 的默认 app 一致。
-const registryDefault = defaultAppId();
-const defaultFound = findDefaultAppLine(releaseLines);
-if (!defaultFound) {
-  report(releaseRel, 0, 'release workflow 缺少 workflow_dispatch 的 app default');
-} else if (defaultFound.value !== registryDefault) {
-  report(releaseRel, 0, `release 默认 app「default: ${defaultFound.value}」与注册表默认「${registryDefault}」不一致`);
-}
-
+// 12) 生产验收清单 §6 回潮旧品牌/邮箱/电话/地址/迁移状态：该节只列路径与字段，值以 app config 为准。
 //     也不写「仍需执行迁移」这类会过期的状态（迁移是否已做须以目标库实测为准）。
 //     这些 token 在模板占位符 / vertical.json 检测正则 / 测试夹具中是合法存在，
 //     故只扫 production-acceptance.md，不做全局禁用。

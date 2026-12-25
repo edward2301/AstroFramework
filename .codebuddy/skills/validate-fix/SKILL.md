@@ -53,8 +53,6 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 | `[链接检查] 站内链接目标不存在` | 修链接；仅计划内页面才登记 `PENDING_ROUTES` |
 | `[链接检查] 缺少语言版本` | 补页面/译文；仅确属单语言才登记 `SINGLE_LOCALE_ROUTES` |
 | `[文档对账] ... CI 矩阵 app 项与 appIds() 不一致` | 同步 `.github/workflows/ci.yml` 的 `app` 矩阵（按 `add-app`），不要删校验 |
-| `[文档对账] ... release app 选项与 appIds() 不一致` | 同步 `.github/workflows/release.yml` 的 `app` 选项（按 `add-app`），不要删校验 |
-| `[文档对账] ... release 默认 app 与注册表默认不一致` | 同步 `.github/workflows/release.yml` 的 `default`（取 `defaultAppId()`），不要删校验 |
 | `[文档对账] ... 共享骨架文件缺失` | 改模板后重新生成 app（`add-app`）或补齐该共享文件 |
 | `[文档对账] ... [vars] 不得声明 Secret 同名键` | 从 `apps/<id>/wrangler.toml` 的 `[vars]` 删除敏感键，改由 Pages Secrets + `.dev.vars` 管理 |
 | `[seo] apps/<id>/astro.config.mjs 未配置 site` / 域名守卫 | `deploy-ops`（改 `apps/<id>/astro.config.mjs` 的 `site`） |

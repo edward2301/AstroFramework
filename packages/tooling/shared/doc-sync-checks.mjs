@@ -45,7 +45,7 @@ export function findMatrixAppLine(lines) {
   return null;
 }
 
-/** 只在 release.yml 的 `workflow_dispatch.inputs.app` 区块内找单行 `options: [...]`。 */
+/** 在 `workflow_dispatch.inputs.app` 区块内找单行 `options: [...]`（通用解析工具）。 */
 export function findReleaseAppOptionsLine(lines) {
   const wdIdx = lines.findIndex((line) => /^\s*workflow_dispatch:\s*$/.test(line));
   if (wdIdx < 0) return null;
