@@ -28,7 +28,7 @@
 
 ### Pages 项目与 Git 集成
 
-生产发版走 **Git 集成**：push 到 `main` 后 Cloudflare 云端 build + deploy。`main` 有服务端分支保护（PR + 必需检查 + 审批），`.github/workflows/release.yml` 是发布前严格闸门（手动 `workflow_dispatch`，必须从 `main` ref 触发，记录 `GATE_SHA`，不直接部署）；本地 `npm run deploy` 仅在无 Git 集成时备用。
+生产发版走 **Git 集成**：PR 通过必需检查与分支保护后合并，push 到 `main` 后 Cloudflare 云端 build + deploy；本地 `npm run deploy` 仅在无 Git 集成时备用。
 
 每个 app 一个 Pages 项目：
 
@@ -54,8 +54,8 @@ Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置�
 **发布步骤**：
 
 1. 本地 `npm run build` 通过；CI（`npm run test:all`、构建、smoke、布局检查）全绿。
-2. 从 `main` ref 手动触发 `release.yml`，核对日志 `GATE_SHA` 与当前 main 一致，按 `docs/production-acceptance.md` 完成人工验收。
-3. push / 合并到 `main`，由 Cloudflare Pages Git 集成自动部署；核对部署 commit SHA 与 `GATE_SHA` 一致。
+2. 按 `docs/production-acceptance.md` 完成人工验收。
+3. push / 合并到 `main`，由 Cloudflare Pages Git 集成自动部署；核对部署 commit SHA 与预期发布 SHA 一致。
 
 本地备用路径：`npm run deploy -- --app <id>`（构建后 `wrangler pages deploy`）；不替代 Git 集成。
 
@@ -134,7 +134,7 @@ npx wrangler d1 execute <DB> --remote --config apps/<id>/wrangler.toml --command
 
 替换后按 smoke 清单逐条实测；`REQUIRE_REAL_DOMAIN=1` 时占位域名或占位内容会阻断构建。`noindex` 不强制改 `false`，开放索引时改 `site.json` 并用 `REQUIRE_NOINDEX_FALSE=1` 过闸。
 
-**发布闸门**：`REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>`、`SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`、`npm run check:secrets -- --app <id>`；手动触发 `release.yml` 并记录 `GATE_SHA`。（命令见 `docs/上手指南.md` §2.2，质量门见 §8。）
+**发布前检查（按需手动执行）**：`REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>`、`SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`、`npm run check:secrets -- --app <id>`。（命令见 `docs/上手指南.md` §2.2，质量门见 §8。）
 
 ## 6. 常见运维命令
 

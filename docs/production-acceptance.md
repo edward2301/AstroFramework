@@ -4,12 +4,12 @@
 
 ## 0. 发布入口
 
-- [ ] 合并/push 前从 `main` ref 手动触发 `.github/workflows/release.yml`（`workflow_dispatch`，非 main 首步失败）；输入目标 app 与真实 `site_url`，严格闸门任一步失败不得发布。
-- [ ] 记录 Actions run 链接与日志里的 `GATE_SHA`；push 前核对 main 当前 SHA 与该 SHA 一致，前进则重跑。
-- [ ] 合并后核对 Cloudflare Pages 部署的 commit SHA 与 `GATE_SHA` 一致；三者不一致则停止发布并排查。
-- [ ] 完成下方人工验收；CI 绿只是工程门禁，不代表可上线。发布模型：push `main` → Pages Git 集成自动 build + deploy；`release.yml` 不直接部署。
+- [ ] 确认 PR 必需检查通过（`global-checks` / `checks (industry)` / `checks (beauty)`）并满足分支保护后合并到 `main`；合并后由 Cloudflare Pages Git 集成自动 build + deploy。
+- [ ] 需要生产 Secrets 核验时运行 `npm run check:secrets -- --app <id>`；需要严格构建时运行 `REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>` 与 `SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`。
+- [ ] 合并后核对 Cloudflare Pages 部署的 commit SHA 与预期发布 SHA 一致。
+- [ ] 完成下方人工验收；CI 绿只是工程门禁，不代表可上线。
 
-> **分支保护核验（2026-12-25）**：`main` 的必需检查为 `global-checks` / `checks (industry)` / `checks (beauty)`，`strict=true`、`enforce_admins=true`、`required_approving_review_count=1`，禁止强推与删除分支。管理员账号（`viewerPermission=ADMIN`）创建临时 PR 实测为 `REVIEW_REQUIRED` / `BLOCKED`，无法绕过人工审批；测试 PR 已关闭，临时分支已删除。
+> **分支保护核验（2026-12-25）**：`main` 的必需检查为 `global-checks` / `checks (industry)` / `checks (beauty)`，`strict=true`、`enforce_admins=true`、`required_approving_review_count=0`（单人仓库不强制人工审批；如需外部审批须先添加第二个 collaborator），禁止强推与删除分支。
 
 ## 1. 域名、页面与 SEO
 

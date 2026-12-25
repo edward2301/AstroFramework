@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 生产 Secrets 核验（Release Gate 强制项）。
+ * 生产 Secrets 核验（发布前检查）。
  *
  * 只读取 Pages 项目的 Secret **名称**，不读取值、不写入任何内容：
  * `wrangler pages secret list` 的输出里值始终是 "Value Encrypted"。
@@ -8,7 +8,7 @@
  * 是否匹配、邮件配置是否有效）仍由 docs/production-acceptance.md 的真实 E2E 人工核验，本脚本不冒充那一步。
  *
  * 用法：npm run check:secrets [-- --app <id>]
- * 前置：GitHub Actions Secrets 配置 CLOUDFLARE_API_TOKEN（必要时 CLOUDFLARE_ACCOUNT_ID）。
+ * 前置：本地环境提供 CLOUDFLARE_API_TOKEN（必要时 CLOUDFLARE_ACCOUNT_ID）。
  */
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -43,7 +43,7 @@ export function main() {
   const { id, pagesProject } = ctx.app;
 
   if (!process.env.CLOUDFLARE_API_TOKEN) {
-    console.error('[check:secrets] 缺少 CLOUDFLARE_API_TOKEN：需在 GitHub Actions Secrets 配置后，发布闸门才能核验生产 Secrets');
+    console.error('[check:secrets] 缺少 CLOUDFLARE_API_TOKEN：需先设置环境变量后才能核验生产 Secrets');
     process.exit(1);
   }
 

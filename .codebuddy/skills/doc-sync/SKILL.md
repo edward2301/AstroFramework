@@ -114,7 +114,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 校验规则/脚本节号 | `packages/tooling/*.mjs`；指南 §8；设计 §8.4 职责表；`validate-fix` 报错表 | owner + 索引 |
 | UI token/组件/断点 | `tokens.css`/`global.css`；`ui-component`；设计 §8.2 分组；指南 §5 | 取舍 + 步骤 |
 | 部署/Cloudflare/D1 | 部署 README；README 部署节；各 app 的 `apps/<id>/wrangler.toml`；`_headers`/`_redirects` | 运维命令 |
-| app 注册表 / app 模型 | `@astro-framework/core/app-registry`（Phase 1 落地）；设计 §1.2；`add-app` skill；`.github/workflows/ci.yml`（`app` 矩阵）与 `.github/workflows/release.yml`（`app` 选项）均 = `appIds()` | owner + 指针 + 镜像 |
+| app 注册表 / app 模型 | `@astro-framework/core/app-registry`（Phase 1 落地）；设计 §1.2；`add-app` skill；`.github/workflows/ci.yml`（`app` 矩阵）= `appIds()` | owner + 指针 + 镜像 |
 | 依赖/Node/Vitest | `package.json`/`engines`、`packages/tests/vitest.config.ts`；文档只写文件指针 | 指针，不写值 |
 | 新技能/规则 | 新 `SKILL.md` / `rules/*.md`、CODEBUDDY 索引（skill 移交章节归 `framework-arch`） | 流程 + 索引 |
 | 架构决策/决策树/硬编码偏离 | `framework-arch` + 对应 skill 移交 | 路由 + 指针 |

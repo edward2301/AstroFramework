@@ -8,7 +8,7 @@ const REPO = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
  * 通用 app 骨架断言：每个已登记 app 都必须具备最小可构建结构。
- * app 清单与配置一致性由 check-doc-sync #8/#10/#11 统一校验，这里只保留独有覆盖。
+ * app 清单与配置一致性由 check-doc-sync #8 统一校验，这里只保留独有覆盖。
  */
 describe('app 骨架（遍历所有已登记 app）', () => {
   it('appIds 与 APPS 一致且非空', () => {

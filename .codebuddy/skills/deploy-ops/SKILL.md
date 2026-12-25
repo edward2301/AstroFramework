@@ -20,7 +20,7 @@ description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检�
 - Pages/D1/询盘：各 app 的 `apps/<id>/wrangler.toml`、`ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md`；app 清单见 `app-registry`。
 - 路由与缓存：`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
 - 构建守卫：`packages/tooling/build-guard.mjs`。
-- CI：`.github/workflows/ci.yml`（`global-checks` + app 矩阵，PR 合并门禁）；发布前须过阻断式 `.github/workflows/release.yml`（`workflow_dispatch`，严格闸门；`noindex` 不在闸门强制，当前站点保持 true、sitemap 断言按状态判断），再 push 到 `main` 由 Pages Git 集成自动部署（闸门不直接部署）。
+- CI：`.github/workflows/ci.yml`（`global-checks` + app 矩阵，PR 合并门禁）；合并/推送 `main` 后由 Pages Git 集成自动部署，CI 不直接部署。
 - robots：`apps/<id>/src/pages/robots.txt.ts`。
 - 组织与占位：`apps/<id>/content/config/organization.json`、`apps/<id>/content/config/site.json`、`apps/<id>/public/logo.png`、`apps/<id>/public/og-default.webp`。
 
@@ -29,7 +29,7 @@ description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检�
 2. 质量门：按指南 §8 执行。`npm run build` 只含 check + 构建守卫，不含 Vitest，别把 test 省掉。
 3. 构建：`npm run build`；确认 `dist/` 有分语言 404、`sitemap-index.xml`、`robots.txt`。
 4. 预览：默认用本地 `npm run dev` / `npm run preview` 验收，**暂不采用 Cloudflare Pages 云端预览部署**；云端预览仅作备用且复用生产 D1（见 `ops/deploy/cloudflare/README.md` §2.2）。
-5. 生产：常规走 push `main` + Pages Git 集成自动部署；发布前先过 `release.yml` 并完成验收。`npm run deploy` 仅作无 Git 集成时的本地备用路径。
+5. 生产：PR 通过 CI 与分支保护后合并 `main`，由 Pages Git 集成自动部署；发布前按 `docs/production-acceptance.md` 完成人工验收。`npm run deploy` 仅作无 Git 集成时的本地备用路径。
 6. D1：按 `ops/deploy/cloudflare/d1.md`；先 `--local` 演练，远程写入前 `d1 export` 备份，再 `--remote` 执行。每 app 只有一份 D1，不设 staging / preview 库，临时远程演练库用完即删。
 7. 烟测：按 `ops/deploy/cloudflare/README.md` §3 的 curl 清单检查 404、301、尾斜杠、正常页、中文 404、询盘 400 与 D1 绑定。
 8. 回滚：Pages 在控制台/`wrangler pages deployment list` 回滚；D1 不会随 Pages 回滚，数据要单独恢复。

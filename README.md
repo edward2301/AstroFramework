@@ -36,7 +36,7 @@ B2B 多行业出口品牌站脚手架（当前实例：工业品 `industry`、�
 
 - 产物托管在 Cloudflare Pages：缓存头、404 直访与旧链接 301 由各 app 的 `public/_headers` / `public/_redirects` 随产物发布；询盘数据存每个 app 自己的 D1，静态页面不连库。
 - 线上凭证走 Cloudflare Pages Secrets（键集合见 `packages/inquiry/runtime-config.json`，用途与轮换见 `ops/deploy/cloudflare/inquiry.md`）；生产 Secret 缺失时询盘 API fail-closed 返回 503。运行期 Secrets 不写 `wrangler.toml` 的 `[vars]` 同名键。
-- 生产发布走 **Git 集成**：push `main` 后 Cloudflare 自动 build + deploy；`release.yml` 只是发布前手动闸门，不直接部署。验收按 `docs/production-acceptance.md`。
+- 生产发布走 **Git 集成**：PR 过 CI 并合并到 `main` 后 Cloudflare 自动 build + deploy；发布前按 `docs/production-acceptance.md` 完成验收。
 
 ## 环境与命令
 
