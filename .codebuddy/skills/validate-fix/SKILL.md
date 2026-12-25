@@ -20,7 +20,7 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 - 链接检查：`packages/tooling/check-links.mjs`（`PENDING_ROUTES`、`SINGLE_LOCALE_ROUTES`）。
 - 型号旧路径 301：`packages/tooling/model-redirects.mjs`、`packages/tooling/check-redirects.mjs`。
 - 命令：`package.json` 的 `validate`、`check`、`test`、`build`、`check-links`、`check:redirects`、`check:css`、`check:docs`。
-- 排查手册：`docs/上手指南.md` §10。
+- 排查手册：`docs/上手指南.md` §9。
 
 ## 步骤
 1. 原样复现失败命令，记录完整命令与第一条错误；不要先猜。
@@ -35,7 +35,7 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 | 错误 / 现象 | 去这里 |
 |---|---|
 | `Node.js vX is not supported by Astro` | `nvm use`（版本见 `.nvmrc`），不是代码问题 |
-| 构建收尾打印 `Assertion failed: ... src\win\async.c` 且退出码 0 | 非代码问题：Node 24 Windows libuv 退出噪音，判定与处置见指南 §10；退出码非 0 或守卫日志缺失才按对应条目排查 |
+| 构建收尾打印 `Assertion failed: ... src\win\async.c` 且退出码 0 | 非代码问题：Node 24 Windows libuv 退出噪音，判定与处置见指南 §9；退出码非 0 或守卫日志缺失才按对应条目排查 |
 | `标题与 ... 重复` / `缺少 seoTitle/seoDescription` / 填充桩 / 占位词 | `seo-copy` |
 | `对比表列 ... 在 specs 中缺少对应参数 id` | `content-category` + `content-model` |
 | `缺少中文译文` / `译文缺少字段` | 对应 `content-*`；新语言用 `add-locale` |
@@ -87,7 +87,7 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 
 ## 验证
 - 原失败命令通过。
-- 全量质量门（见指南 §2.2）通过。
+- 全量质量门（见指南 §8）通过。
 - 涉及产物链接时，`npm run build` 与 `npm run check-links` 通过。
 - `git diff --stat` 只包含预期文件；没有 `dist/` 改动。
 - 写后回读被改文件，确认没有引入重复键、缺语言或断链。

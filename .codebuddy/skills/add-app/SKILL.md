@@ -18,16 +18,16 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 ## 事实源
 - app 注册表：`@astro-framework/core/app-registry`（`AppDef` 字段：id / packageName / dir / srcDir / publicDir / functionsDir / contentDir / industryConfig / wranglerConfig / pagesProject / distDir / default）。新 app 必须在此登记；`pagesProject` / `distDir` / `wranglerConfig` 全仓唯一。
 - 路径助手：`getAppContext()`（tooling 统一入口）；脚本分发 `run.mjs`（`--app <id>` / `--all`）。
-- 每 app 配置：`apps/<id>/wrangler.toml`（`pages_build_output_dir = "dist"`；D1 只有一份，本地与 Pages 部署共用同一绑定；运行期 Secrets 只走 Pages Secrets + `.dev.vars`，**不得有 `[vars]` 同名键**，见 `check-doc-sync` 检查 #9）、`apps/<id>/astro.config.mjs`（`site` 域名唯一来源；静态 import `./src/lib/seo/lastmod.ts` 与 `./src/data/industry.config.ts`）、`apps/<id>/src/data/config/load.ts`（静态 import 该 app 行业 JSON，禁止按 host/env 选）。
+- 每 app 配置：`apps/<id>/wrangler.toml`（`pages_build_output_dir = "dist"`；D1 只有一份，不设独立 staging / preview 库；本地用 `--local` 隔离，Pages 预览与生产共用同一远程绑定；运行期 Secrets 只走 Pages Secrets + `.dev.vars`，**不得有 `[vars]` 同名键**，见 `check-doc-sync` 的 Secrets 绑定卫生检查）、`apps/<id>/astro.config.mjs`（`site` 域名唯一来源；静态 import `./src/lib/seo/lastmod.ts` 与 `./src/data/industry.config.ts`）、`apps/<id>/src/data/config/load.ts`（静态 import 该 app 行业 JSON，禁止按 host/env 选）。
 - 每 app 内容：`apps/<id>/content/{data,pages,config,dict}`（schema 复用 `packages/content/schema.ts` 的 `createSchema(..., { contentRoot })`）。
 - 每 app Functions 与路由规则：`apps/<id>/functions/`、`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
-- 每 app 运营护栏：`apps/<id>/.codebuddy/settings.json`（整仓可读、脚手架/其它 app 不可写、7 个管理员技能隐藏）。边界规则的事实源在 `docs/共享代码边界.md` §3，操作见 `docs/上手指南.md` §2.2.1；新增 app 必须生成这份文件，否则运营在该目录启动时无任何护栏。hook 脚本的 app 清单来自 `app-registry`，无需改脚本。
+- 每 app 运营护栏：`apps/<id>/.codebuddy/settings.json`（整仓可读、脚手架/其它 app 不可写、7 个管理员技能隐藏）。边界规则的事实源在 `docs/开发框架设计.md` §9.4，操作见 `docs/上手指南.md` §2.2.1；新增 app 必须生成这份文件，否则运营在该目录启动时无任何护栏。hook 脚本的 app 清单来自 `app-registry`，无需改脚本。
 - 部署约定：Root directory = `apps/<id>/`；install 在仓库根跑（唯一 lockfile 在根）。多个 Pages 项目共用同一 Git 仓库时，Build watch paths 的 include 为自身 `apps/<id>/*` + `packages/*` + 根级 `package.json` / `package-lock.json` / `.nvmrc` / `.node-version`，exclude 为另一个 app 的 `apps/<id>/*`；`*` 可跨目录匹配，不用 `**`。每仓库最多 5 个 Pages 项目。详见 `ops/deploy/cloudflare/README.md`。
 
 ## 步骤
 
 **动手前一次性确认：**
-1. 新 app 的 `id`（英文短名，避开已登记的 `industry` / `beauty`）、域名、行业 preset、是否独立 D1。
+1. 新 app 的 `id`（英文短名，避开已登记的 `industry` / `beauty`）、域名、行业 preset；D1 固定为每 app 独立一份，不设独立 staging / preview 库。
 2. 逐个列出将写入 `apps/<id>/` 的路径清单并获得确认（用户资产规则）。
 3. 确认 `app-registry` 中 `pagesProject` / `distDir` / `wranglerConfig` 不与既有 app 冲突。
 
@@ -43,7 +43,7 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 ## 不变量
 - 一个 app 的一次部署只有一个 `INDUSTRY` + 一套语言 + 一个 origin；禁止运行时按 host/env 选 app 或行业。
 - `app-registry` 是 app 事实源；tooling / 根脚本 / CI 一律经 `getAppContext()`，不得在脚本里散落 `apps/industry` 或 `apps/<id>` 硬编码。
-- 每 app 独立 D1 / Secrets / 内容树；共享底座 `packages/*` 不夹带任何 app 的内容或页面设计。
+- 每 app 独立 D1 / Secrets / 内容树；每 app 只有一份 D1，不设独立 staging / preview 库；本地用 `--local` 隔离，Pages 预览与生产共用该远程绑定；共享底座 `packages/*` 不夹带任何 app 的内容或页面设计。
 - app 的 `pagesProject` / `distDir` / `wranglerConfig` 全仓唯一；每仓库最多 5 个 Pages 项目。
 - 新增 workspace 后 `package-lock.json` 必须同步；`npm ci --dry-run` 通过才算完成。
 - 不移动既有 `apps/<id>/content/**` 用户资产；跨 app 迁移另立变更并逐路径确认。

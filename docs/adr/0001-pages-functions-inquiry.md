@@ -42,9 +42,9 @@
 ## 后续演进（2026-12）
 
 - 通知通道由「供应商无关的通用 webhook」迁移到 **Cloudflare Email Sending REST API**
-  （Pages Functions 无 `send_email` binding）；实现与云端配置见 `ops/deploy/cloudflare/README.md` §9。
+  （Pages Functions 无 `send_email` binding）；实现与云端配置见 `ops/deploy/cloudflare/inquiry.md`。
   本文上文提到的「邮件供应商 API key」即指今天的 Email Sending API Token。
 - 上文「Turnstile keys / API key 仍为占位值」是**当时的历史状态**：现已在 Cloudflare 配置真实值并验证
-  （见 `docs/runbooks/email-sending-setup.md`）；占位/测试值仅保留在示例内容模板 `templates/`，各 app 自行录入真实值。
+  （见 `ops/deploy/cloudflare/inquiry.md`）；占位/测试值仅保留在示例内容模板 `templates/`，各 app 自行录入真实值。
 - Turnstile secret 缺失由「跳过验证」改为 **503 fail-closed**，本地联调须显式设 `TURNSTILE_DEV_BYPASS=1`。
 - D1 结构由三份迁移合并为单一 `ops/migrations/0001_create_inquiries.sql`（`CREATE ... IF NOT EXISTS`，可安全重跑）。
