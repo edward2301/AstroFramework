@@ -21,7 +21,7 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 - 每 app 配置：`apps/<id>/wrangler.toml`（`pages_build_output_dir = "dist"`；D1 只有一份，不设独立 staging / preview 库；本地用 `--local` 隔离，Pages 预览与生产共用同一远程绑定；运行期 Secrets 只走 Pages Secrets + `.dev.vars`，**不得有 `[vars]` 同名键**，见 `check-doc-sync` 的 Secrets 绑定卫生检查）、`apps/<id>/astro.config.mjs`（`site` 域名唯一来源；静态 import `./src/lib/seo/lastmod.ts` 与 `./src/data/industry.config.ts`）、`apps/<id>/src/data/config/load.ts`（静态 import 该 app 行业 JSON，禁止按 host/env 选）。
 - 每 app 内容：`apps/<id>/content/{data,pages,config,dict}`（schema 复用 `packages/content/schema.ts` 的 `createSchema(..., { contentRoot })`）。
 - 每 app Functions 与路由规则：`apps/<id>/functions/`、`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
-- 每 app 运营护栏：`apps/<id>/.codebuddy/settings.json`（整仓可读、脚手架/其它 app 不可写、7 个管理员技能隐藏）。边界规则的事实源在 `docs/开发框架设计.md` §9.4，操作见 `docs/上手指南.md` §2.2.1；新增 app 必须生成这份文件，否则运营在该目录启动时无任何护栏。hook 脚本的 app 清单来自 `app-registry`，无需改脚本。
+- 每 app 运营护栏：`apps/<id>/.codebuddy/settings.json`（整仓可读、脚手架/其它 app 不可写、管理员技能隐藏，清单见 `skillOverrides`）。边界规则的事实源在 `docs/开发框架设计.md` §9.4，操作见 `docs/上手指南.md` §2.2.1；新增 app 必须生成这份文件，否则运营在该目录启动时无任何护栏。hook 脚本的 app 清单来自 `app-registry`，无需改脚本。
 - 部署约定：Root directory = `apps/<id>/`；install 在仓库根跑（唯一 lockfile 在根）。多个 Pages 项目共用同一 Git 仓库时，Build watch paths 的 include 为自身 `apps/<id>/*` + `packages/*` + 根级 `package.json` / `package-lock.json` / `.nvmrc` / `.node-version`，exclude 为另一个 app 的 `apps/<id>/*`；`*` 可跨目录匹配，不用 `**`。每仓库最多 5 个 Pages 项目。详见 `ops/deploy/cloudflare/README.md`。
 
 ## 步骤
@@ -51,14 +51,14 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 ## 验证
 ```sh
 npm ci --dry-run                # lockfile 与 package.json 一致（云端 gate）
-npm run check:docs              # 含 skill 自检
+npm run check:docs              # 文档对账 + skill 自检
 npm run lint
 npm run test:all
 npm run validate:all
 npm run check:all
 npm run build:all               # 产出多棵互不交叉的 dist
 ```
-退出标准：wrangler `[vars]` 无 Secret 同名键（check #9）；新 app 与既有 app 均全绿、各自 `dist` 无交叉；新 app 的 `.codebuddy/settings.json` 已生成、deny 的「其它 app」清单完整、`skillOverrides` 七个管理员技能齐全（`npm run test` 的 `app-settings-guard` 会校验两份既有 app 的一致性，新增后应同步扩展该测试或人工核对）。
+退出标准：wrangler `[vars]` 无 Secret 同名键（check #9）；新 app 与既有 app 均全绿、各自 `dist` 无交叉；新 app 的 `.codebuddy/settings.json` 已生成、deny 的「其它 app」清单完整、`skillOverrides` 的管理员技能清单与既有 app 一致（`npm run test` 的 `app-settings-guard` 以既有 app 的 settings 为准做一致性校验，新增后应同步扩展该测试或人工核对）。
 
 ## 移交
 - 换该 app 的行业 → `add-industry`

@@ -23,7 +23,7 @@
 3. **内容独立**：每 app 拥有自己的内容根（`apps/<id>/content/{data,pages,config,dict}`），`packages/content/schema.ts` 工厂化以 `contentRoot` 参数化。最初 `industry` 暂指向旧 `packages/content`；随后经逐路径确认，把 industry 内容迁入 `apps/industry/content/`，`packages/content/` 只保留共享 schema 工厂——两个 app 内容树至此完全对称独立（见本文末尾「后续决策」）。
 4. **D1 独立**：每 app 一份 D1（`binding` / `database_name` / `database_id` / Secrets 各自独立），隔离、生命周期独立。
 5. **Cloudflare 拓扑**：多 Pages 项目要求各项目 `name` 唯一、各自从自己的 Root 读 `wrangler.toml`。因此 **Root = `apps/<id>/`，每 app 一份 `wrangler.toml`**——**有意逆转「根 `wrangler.toml` 唯一事实源」的旧决定**；旧决定服务于单 app（Root=`/`），设计目标改变后不适用。
-6. **单一 app 注册表**：新增 `@astro-framework/core/app-registry`（`packages/core/src/app-registry.ts`）作为 app 事实源，tooling / 根脚本 / CI / app 配置统一经 `getAppContext()` 解析路径，不散落硬编码。新增 `add-app` skill 与 `add-industry` 分工：前者建 app，后者改单个 app 的行业。
+6. **单一 app 注册表**：新增 `@astro-framework/core/app-registry`（`packages/core/src/app-registry.ts`）作为 app 事实源，tooling / 根脚本 / app 配置统一经 `getAppContext()` 解析路径，不散落硬编码。新增 `add-app` skill 与 `add-industry` 分工：前者建 app，后者改单个 app 的行业。
 
 ## 理由
 
@@ -34,9 +34,9 @@
 
 ## 后果
 
-- 新增 `app-registry.ts` / `app-context.mjs` / `run.mjs` 与 `add-app` skill；`check-skills.mjs` 的 `EXPECTED` 由 16 改为 17。
+- 新增 `app-registry.ts` / `app-context.mjs` / `run.mjs` 与 `add-app` skill；`check-skills.mjs` 按目录枚举 skill（不再维护手写清单）。
 - tooling（build-guard、validate-content、check-*、model-redirects、deprecations）与大部分测试需去 `apps/industry` 硬编码、改走 `getAppContext()`。
-- 根脚本经 `run.mjs` 保持默认 `industry`，并新增 `*:all`；CI 改为按 `appIds()` 的 matrix。
+- 根脚本经 `run.mjs` 保持默认 `industry`，并新增 `*:all`（遍历 `appIds()`）；GitHub Actions CI 已于 2026-12-25 移除，工程检查改为推送前本地手动执行（`check:all` 仅类型检查，另有 `check:docs` / `check:architecture` / `lint` / `test:all` / `build`）。
 - 部署：每 app 一份 `apps/<id>/wrangler.toml`、Root=app 目录、install 在仓库根跑（依赖与唯一 lockfile 在根）。两个 Pages 项目共用同一 Git 仓库，需用 Build watch paths 区分触发：每项目 include 自身 `apps/<id>/*` + `packages/*` + 根级 `package.json` / `package-lock.json` / `.nvmrc` / `.node-version`，exclude 另一个 app 目录；官方通配符 `*` 已跨目录匹配，不用 `**`。于是 app 内改动只发对应站，共享底座 / 根依赖改动两站都发，纯文档改动都不发。每仓库最多 5 个 Pages 项目；空推送、3000+ 文件变更或 20+ commit 会绕过路径过滤。
 - 文档 / 规则 / skill 需同步更新「唯一 Astro 应用」「一套代码 = 一个独立站」等措辞。
 

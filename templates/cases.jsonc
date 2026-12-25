@@ -1,5 +1,5 @@
 // 客户案例填写模板 · 用法见 templates/README.md
-// ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+// ── 编辑验收 checklist（填完逐项核对；质量规则见 packages/tooling/validate-content.mjs，写作见 seo-copy）──
 //   [ ] background/requirements 写真实背景与要求，客户信息无公开许可则去标识化
 //   [ ] selection 写选型逻辑，不是产品堆砌
 //   [ ] config 每个 id 指向已发布型号

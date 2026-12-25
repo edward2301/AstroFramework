@@ -12,11 +12,11 @@
   → waitUntil 调 Cloudflare Email Sending
 ```
 
-实现位于 `packages/inquiry/src/handler.ts`；两个 app 的 Functions 入口只 re-export 它。数据库写入成功即返回；邮件失败只更新 `notification_status`（缺配置为 `config_missing`），线索不丢。应用层用 60 秒 / 4 次的邮箱 HMAC 限流与 5 分钟去重；外部调用统一 5 秒超时，邮件对 409 / 429 重试一次。
+实现位于 `packages/inquiry/src/handler.ts`；各 app 的 Functions 入口只 re-export 它。数据库写入成功即返回；邮件失败只更新 `notification_status`（缺配置为 `config_missing`），线索不丢。应用层用 60 秒 / 4 次的邮箱 HMAC 限流与 5 分钟去重；外部调用统一 5 秒超时，邮件对 409 / 429 重试一次（常量与重试策略以 `handler.ts` 头部为准）。
 
 ## 2. 运行期 Secrets
 
-键集合唯一来源是 `packages/inquiry/runtime-config.json`；发布闸门 `check:secrets` 只核验名称，不读取值。
+键集合唯一来源是 `packages/inquiry/runtime-config.json`；手动发布检查 `npm run check:secrets -- --app <id>` 只核验名称，不读取值。
 
 | 名称 | 用途 |
 |---|---|
@@ -29,7 +29,7 @@
 | `MAIL_FROM` | 发件地址（显示用，需已 onboard 的域名） |
 | `MAIL_TO` | 通知收件邮箱（Free 档须为已验证目标地址） |
 
-公开的 `PUBLIC_TURNSTILE_SITE_KEY` 是**构建期变量**，不是 Secret；发布构建与 Cloudflare Pages 构建缺失时会被 `build-guard` 阻断。Turnstile 的 site key 与 secret 必须来自同一 widget 并配套：只配 secret 不配 site key 时服务端返回 400；只配 site key 不配 secret 时返回 503。
+公开的 `PUBLIC_TURNSTILE_SITE_KEY` 是**构建期变量**，不是 Secret；Cloudflare Pages 构建（`CF_PAGES=1`）或显式 `REQUIRE_INQUIRY_READY=1` 的构建缺失时会被 `build-guard` 阻断。Turnstile 的 site key 与 secret 必须来自同一 widget 并配套：只配 secret 不配 site key 时服务端返回 400；只配 site key 不配 secret 时返回 503。
 
 Secrets / 构建变量变更后必须重新部署（Git 集成 push `main` 或 Pages 控制台「重试部署」）；构建期变量改动需要重新 build，运行期 Secret 改动需要重新部署。
 
@@ -77,7 +77,7 @@ Authorization: Bearer {CF_EMAIL_TOKEN}
 ```
 
 - 成功 = HTTP 200 且响应 `success === true`；**200 仅表示受理，不代表送达**，须查收件箱与 Email Sending Activity log。
-- 409 / 429（含 10206 / 10004）短暂等待后重试一次；401 / 403（含 10208 收件地址未验证）、网络失败等直接写 `notification_status='failed'` 与 `notification_error`，不重试。
+- 409 / 429（含 10206 / 10004）短暂等待后重试一次；401 / 403（含 10208 收件地址未验证）、网络失败等直接写 `notification_status='failed'` 与 `notification_error`（失败原因记为 `HTTP <status> / code <code>` 或网络/超时原因），不重试。
 - 故障处理：
   - `10208`：核对 `MAIL_TO` 是否逐个字符等于已验证目标地址。
   - `10204`：发信域名 onboarding 未完成。

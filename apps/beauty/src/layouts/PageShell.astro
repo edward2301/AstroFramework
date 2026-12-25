@@ -4,7 +4,7 @@
  *
  * 为什么需要它：每个版式一个路由文件，各自只 import 本版式的 Body。
  * Astro 会把「页面模块 import 到的组件」的样式打进该页的 CSS——一个入口 import
- * 全部 Body 就等于让每页下载全站样式（曾达 51.8 KB，404 因独立路由只吃 21.9 KB）。
+ * 全部 Body 就等于让每页下载全站样式合集。
  * 外壳只负责 head 与布局，不 import 任何 Body。
  */
 import BaseLayout from './BaseLayout.astro';

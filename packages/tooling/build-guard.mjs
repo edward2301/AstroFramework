@@ -1,14 +1,14 @@
 /**
  * Astro 构建守卫。
  *
- * 目的：让 `astro build` 本身也经过内容体检、分语言 404 产物补齐与站内链接检查，
- * 而不是只在 `npm run build` 这一条路径上串联脚本。
+ * 目的：让 `astro build` 本身也经过域名/占位/询盘构建变量守卫、内容体检、文档对账、
+ * 分语言 404 产物补齐、站内链接与样式完整性检查，而不是只在 `npm run build` 这一条路径上串联脚本。
  *
- * - build:start：域名守卫 + validate-content.mjs + check-doc-sync.mjs，任一错误即抛出并中断构建
- * - build:done ：把 <前缀>/404/index.html 复制成 <前缀>/404.html（Cloudflare Pages 约定），
- *               再扫描 dist 中的站内链接，未登记的路由缺口直接失败
+ * - build:start：域名/占位/询盘构建变量守卫 + validate-content.mjs + check-doc-sync.mjs（+ 可选 noindex 闸门），任一错误即抛出并中断构建
+ * - build:done ：把 <前缀>/404/index.html 复制成 <前缀>/404.html（Cloudflare Pages 约定）、写型号旧路径 301、
+ *               扫描 dist 中的站内链接与组件样式完整性，未登记的路由缺口直接失败
  *
- * 复制放在这里而不是部署脚本里：无论是本地 `npm run deploy`、CI，
+ * 复制放在这里而不是部署脚本里：无论是本地 `npm run deploy`，
  * 还是 Cloudflare Pages 连接 Git 后执行 `npm run build`，产出的 dist/ 都可直接部署。
  */
 import { execFileSync } from 'node:child_process';

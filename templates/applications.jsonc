@@ -1,5 +1,5 @@
 // 应用方向填写模板 · 用法见 templates/README.md
-// ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+// ── 编辑验收 checklist（填完逐项核对；质量规则见 packages/tooling/validate-content.mjs，写作见 seo-copy）──
 //   [ ] condition 先描述工况与约束，不空泛
 //   [ ] criteria 给判断依据，与推荐型号的适用范围一致
 //   [ ] recommended 每个 id 指向已发布型号、数量在配置区间内
@@ -20,7 +20,7 @@
   "condition": "<描述适用工况>",
   // [必填][双语] 至少 1 项，选型判据
   "criteria": ["<判据 1>", "<判据 2>"],
-  // [必填] 2–5 个已发布型号 id（不是型号 code 或显示名）
+  // [必填] 已发布型号 id 数组，数量区间见 vertical.json 的 schema.application.recommended（不是型号 code 或显示名）
   "recommended": ["<a1>", "<a2>"],
   // [默认] [] [易漏] 注意事项；无则整个「注意事项」区块消失
   "cautions": [],

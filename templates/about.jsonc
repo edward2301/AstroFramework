@@ -1,5 +1,5 @@
 // 关于页模板（单例）· 用法见 templates/README.md
-// 只对应一个文件 apps/industry/content/data/about/about.json，不要建第二个 about 文件
+// 只对应一个文件 apps/<id>/content/data/about/about.json，不要建第二个 about 文件
 // 复制后删除所有独占一行的 // 注释行，替换 <...>
 
 {
@@ -9,16 +9,16 @@
   "responseValue": "<1>",
   // [必填][双语] 响应承诺标签，如 "working day reply" / "个工作日回复"
   "responseLabel": "<working day reply>",
-  // [必填][双语] 至少 2 段；本仓按 3 段（测试断言 3 段）
+  // [必填][双语] 卡片数量下限读 vertical.json 的 schema.about.sectionsMin；下面是结构示例
   "sections": [
     {
       // [必填][双语] 卡片标题
       "t": "<Production and inspection>",
       // [必填][双语] 卡片描述，写有信息量的说明，不要写占位自述
       "d": "<有信息量的说明…>",
-      // [必填][易漏] 必须是已发布页面的 path（见 apps/industry/src/data/pages/index.ts），构建逐项核对。
-      // 语言无关，本地化由 localizePath 加 /zh 前缀；这里给真实 path 作占位，整份复制也合法
-      "href": "/certifications/",
+      // [必填][易漏] 必须是已发布页面条目的 id（PAGES 的 key，见 apps/<id>/src/data/pages/index.ts），
+      // 由 validate-content.mjs 校验；路径由装配层从条目派生并本地化，不写手写 URL
+      "hrefPage": "certifications",
       // [可选][易漏] 卡片顶部配图；无图整块不渲染。public/ 下路径。
       // 这里给真实存在的路径作占位；换图只改这里
       "image": "/images/pages/about-production.webp"
@@ -26,23 +26,23 @@
     {
       "t": "<Documentation you can audit>",
       "d": "<有信息量的说明…>",
-      "href": "/resources/downloads/",
+      "hrefPage": "downloads",
       "image": "/images/pages/about-documents.webp"
     },
     {
       "t": "<Response commitments>",
       "d": "<有信息量的说明…>",
-      "href": "/contact/quote/",
+      "hrefPage": "quote",
       "image": "/images/pages/about-inspection.webp"
     }
   ],
   // [双语] 必填 responseValue / responseLabel / sections（见 REQUIRED_TRANSLATION）
-  // sections 每段只写 t / d；href 与 image 语言无关，不要放进译文
+  // sections 每段只写 t / d；hrefPage 与 image 语言无关，不要放进译文
   "locales": {
     "zh": {
       "responseValue": "<1>",
       "responseLabel": "<个工作日回复>",
-      // 3 段，顺序与顶层一致；每段仅 t / d
+      // 顺序与顶层 sections 一致；每段仅 t / d
       "sections": [
         { "t": "<中文标题 1>", "d": "<中文说明 1>" },
         { "t": "<中文标题 2>", "d": "<中文说明 2>" },

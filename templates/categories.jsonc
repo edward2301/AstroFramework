@@ -1,5 +1,5 @@
 // 品类填写模板 · 用法见 templates/README.md
-// ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+// ── 编辑验收 checklist（填完逐项核对；质量规则见 packages/tooling/validate-content.mjs，写作见 seo-copy）──
 //   [ ] name/intro 中英齐全；intro 至少配置要求字数、有信息量不空泛
 //   [ ] comparisonParams 是稳定参数 ID（语言中性），每个都被本品类型号 specs 覆盖
 //   [ ] selectionPoints 解释参数如何影响决策，不是通用营销段落
@@ -14,12 +14,12 @@
   "draft": false,
   // [必填][双语] 品类显示名
   "name": "<压力变送器>",
-  // [必填][双语] 源语言至少 300 字、译文至少 150 字（按字符数）
-  "intro": "<品类介绍，至少 300 字；首页卡片只取前 80 字，首句要能独立成句>",
+  // [必填][双语] 字符数下限见 vertical.json 的 schema.category.introMin / introMinTranslated
+  "intro": "<品类介绍，达到配置下限；首页卡片只取前 80 字，首句要能独立成句>",
   // [可选][易漏] 品类封面图；无图则「关于品类」从图文行退化成纯文字段落。
   // public/ 下 WebP，如 /images/categories/category-a.webp
   "image": "",
-  // [必填][语言中性] 5–7 项，对比表横向维度，填稳定参数 ID（与型号 specs.id 对应）。
+  // [必填][语言中性] 对比表横向维度，数量区间见 vertical.json 的 schema.category.comparison；填稳定参数 ID（与型号 specs.id 对应）。
   // 语言中性：en/zh 都写同一组 ID；列标题从字典 model.spec.<id> 取，单元格从 specs 按 id 取值。
   // 写了型号 specs 里不存在的 id 时对应单元格渲染 —（构建不报错，最易踩的坑）。
   "comparisonParams": ["<range>", "<accuracy>", "<output>", "<connection>", "<ip>"],

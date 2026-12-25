@@ -49,7 +49,7 @@ description: "全站视觉改版与产品线版式：全宽流式容器、德系
 四列：Model（桌面 200px、≤1280 160px、卡片 120px 缩略图 + 名称 16px/600 + 编码辅助（名称含编码时隐藏）+ 品类）/ Key parameters（5 组 `k: v` 自适应成行）/ Status（在售绿点、非在售灰点）/ Details（80×44 触点，列内居中）；列宽 25/57/11/7%（≤1280 左列 340px、状态 168px、详情 112px），首屏 10 个型号（配置：`apps/<id>/src/data/site.ts` 的 `CATALOG_PAGE_SIZE`），滚动自动加载 + 显式「加载更多」按钮（IO 只作增强），超出首屏的行 SSR 预置 hidden（noscript 展开），≤768 参数单列。
 所有行服务器渲染；JS 只做行过滤与计数；脚本用 `<script is:inline>`，不得进入全站共享 JS。
 
-**分页边界**：`CATALOG_PAGE_SIZE` + 渐进加载（SSR 预置 hidden / 加载更多按钮 / IO 增强）是**产品总览专属**，仅用于型号总量大的全目录。品类页每类只有 2–7 个型号，卡片与列表两种视图都全量渲染，**不分页、不加加载更多**——小列表做分批是过度设计，还会和列表视图的 sticky 首列、tab 切换冲突。若将来某场景确需分页，先把 `ProductsBody` 内联的加载逻辑抽成可复用模块（带 `data-*` 契约），不要复制粘贴那 100 行 JS。
+**分页边界**：`CATALOG_PAGE_SIZE` + 渐进加载（SSR 预置 hidden / 加载更多按钮 / IO 增强）是**产品总览专属**，仅用于型号总量大的全目录。品类页单类型号数量有限，卡片与列表两种视图都全量渲染，**不分页、不加加载更多**——小列表做分批是过度设计，还会和列表视图的 sticky 首列、tab 切换冲突。若将来某场景确需分页，先把 `ProductsBody` 内联的加载逻辑抽成可复用模块（带 `data-*` 契约），不要复制粘贴现有那段内联 JS。
 
 ### Category
 `PageHeader` → 选型首屏（selectionPoints 三步 + 反白方块标记，横铺三列；**不放封面大图**——占位图吃掉首屏且无信息量）→ 型号区（标题右侧标签切换：**卡片** ⇄ **列表**，默认卡片、选择记 localStorage；卡片网格 ≤1024 两列、桌面 `auto-fill 360px`、≤768 收紧间距，每张卡铺 5 项 featured specs（由 `specs` 投影）+ 认证 chip + 尺寸，「查看详情」链接放在标题行编码右侧（卡片本身不跳转、不占底部一行），**不显示序号/型号名/接口**（与编码或参数列重复）；列表即 `ComparisonTable` 参数对比表，首列 sticky（260px、≤1024 收窄到 220px）、缩略图 200px（≤1024 160px，与产品目录一致）、停产行降对比度；**列表全量渲染，不分页、不加载更多**（见 Products 配方「分页边界」）→ 采购信息 4-up → 按应用选型 band（反查 `getModelBacklinks`，工况 + 推荐型号 code，标题用 `dict.category.applicationBand`）→ 品类说明（FeatureRow 左图右文，用 `category.image` 铺满 band，正文为不重复的品类综述，不传 points）→ `CtaBand`。

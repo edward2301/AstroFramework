@@ -31,8 +31,8 @@
 
 自动化基线以 `package.json` 与测试代码为准，不在此固化数量：
 
-- `npm run test:visual`：Playwright 检查页面可达、唯一 h1 / main、skip link、`html[lang]`、图片 alt、表单标签、tabindex、无横向溢出，以及 tabs 键盘、表格 region、提交中 `aria-busy` 等契约；双 app 分别跑（`APP=beauty`）。
-- `npm run check:layout`：对双 app 做 1600 / 390 视口布局体检。
+- `npm run test:visual`：Playwright 检查页面可达、唯一 h1 / main、skip link、`html[lang]`、图片 alt、表单标签、tabindex、无横向溢出，以及 tabs 键盘、表格 region、提交中 `aria-busy` 等契约（`APP=<id>` 指定 app，默认 industry）。
+- `npm run check:layout -- --app <id> <viewport>`：对目标 app 手动运行 1600 / 390 两档视口布局体检。
 - 像素级截图回归暂不引入，待视觉定稿后再评估。
 
 键盘 / 读屏 / 对比度逐页走查不可由自动化替代。前置：先 `npm run build -- --app <id>` 再 `npm run preview -- --app <id>`；`preview` 不执行 Pages Functions，成功态提交需在生产或临时 Pages 预览验证（预览复用生产 D1，注意不要写入测试数据），或用 `npx wrangler pages dev` + 本地 `.dev.vars`（需按 [inquiry.md](../ops/deploy/cloudflare/inquiry.md) 配置并设 `ENVIRONMENT=development` + `TURNSTILE_DEV_BYPASS=1`）。

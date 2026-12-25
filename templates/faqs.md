@@ -6,7 +6,7 @@
 # image 语言无关：en 与 zh 两个文件写同一个路径，指向同一张图。
 # 下面是 YAML 注释，删不删都行，但只能独占一行，不能写在值后面。
 #
-# ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+# ── 编辑验收 checklist（填完逐项核对；质量规则见 packages/tooling/validate-content.mjs，写作见 seo-copy）──
 #   [ ] 一个问题对应一个明确答案；复杂问题拆为指南，不复制指南全文
 #   [ ] 答案简明必要、与页面可见内容一致（JSON-LD 答案同源）
 #   [ ] cluster 是已登记枚举；relatedModels/relatedFaqs 指向已发布条目
@@ -17,7 +17,7 @@
 image: "/images/faqs/<slug>.webp"
 # [必填][双语] 问题
 question: "<问题>"
-# [必填] 四选一：selection / params / install / troubleshoot
+# [必填] 取值见 vertical.json 的 schema.enums.faqCluster（示例：selection / params / install / troubleshoot）
 cluster: install
 # [默认] [] [易漏] 已发布型号 id；只在默认语言文件写，中文文件留 []
 relatedModels: ["a1"]

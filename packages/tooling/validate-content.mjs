@@ -1047,7 +1047,7 @@ print(errors, '错误');
 if (errors.length > 0) {
   console.error(`\n[校验] 未通过：${errors.length} 项错误，构建已中止。`);
   // 不用 process.exit()：Linux 下 stdout 是异步 pipe，强退会截断尚未 flush 的诊断输出
-  // （CI 上曾因此丢失错误段，使依赖输出的测试误判）。exitCode 让进程自然退出、缓冲写尽。
+  // （管道/CI 环境曾因此丢失错误段，使依赖输出的测试误判）。exitCode 让进程自然退出、缓冲写尽。
   process.exitCode = 1;
 } else {
   console.log('\n[校验] 通过。');

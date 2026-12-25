@@ -4,7 +4,7 @@
 
 ## 0. 发布入口
 
-- [ ] 合并前在本地跑工程检查：`npm run check:all`（文档对账 / 架构 / Lint）、`npm run test:all`、`npm run build -- --app <id>`；涉及布局与结构契约时另跑 `npm run check:layout -- --app <id> 1600` / `390` 与 `npm run test:visual`。GitHub Actions 工作流已移除（2026-12-25），这些检查不再由 CI 自动阻断 PR。
+- [ ] 推送前在本地跑工程检查：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；涉及布局与结构契约时另跑 `npm run check:layout -- --app <id> 1600` / `390` 与 `npm run test:visual`。GitHub Actions 工作流已移除（2026-12-25），这些检查不再由 CI 自动阻断。
 - [ ] 需要生产 Secrets 核验时运行 `npm run check:secrets -- --app <id>`；需要严格构建时运行 `REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>` 与 `SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`。
 - [ ] 推送 / 合并后核对 Cloudflare Pages 部署的 commit SHA 与预期发布 SHA 一致。
 - [ ] 完成下方人工验收；本地检查与 Pages 构建守卫只是工程门禁，不代表可上线。
@@ -21,7 +21,7 @@
 
 ## 2. 运行配置与数据
 
-- [ ] `npm run check:secrets -- --app <id>` 通过：清单中的 8 个运行期 Secrets 齐全，生产无 `TURNSTILE_DEV_BYPASS`。名称核验不等于值正确，值由下方 E2E 确认。
+- [ ] `npm run check:secrets -- --app <id>` 通过：`packages/inquiry/runtime-config.json` 清单中的运行期 Secrets 齐全，生产无 `TURNSTILE_DEV_BYPASS`。名称核验不等于值正确，值由下方 E2E 确认。
 - [ ] `TURNSTILE_EXPECTED_HOSTNAME` 与该 app `wrangler.toml` `[vars]` 的 `SITE_URL` 生产域名一致（初始化脚本写入前已交叉校验；手工写入时人工核对）。
 - [ ] `PUBLIC_TURNSTILE_SITE_KEY`、`SITE_URL` 已在两个 Pages 项目的构建环境变量配置；构建期变量改动已重新 build，运行期 Secret 改动已重新部署。
 - [ ] D1 按 [d1.md](../ops/deploy/cloudflare/d1.md) 完成迁移，表结构、列默认值、非空约束、主键与索引与 `ops/migrations` 一致；无遗留测试表/索引。
@@ -40,7 +40,7 @@
 
 ## 4. 已记录的最新验证（2026-12-25）
 
-- `check:secrets`：industry / beauty 两个 Pages 项目 8 个必需 Secrets 齐全、无生产禁止项。
+- `check:secrets`：industry / beauty 两个 Pages 项目运行期必需 Secrets 齐全、无生产禁止项。
 - 真实浏览器提交：两个 app 均通过 Turnstile，D1 写入，通知状态 `submitted`，两封邮件已确认收到；测试询盘与限流记录已清理。
 - 远程 D1 结构已与 `ops/migrations/0001`～`0003` 逐项核对一致；遗留 `notification_outbox` 已删除。
 - 以上为 2026-12-25 验证结论；历史命令与输出以 git 提交记录为准。

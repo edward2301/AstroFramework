@@ -1,8 +1,7 @@
 /**
  * 页面条目的 zod schema（架构唯一 owner）。
  *
- * 条目本身是纯 JSON（entries/<id>.json）；这里补回 definePage 曾提供的编译期检查，
- * 并在 index.ts 的加载期用 safeParse 响亮失败。
+ * 条目本身是纯 JSON（content/pages/*.json）；这里在 index.ts 的加载期用 safeParse 做契约校验并响亮失败。
  */
 import { z } from 'zod';
 import { LOCALES, type Locale } from '@astro-framework/core';

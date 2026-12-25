@@ -15,10 +15,10 @@
 **取消模板层，回归 app 自治**：
 
 1. 每个 app 自己持有完整 `apps/<id>/src/**`（路由 / Body / 组件 / 布局 / lib / data / i18n / 样式），可自由设计与演化，app 之间互不约束、不要求字节一致。
-2. 共享底座只放 app-agnostic 纯逻辑与工具：`packages/core`（routing / evaluate / validate / deep-strict / config-schema / collections / text / industry-loader / app-registry）、`packages/tooling`（build-guard / validate-content / check-* / model-redirects / run / app-context）、`packages/content/schema.ts`（内容集合 schema 工厂）。`packages/*` 不夹带任何 app 的页面设计或内容。
+2. 共享底座只放 app-agnostic 纯逻辑与工具：`packages/core`（routing / evaluate / validate / deep-strict / config-schema / collections / text / industry-loader / app-registry）、`packages/tooling`（build-guard / validate-content / check-* / model-redirects / run / app-context）、`packages/content/schema.ts`（内容集合 schema 工厂），以及后续 ADR 0004 收敛的 `packages/inquiry`（询盘 handler）。`packages/*` 不夹带任何 app 的页面设计或内容。
 3. 删除模板体系：`packages/app-template` / `packages/framework-skeleton`、`packages/template-packs/editorial`、`compose-pack.mjs`、`pack-contract.mjs`、`app-template.mjs`、`design-contract.ts`、`template-registry.ts`，以及生成器 `generate-app.mjs` 与两个 verify 脚本。
-4. `check-doc-sync` 回归「不约束设计」：删除 app 骨架对称、token/零二进制、标识改写、字节漂移、合成有效性等检查；只保留内容计数/版本/命令表/多语言债/CI 与 release 镜像/Secrets 卫生/验收清单。
-5. 新增 app 按 `add-app` 手工建：复制既有 app 的 `src/**` 作为起点，登记 app-registry / CI 矩阵 / release 选项，之后各自演化。
+4. `check-doc-sync` 回归「不约束设计」：删除 app 骨架对称、token/零二进制、标识改写、字节漂移、合成有效性等检查；只保留机械可查的漂移类型（内容计数/版本/命令表/多语言债/Secrets 卫生/迁移登记/过期 token/相对链接/文档内路径等，清单以 `check-doc-sync.mjs` 头部为准；GitHub Actions CI 已移除，相关镜像规则不再存在）。
+5. 新增 app 按 `add-app` 手工建：复制既有 app 的 `src/**` 作为起点，登记 `app-registry`，之后各自演化（GitHub Actions CI 与 release workflow 均已移除，无矩阵/选项需同步）。
 
 ## 理由
 

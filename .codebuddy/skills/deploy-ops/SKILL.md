@@ -20,12 +20,12 @@ description: "发布 Cloudflare Pages、配置域名/部署、D1 运维与上线
 - Pages/D1/询盘：各 app 的 `apps/<id>/wrangler.toml`、`ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md`；app 清单见 `app-registry`。
 - 路由与缓存：`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
 - 构建守卫：`packages/tooling/build-guard.mjs`。
-- CI：GitHub Actions 工作流已移除（2026-12-25）；工程检查改为合并前本地手动执行（`check:all` / `test:all` / `build`）。合并/推送 `main` 后由 Pages Git 集成自动部署。
+- CI：GitHub Actions 工作流已移除（2026-12-25）；工程检查改为推送前本地手动执行（类型检查 `npm run check:all` 或 `npm run check`，以及 `check:docs`、`check:architecture`、`lint`、`test:all`、`build`，按需 `check:layout` / `check:budget -- --strict` / `test:visual`）。合并/推送 `main` 后由 Pages Git 集成自动部署。
 - robots：`apps/<id>/src/pages/robots.txt.ts`。
 - 组织与占位：`apps/<id>/content/config/organization.json`、`apps/<id>/content/config/site.json`、`apps/<id>/public/logo.png`、`apps/<id>/public/og-default.webp`。
 
 ## 步骤
-1. 预检：Node 版本见 `.nvmrc`（`nvm use`）、完整 git 历史（sitemap `lastmod` 依赖）、`site` 不是 `example.com`（`CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时会直接失败）。
+1. 预检：Node 版本见 `.nvmrc`（`nvm use`）、完整 git 历史（sitemap `lastmod` 依赖）、`site` 不是占位域名（`example.com` / `localhost` / `yourdomain.com`；`CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时会直接失败；`REQUIRE_REAL_DOMAIN=1` 还会拒绝占位内容）。
 2. 质量门：按指南 §8 执行。`npm run build` 只含 check + 构建守卫，不含 Vitest，别把 test 省掉。
 3. 构建：`npm run build`；确认 `dist/` 有分语言 404、`sitemap-index.xml`、`robots.txt`。
 4. 预览：默认用本地 `npm run dev` / `npm run preview` 验收，**暂不采用 Cloudflare Pages 云端预览部署**；云端预览仅作备用且复用生产 D1（见 `ops/deploy/cloudflare/README.md` §2.2）。
@@ -59,7 +59,7 @@ description: "发布 Cloudflare Pages、配置域名/部署、D1 运维与上线
 ## 模板
 发布前检查清单：
 
-- [ ] 预检：Node 见 `.nvmrc`、完整 git 历史、`site` 非 `example.com`
+- [ ] 预检：Node 见 `.nvmrc`、完整 git 历史、`site` 非占位域名（`example.com` / `localhost` / `yourdomain.com`）
 - [ ] 质量门按指南 §8
 - [ ] `npm run build` 产物含分语言 404、sitemap、robots
 - [ ] 预览/生产与烟测见 `ops/deploy/cloudflare/README.md` §2–§3

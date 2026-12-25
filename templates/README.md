@@ -42,6 +42,6 @@
 
 SEO 标题只写本体（品牌后缀由程序补），信息完整独特、全站唯一；不设数值长度门槛，中文按原有写作习惯撰写即可。
 
-每份模板头部的「编辑验收 checklist」是发布前逐项核对清单（对齐 `docs/开发框架设计.md` §5.2 的页面质量要求）；它是注释行，复制后随其他 `//` 注释一起删除，不要留在正式内容里。
+带「编辑验收 checklist」的模板（models / categories / applications / cases / guides / faqs）头部清单是发布前逐项核对提示（质量规则见 `packages/tooling/validate-content.mjs`，写作见 `seo-copy` 技能，强制项见 `docs/开发框架设计.md` §7.1）；它是注释行，复制后随其他 `//` 注释一起删除，不要留在正式内容里。
 
 填完跑 `npm run validate` 与 `npm run test` 确认无误。

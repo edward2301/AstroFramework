@@ -24,12 +24,12 @@
 - 不迁移到 Workers Static Assets：现有 Pages 静态托管已满足需求。
 - 不引入大型客户端框架或 CMS：只为一条询盘 API 增加复杂度不划算。
 - 先持久化再通知：邮件供应商短暂故障不应造成线索丢失。
-- 用 `astro/zod`（项目已依赖）做校验，不新增运行时依赖。
+- 用 `zod`（项目依赖，见 `package.json`）做校验，不新增运行时依赖；校验纯函数归 `packages/core/src/validate.ts`。
 
 ## 后果
 
 - 新增 `apps/<id>/functions/`、`ops/migrations/` 目录与 Pages Function 运行时代码。
-- D1 database_id 已回填真实值；Turnstile keys、邮件供应商 API key 仍为占位/测试值，部署前替换。
+- D1 `database_id` 已回填真实值；Turnstile keys 与 Email Sending API Token 已在 Cloudflare 配置并验证（见 `ops/deploy/cloudflare/inquiry.md`），示例/占位值只保留在 `templates/`。
 - 表单提交文案与 i18n 键需同步更新（en/zh）。
 - 测试需覆盖纯校验函数与端到端提交 → D1 → 邮件链路。
 
@@ -46,5 +46,7 @@
   本文上文提到的「邮件供应商 API key」即指今天的 Email Sending API Token。
 - 上文「Turnstile keys / API key 仍为占位值」是**当时的历史状态**：现已在 Cloudflare 配置真实值并验证
   （见 `ops/deploy/cloudflare/inquiry.md`）；占位/测试值仅保留在示例内容模板 `templates/`，各 app 自行录入真实值。
-- Turnstile secret 缺失由「跳过验证」改为 **503 fail-closed**，本地联调须显式设 `TURNSTILE_DEV_BYPASS=1`。
-- D1 结构由三份迁移合并为单一 `ops/migrations/0001_create_inquiries.sql`（`CREATE ... IF NOT EXISTS`，可安全重跑）。
+- Turnstile secret 缺失由「跳过验证」改为 **503 fail-closed**，本地联调须显式设 `ENVIRONMENT=development` + `TURNSTILE_DEV_BYPASS=1`。
+- D1 结构现由版本化迁移组成：`0001_create_inquiries.sql`（inquiries 表，幂等）、`0002_add_rate_limit.sql`（rate_limits 表，幂等）、`0003_add_notification_status.sql`（通知状态列，一次性追加、不可重跑）；后续只追加新编号。
+- 限流邮箱摘要由裸 SHA-256 改为带密钥 HMAC-SHA-256（`RATE_LIMIT_HMAC_SECRET`，缺失时 handler fail-closed 返回 503）；迁移 `0002` 内联注释按冻结约定保留旧描述，见 `ops/deploy/cloudflare/d1.md` §2。
+- 共享 handler 已收敛到 `packages/inquiry/src/handler.ts`（两 app 入口只 re-export），见 ADR 0004。

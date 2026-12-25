@@ -19,8 +19,8 @@ import { cliAppContext } from './shared/app-context.mjs';
 
 const DIST = cliAppContext().distDir;
 // 阈值是「异常增长」的护栏，不是精确配额。2026-12 校准：industry 数项（home/detail/
-// downloads 的图片、listing 的 html、404 的请求数）已达旧阈值 82–91%，转 CI 阻断前
-// 按当前峰值约 1.3 倍放宽，避免正常内容增长就误报；两 app 共用同一组阈值。
+// downloads 的图片、listing 的 html、404 的请求数）已达旧阈值 82–91%，按当前峰值
+// 约 1.3 倍放宽，避免正常内容增长就误报；各 app 共用同一组阈值。发布前手动 `--strict` 阻断。
 const BUDGETS = {
   home: { htmlBytes: 60 * 1024, imageBytes: 560 * 1024, jsGzipBytes: 20 * 1024, requests: 50 },
   listing: { htmlBytes: 160 * 1024, imageBytes: 320 * 1024, jsGzipBytes: 20 * 1024, requests: 130 },

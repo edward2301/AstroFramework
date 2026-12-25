@@ -4,7 +4,7 @@
 
 ## 单一出口
 
-- 元标签只经 `apps/<id>/src/components/seo/SEO.astro` 输出；页面不手写 `<title>` / `<meta name="description">` / `<script type="application/ld+json">`，一律经 `BaseLayout → <SEO> / <JsonLd>`。
+- 元标签只经 `apps/<id>/src/components/seo/SEO.astro` 输出；页面不手写 `<title>` / `<meta name="description">` / `<script type="application/ld+json">`，一律经 `PageShell → BaseLayout → <SEO> / <JsonLd>`。
 - 品牌后缀由 `apps/<id>/src/lib/seo/branding.ts` **单点**拼接，`buildMeta()` 与校验脚本共用；**内容里的 `seoTitle` 只写标题本体**，不带后缀、不写模板。
 - `SEO.astro` 收到的 `title` 必须是已含后缀的完整标题（后缀由 `buildMeta()` 补，组件不补）。
 
@@ -15,7 +15,7 @@
 
 ## 域名与绝对地址
 
-- 域名唯一来源是 `apps/<id>/astro.config.mjs` 的 `site`；canonical、`og:url`、JSON-LD、sitemap、`robots.txt` 均由此推导，任何模块不得另存副本。
+- 域名唯一来源是 `apps/<id>/astro.config.mjs` 的 `site`（优先级 `SITE_URL` → `CF_PAGES_URL`（稳定化）→ 各 app 配置内的 `https://<app>.pages.dev` 回退）；canonical、`og:url`、JSON-LD、sitemap、`robots.txt` 均由此推导，任何模块不得另存副本。
 - 绝对地址一律走 `apps/<id>/src/lib/utils/url.ts` 的 `absoluteUrl()`（`lib/seo/meta.ts` re-export 兼容），不用 `new URL(x, Astro.site)`（后者在 `lib/seo` 的 schema 构造里拿不到）。
 
 ## URL 形态
@@ -24,8 +24,8 @@
 
 ## sitemap 与 hreflang
 
-- sitemap 集成排除 404 页（noindex 页不进 sitemap）。
-- 集成默认只输出 en / zh-CN 两条 alternate，`serialize` 按页面语言表补 `x-default`，指向默认语言版本，与页面 head 的三条 hreflang 保持一致。
+- sitemap 集成排除 404 页；`site.json` 的 `noindex: true` 时全站不产出 sitemap（`astro.config.mjs` 的 `sitemap.filter`）。
+- sitemap 集成的语言 alternate 取自 `LOCALES`，`serialize` 按页面语言表补 `x-default`（指向默认语言版本），与页面 head 的 `alternatePaths()`（全语言 + x-default；`SINGLE_LOCALE_ROUTES` 仅输出自身语言）保持一致。
 - 用 `apps/<id>/src/lib/seo/lastmod.ts` 写逐页 `lastmod`（取产出该页的源文件最后提交时间）。
 
 ## noindex 页（404）

@@ -5,7 +5,7 @@
  *  1. 随内容变化的数字计数写进文档（124 页 / 108 条）
  *  2. 依赖版本号写进文档（owner 是 package.json）
  *  3. public/_redirects 里的 trailingSlash 说明与 astro.config.mjs 不一致
- *  4. README / CODEBUDDY 命令表不是 上手指南 §2.2 的子集
+ *  4. 命令表镜像：上手指南 §2.2 必须覆盖 package.json 的全部 scripts；README / CODEBUDDY 仅是它的子集
  *  5. add-locale 预登记债回潮：路由测试/模板硬编码 zh-CN 或 locale === 'zh'
  *  6. 行业配置层文档指针缺失（换行业时找不到入口）
  *  7. 禁用 token 回潮（已删除的入口/已迁移的文件形态不得重现）
@@ -14,6 +14,8 @@
  * 13. ops/migrations/*.sql 的新增迁移未在 setup 脚本与 Cloudflare 运维 README 登记（新库初始化漏迁移）
  * 14. 当前文档把已废弃的 notify_failed 当作询盘业务状态（历史 migration 文件不在 docFiles，天然豁免）
  * 15. 核心文档的 markdown 相对链接指向不存在的文件（防 X01 类已删文档死链回归）
+ * 16. 过期短语回潮（如 唯一布局/唯一骨架、CI 矩阵、已删辅助名、check:all 误述等；历史说明行豁免）
+ * 17. 核心文档反引号内的仓库路径不存在（`<id>` / `<app>` 按默认 app 展开后再查）
  *
  * 说明：每个 app 的 src/** 由 app 自己持有、自由设计，本脚本不做跨 app 的骨架/字节对齐校验。
  *
@@ -25,6 +27,12 @@ import path from 'node:path';
 import { DOC_BANNED_TOKENS } from './shared/deprecations.ts';
 import { cliAppContext } from './shared/app-context.mjs';
 import { findSecretVarConflicts } from './shared/secrets-hygiene.mjs';
+import {
+  commandsFrom,
+  findStaleDocPhrases,
+  missingDocPaths,
+  missingGuideCommands,
+} from './shared/doc-guards.mjs';
 
 // app 清单事实源；check 9 用它枚举各 app 的 wrangler.toml 做 Secrets 绑定卫生检查。
 // 顶层 await 写法与 check-skills.mjs 一致（Node 24 类型擦除）。
@@ -99,20 +107,16 @@ if (configMatch) {
   });
 }
 
-// 4) 命令表镜像：README / CODEBUDDY 表格里出现的 npm run X 必须都能在 指南 §2.2 找到。
-function commandsFrom(text) {
-  const out = new Set();
-  for (const line of text.split(/\r?\n/)) {
-    if (!line.trimStart().startsWith('|')) continue;
-    for (const match of line.matchAll(/npm run ([\w:.-]+)/g)) out.add(match[1]);
-  }
-  return out;
-}
+// 4) 命令表镜像：上手指南 §2.2 是 package.json scripts 的完整 owner 表；README / CODEBUDDY 只能是它的子集。
 const guideSection = read('docs/上手指南.md').match(/### 2\.2 命令([\s\S]*?)(?=\n### |\n## )/);
 if (!guideSection) {
   issues.push('docs/上手指南.md — 找不到 §2.2 命令小节（owner）');
 } else {
   const owner = commandsFrom(guideSection[1]);
+  const pkgScripts = JSON.parse(read('package.json')).scripts ?? {};
+  for (const cmd of missingGuideCommands(guideSection[1], pkgScripts)) {
+    report('docs/上手指南.md', 0, `命令表缺少 npm run ${cmd}（package.json scripts 的 owner 完整表）`);
+  }
   for (const rel of ['README.md', '.codebuddy/CODEBUDDY.md']) {
     for (const cmd of commandsFrom(read(rel))) {
       if (!owner.has(cmd)) report(rel, 0, `命令 npm run ${cmd} 不在 上手指南 §2.2（owner）里`);
@@ -224,9 +228,10 @@ for (const file of migrationFiles) {
 
 // 14) notify_failed 是旧状态，已拆为 status=new/replied/closed 与 notification_status=pending/submitted/failed/config_missing。
 //     历史迁移文件（ops/migrations/**）不在 docFiles，天然豁免；当前运维文档不得再把它当业务状态。
+const NOTIFY_FAILED_HISTORY = /历史|旧状态|已废弃|冻结|拆分前/;
 for (const rel of docFiles) {
   numberedLines(rel).forEach((line, i) => {
-    if (/notify_failed/.test(line)) {
+    if (/notify_failed/.test(line) && !NOTIFY_FAILED_HISTORY.test(line)) {
       report(rel, i + 1, 'notify_failed 是已废弃的旧状态；改用 status=new/replied/closed 与 notification_status=pending/submitted/failed/config_missing（历史迁移见 ops/migrations）');
     }
   });
@@ -252,6 +257,30 @@ for (const rel of docFiles) {
       }
     }
   });
+}
+
+// 16) 过期短语回潮：文档里残留已失效的布局/命令/路径描述。
+for (const rel of docFiles) {
+  for (const hit of findStaleDocPhrases(read(rel))) {
+    report(rel, hit.line, hit.msg);
+  }
+}
+
+// 17) 文档内反引号路径存在性：防已删模块/旧路径死引用（`<id>` / `<app>` 按默认 app 展开）。
+const DOC_PATH_ROOTS = ['packages/', 'apps/', 'docs/', 'ops/', 'templates/', '.codebuddy/'];
+const registeredAppIds = appIds();
+for (const rel of docFiles) {
+  for (const { line, token } of missingDocPaths(read(rel), {
+    roots: DOC_PATH_ROOTS,
+    apps: registeredAppIds,
+    exists: (p) =>
+      existsSync(path.join(root, p)) ||
+      ['.astro', '.ts', '.mjs', '.md'].some((ext) => existsSync(path.join(root, p + ext))) ||
+      (p.startsWith('.codebuddy/') && existsSync(path.join(root, `${appPrefix}.codebuddy/${p.slice('.codebuddy/'.length)}`))),
+    ignore: ['packages/ui'],
+  })) {
+    report(rel, line, `引用不存在的仓库路径「${token}」`);
+  }
 }
 
 if (issues.length) {

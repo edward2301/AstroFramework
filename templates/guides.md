@@ -6,7 +6,7 @@
 # image 语言无关：en 与 zh 两个文件写同一个路径，指向同一张图。
 # 下面是 YAML 注释，删不删都行，但只能独占一行，不能写在值后面。
 #
-# ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+# ── 编辑验收 checklist（填完逐项核对；质量规则见 packages/tooling/validate-content.mjs，写作见 seo-copy）──
 #   [ ] tldr 一两句回答核心问题；正文有清晰步骤、示例、限制条件
 #   [ ] 内容能独立解决问题，不是重复产品参数或空泛营销
 #   [ ] updated 写真实编辑日期（影响 lastmod）；en/zh 各写各的

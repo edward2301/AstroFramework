@@ -10,7 +10,7 @@ description: "撰写或返修 seoTitle、seoDescription 与页面级 meta 文案
 ## 目标与边界
 - 负责内容条目、译文块、页面条目里的 `seoTitle` / `seoDescription`。
 - 负责判断"标题为什么超宽/太短/被判重复"，并给出可落地的改法。
-- 负责 SEO 输出链路结构：`apps/<id>/src/layouts/BaseLayout.astro`、`apps/<id>/src/components/seo/{SEO,JsonLd}.astro`、`apps/<id>/src/lib/seo/{branding,meta,copy,schema,lastmod,breadcrumb}.ts`。
+- 负责 SEO 输出链路结构：`apps/<id>/src/layouts/PageShell.astro` → `apps/<id>/src/layouts/BaseLayout.astro`、`apps/<id>/src/components/seo/{SEO,JsonLd}.astro`、`apps/<id>/src/lib/seo/{branding,meta,copy,schema,lastmod,breadcrumb}.ts`。
 - 不负责新增型号/品类/案例/资源（去对应 `content-*`），不负责改校验脚本。
 
 ## 意图矩阵（写作时的词类/页面目的判断依据）

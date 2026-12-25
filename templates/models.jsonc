@@ -1,5 +1,5 @@
 // 型号填写模板 · 用法见 templates/README.md
-// ── 编辑验收 checklist（填完逐项核对，对齐 docs/开发框架设计.md §5.2）──
+// ── 编辑验收 checklist（填完逐项核对；质量规则见 packages/tooling/validate-content.mjs，写作见 seo-copy）──
 //   [ ] code 与文件名一致（toSlug），中英 name 只写型号本体不加前缀
 //   [ ] specs 每条 id/group 与 vertical.json 的 id→group 映射精确一致；featured 数 = keyParamCount
 //   [ ] 数值/单位/编码只录 value；自然语言值加 locales.zh.value；标签在字典 model.spec.<id> 已就位
@@ -20,7 +20,7 @@
   "name": "<Pressure Sensor>",
   // [必填] 品类 id（文件名，如 category-a），不是品类显示名
   "category": "<category-a>",
-  // [必填] 只能 active 或 discontinued
+  // [必填] 取值见 vertical.json 的 schema.enums.modelStatus（示例：active / discontinued）
   "status": "active",
   // [默认] [] [易漏] 仅停产型号填替代型号 id；不得指向自身或形成 A→B→A 循环
   "replacement": [],

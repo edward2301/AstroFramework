@@ -45,7 +45,7 @@
 
 Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置在 `apps/<id>/wrangler.toml`；`wrangler pages deploy` 不支持 `--config`，本地直传须进入 app 目录执行。
 
-**域名来源**：`apps/<id>/astro.config.mjs` 的 `site` 唯一来源，优先级为显式 `SITE_URL` > Pages 注入的 `CF_PAGES_URL`（稳定化后缀）> 占位 `example.com`。自定义域绑定后按真实域名配置 `SITE_URL`；`CI=true` / `REQUIRE_REAL_DOMAIN=1` 时占位域名会构建失败。构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也会执行内容体检、链接检查、404 复制与 301 生成。
+**域名来源**：`apps/<id>/astro.config.mjs` 的 `site` 唯一来源，优先级为显式 `SITE_URL` > Pages 注入的 `CF_PAGES_URL`（`stableOrigin()` 稳定化后缀）> 各 app 配置内的 `https://<app>.pages.dev` 回退。自定义域绑定后按真实域名配置 `SITE_URL`；`CI=true` / `REQUIRE_REAL_DOMAIN=1` 时占位域名（`example.com` / `localhost` / `yourdomain.com`）会构建失败，`REQUIRE_REAL_DOMAIN=1` 还会把占位内容升级为错误。构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也会执行域名/占位/询盘构建变量守卫、内容体检、文档对账、链接检查、样式完整性检查、404 复制与 301 生成。
 
 逐页 `lastmod` 依赖完整 git 历史；Pages 构建若为浅克隆需关闭。Build watch paths 的 Dashboard 操作需在两个项目各配置一次。
 
@@ -53,7 +53,7 @@ Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置�
 
 **发布步骤**：
 
-1. 本地工程检查通过：`npm run check:all`（文档对账 / 架构 / Lint）、`npm run test:all`、`npm run build -- --app <id>`；必要时加 `npm run check:layout` / `npm run check:budget -- --strict` / `npm run test:visual`。GitHub Actions CI 已移除，这些检查不再自动执行。
+1. 本地工程检查通过：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；必要时加 `npm run check:layout` / `npm run check:budget -- --strict` / `npm run test:visual`。GitHub Actions CI 已移除，这些检查不再自动执行。
 2. 按 `docs/production-acceptance.md` 完成人工验收。
 3. push / 合并到 `main`，由 Cloudflare Pages Git 集成自动部署；核对部署 commit SHA 与预期发布 SHA 一致。
 
@@ -66,7 +66,7 @@ Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置�
 
 **事故处置**：
 
-- 发布前检查：`npm run check:all`、`npm run test:all`、`npm run build`、`npm run check:redirects`；涉及 D1 迁移时先在本地 `--local` 或一次性临时库验证（见 [d1.md](d1.md)），再发布代码。
+- 发布前检查：类型检查 `npm run check:all`（或 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build`、`npm run check:redirects`；涉及 D1 迁移时先在本地 `--local` 或一次性临时库验证（见 [d1.md](d1.md)），再发布代码。
 - 故障定位顺序：D1_ERROR（表 / 字段 / binding）→ Turnstile（Secret / hostname / action）→ 邮件通知（`notification_status` / `notification_error` / Activity log）→ Pages 路由 / 缓存头。
 - 数据错误或迁移失败：先导出当前 D1，按 [d1.md](d1.md) 恢复；Pages 回滚不会恢复数据。
 - 邮件失败但线索已入库：不重发前端请求，按 `notification_status='failed'` / `config_missing` 排查配置或人工补发。
@@ -105,10 +105,12 @@ npx wrangler d1 execute <DB> --remote --config apps/<id>/wrangler.toml --command
 
 | 规则 | 位置 | 作用 |
 |---|---|---|
-| 404 产物 `no-store` | `apps/<id>/public/_headers` | 禁止边缘缓存固化错误页 |
+| 安全响应头 | `apps/<id>/public/_headers` | `X-Content-Type-Options: nosniff`、`Referrer-Policy`、`Permissions-Policy`；刻意不设 CSP / HSTS（CSP 漏配会挡 Turnstile，HSTS 难撤回，见 `_headers` 头注释） |
+| 404 产物 `no-store` | `apps/<id>/public/_headers` | 禁止边缘缓存固化错误页（含各语言前缀 404 产物） |
 | 404 直访 301 | `apps/<id>/public/_redirects` | 避免错误页被当正常页收录；只作用于直接请求 `/404.html` |
 | 尾斜杠补齐 | Cloudflare Pages 默认 | 目录式产物自动补齐，不要写通配 rewrite |
 | `_astro/` 长缓存 | `public/_headers` | hash 文件缓存一年 |
+| 图片缓存 | `public/_headers` | 同名覆盖的运营资产非 hash，缓存 1 天（覆盖次日生效） |
 | sitemap / robots 不缓存 | `public/_headers` | 新页面及时发现 |
 | 旧链接 301 | `public/_redirects` + 构建期 `model-redirects.mjs` | 精确匹配；型号旧路径由构建期追加到 `dist/_redirects` |
 
@@ -144,5 +146,5 @@ npx wrangler d1 execute <DB> --remote --config apps/<id>/wrangler.toml --command
 | 看 Pages 部署历史 / 回滚 | `npx wrangler pages deployment list` / Cloudflare 控制台 |
 | 看 Pages 实时日志 | `npx wrangler pages deployment tail` |
 | 看 D1 库列表 | `npx wrangler d1 list`（详见 [d1.md](d1.md)） |
-| 看构建期校验 | 部署日志中的 `validate-content.mjs` / `check-links.mjs` |
+| 看构建期校验 | 部署日志中的构建守卫输出（validate-content / check-doc-sync / check-links / check-css-scope） |
 | 访问趋势 | Cloudflare Web Analytics |

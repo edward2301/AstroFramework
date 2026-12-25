@@ -51,7 +51,7 @@ description: "新增页面版式、Body 组件或调整页面结构。当用户�
 - 两条路径的触点缺一不可：漏一个通常表现为页面不渲染、类型报错或路由 404。
 - `contract.ts` 只放类型与不变量，不放页面文案。
 - Body 不直接取数；所有数据由 `static.ts` / `render.ts` 装配。
-- 每个页面文件只 import 它自己渲染的 Body：Astro 把页面模块 import 到的组件样式打进该页 CSS，一个文件 import 多个 Body 会让那些样式进该页产物（拆分路由前全站每页多下 51.8 KB）。404 继续独立路由。
+- 每个页面文件只 import 它自己渲染的 Body（经 `PageShell` 包装）：Astro 把页面模块 import 到的组件样式打进该页 CSS，一个文件 import 多个 Body 会让那些样式进该页产物（拆分路由前全站每页都带公共 CSS 合集）。404 继续独立路由。
 - 新详情路由必须在 `LOCALES` 的每种语言下都产出，否则 `check-links` 的语言配对会失败。
 - 型号页 URL 已是 `/products/<modelId>/`；品类页 `/products/<categoryId>/` 与之同层，model id 不得等于 category id。
 - 不新增依赖；图片继续走 `apps/<id>/public/` 原样复制，不做构建期图片处理。

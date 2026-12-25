@@ -10,7 +10,7 @@
   "image": "/images/downloads/<id>.webp",
   // [必填] 资料标题（语言中性）
   "title": "<A1 — datasheet>",
-  // [必填] 四选一：datasheet / manual / drawing / certificate
+  // [必填] 取值见 vertical.json 的 schema.enums.docType（示例：datasheet / manual / drawing / certificate）
   "docType": "datasheet",
   // [必填] 版本号，如 v1.2
   "version": "v1.2",

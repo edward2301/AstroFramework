@@ -64,7 +64,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 图片规格 | 设计 §7.5 + 脚本 §6 | 指南/技能一句“四属性 + 路径规则” |
 | 设计令牌 | `tokens.css` / `global.css` | 设计 §8.2 分组；ui-component 指针 |
 | skill 分工与决策树 / 硬编码偏离 | `.codebuddy/skills/framework-arch/SKILL.md`（维护权） | `rules/architecture.md` 为只读速查镜像；CODEBUDDY 索引一句指针；设计 §8.1 脚手架原则指针 |
-| 运营填写模板 | `templates/`（8 集合各一份 + `README.md`） | 指南 §6–§7 一句指针；技能模板标「结构示例」不复制 |
+| 运营填写模板 | `templates/`（各集合模板 + `vertical.json` + `README.md`，清单见 `templates/README.md`） | 指南 §6–§7 一句指针；技能模板标「结构示例」不复制 |
 | 运营指标口径/基线/趋势 | `docs/运营与指标.md`（四合一：指标+性能预算+实验+内容节奏） | 指南一句指针；四合一后按本文 `§` 引用，不另建副本 |
 
 > 分工：owner 表按“事实”查唯一来源；变更矩阵按“变更类型”查应检查的文档。
