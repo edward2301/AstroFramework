@@ -4,8 +4,8 @@
  *
  * 只读取 Pages 项目的 Secret **名称**，不读取值、不写入任何内容：
  * `wrangler pages secret list` 的输出里值始终是 "Value Encrypted"。
- * 缺任一必需项即以退出码 1 阻断发布；值是否正确（site key 是否配套、邮箱是否
- * onboard）仍由 docs/production-acceptance.md 的真实 E2E 人工核验，本脚本不冒充那一步。
+ * 缺任一必需项即以退出码 1 阻断发布；值是否正确（site key 是否配套、hostname/action
+ * 是否匹配、邮件配置是否有效）仍由 docs/production-acceptance.md 的真实 E2E 人工核验，本脚本不冒充那一步。
  *
  * 用法：npm run check:secrets [-- --app <id>]
  * 前置：GitHub Actions Secrets 配置 CLOUDFLARE_API_TOKEN（必要时 CLOUDFLARE_ACCOUNT_ID）。
@@ -14,15 +14,10 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cliAppContext } from './shared/app-context.mjs';
+import { REQUIRED_INQUIRY_SECRETS } from './shared/inquiry-config.mjs';
 
-/** 与 docs/runbooks/secrets.md 清单、ops/setup-cloudflare.sh 写入项一致（仅运行期 Secrets）。 */
-export const REQUIRED_SECRETS = [
-  'TURNSTILE_SECRET',
-  'CF_EMAIL_TOKEN',
-  'CF_ACCOUNT_ID',
-  'MAIL_FROM',
-  'MAIL_TO',
-];
+/** 与 handler Env、ops/deploy/cloudflare/inquiry.md、ops/setup-cloudflare.sh 共用同一份运行时清单。 */
+export const REQUIRED_SECRETS = REQUIRED_INQUIRY_SECRETS;
 
 /**
  * 生产禁止项：这些键只允许出现在本地 .dev.vars，绝不能进入生产 Pages 项目。
@@ -68,7 +63,7 @@ export function main() {
   const missing = REQUIRED_SECRETS.filter((name) => !names.has(name));
   if (missing.length) {
     console.error(`[check:secrets] ${id} / ${pagesProject} 缺少生产 Secrets：${missing.join(', ')}`);
-    console.error('[check:secrets] 按 docs/runbooks/secrets.md 补齐后重跑闸门（缺值本身即阻断发布）');
+    console.error('[check:secrets] 按 ops/deploy/cloudflare/inquiry.md 补齐后重跑闸门（缺值本身即阻断发布）');
     process.exit(1);
   }
 

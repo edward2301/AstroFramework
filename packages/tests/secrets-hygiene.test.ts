@@ -5,9 +5,12 @@ import {
 } from '../tooling/shared/secrets-hygiene.mjs';
 
 describe('wrangler Secrets 绑定卫生', () => {
-  it('五个运行期敏感键都在期望清单里', () => {
+  it('运行时契约里的键都在期望清单里', () => {
     expect(EXPECTED_SECRET_NAMES).toEqual([
       'TURNSTILE_SECRET',
+      'RATE_LIMIT_HMAC_SECRET',
+      'TURNSTILE_EXPECTED_HOSTNAME',
+      'TURNSTILE_EXPECTED_ACTION',
       'CF_EMAIL_TOKEN',
       'CF_ACCOUNT_ID',
       'MAIL_FROM',

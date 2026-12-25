@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP_MARKER, getAppContext } from './shared/app-context.mjs';
+import { REQUIRED_INQUIRY_BUILD_VARS } from './shared/inquiry-config.mjs';
 import { localized404Prefixes } from './shared/routes.mjs';
 import { checkLinks } from './check-links.mjs';
 import { checkCssScope } from './check-css-scope.mjs';
@@ -30,6 +31,21 @@ import { appendModelRedirects } from './model-redirects.mjs';
  */
 /** 占位域名清单：canonical/og:url/JSON-LD/sitemap 依赖 site，带这些域名构建的产物不可发布 */
 const PLACEHOLDER_HOSTS = ['example.com', 'localhost', 'yourdomain.com'];
+
+/**
+ * 询盘公开配置守卫：发布构建与 Cloudflare Pages 构建必须提供 site key。
+ * 缺失时前端不渲染 widget，后端却会拒绝空 token，必须在构建期直接报错而不是上线后才发现。
+ */
+function assertInquiryBuildConfig() {
+  const strict = process.env.CF_PAGES === '1' || process.env.REQUIRE_INQUIRY_READY === '1';
+  if (!strict) return;
+  const missing = REQUIRED_INQUIRY_BUILD_VARS.filter((name) => !(process.env[name] ?? '').trim());
+  if (missing.length) {
+    throw new Error(
+      `[build] 缺少询盘构建期变量：${missing.join(', ')}。前端没有 Turnstile widget 时服务端会拒绝所有提交。`
+    );
+  }
+}
 
 function assertRealDomain(site) {
   const strict = process.env.CI === 'true' || process.env.REQUIRE_REAL_DOMAIN === '1';
@@ -99,6 +115,7 @@ export default function contentGuard({ site, app, industry } = {}) {
     hooks: {
       'astro:build:start': () => {
         assertRealDomain(site);
+        assertInquiryBuildConfig();
         assertNoPlaceholders(ctx, industry);
         assertNoindexFalse(ctx);
         for (const script of ['validate-content.mjs', 'check-doc-sync.mjs']) {

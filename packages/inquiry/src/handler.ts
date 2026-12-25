@@ -183,7 +183,7 @@ async function verifyTurnstile(
  *
  * 计数与窗口判断合为单条 UPSERT … RETURNING：SQLite 每条写语句独占写锁，并发提交被串行化，
  * 消除原「先 SELECT COUNT(*) 再 INSERT」的 TOCTOU 竞态。email 为规范邮箱（trim+lowercase），
- * 其 SHA-256 作为计数主键，大小写不同的同邮箱落在同一行。只保留时间窗计数，不做永久限流。
+ * 其 HMAC-SHA-256 摘要作为计数主键，大小写不同的同邮箱落在同一行。只保留时间窗计数，不做永久限流。
  */
 async function exceedsRateLimit(env: Env, emailHash: string): Promise<boolean> {
   const row = await env.DB.prepare(

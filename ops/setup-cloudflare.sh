@@ -7,7 +7,8 @@
 #   bash ops/setup-cloudflare.sh [--app <id>]
 #
 # 只写 Secrets（D1 已配置好时）：
-#   TURNSTILE_SECRET='...' CF_EMAIL_TOKEN='...' CF_ACCOUNT_ID='...' \
+#   TURNSTILE_SECRET='...' RATE_LIMIT_HMAC_SECRET='...' \
+#   TURNSTILE_EXPECTED_HOSTNAME='<app 域名>' CF_EMAIL_TOKEN='...' CF_ACCOUNT_ID='...' \
 #   MAIL_FROM='...' MAIL_TO='...' bash ops/setup-cloudflare.sh --secrets-only
 #
 # --app 指定目标 app（缺省为 app-registry 默认 app）。DB 名 / Pages 项目名 / wrangler.toml 路径
@@ -24,6 +25,7 @@ cd "$(dirname "$0")/.."
 
 WRANGLER="npx wrangler"
 PLACEHOLDER_ID="00000000-0000-0000-0000-000000000000"
+CONFIG_FILE="packages/inquiry/runtime-config.json"
 MIGRATIONS=(
   "ops/migrations/0001_create_inquiries.sql"
   "ops/migrations/0002_add_rate_limit.sql"
@@ -86,11 +88,38 @@ write_secret() {
 
 if [ "$SECRETS_ONLY" = true ]; then
   info "仅写入 Secrets（不改动 D1）"
-  write_secret TURNSTILE_SECRET "${TURNSTILE_SECRET:-}"
-  write_secret CF_EMAIL_TOKEN "${CF_EMAIL_TOKEN:-}"
-  write_secret CF_ACCOUNT_ID "${CF_ACCOUNT_ID:-}"
-  write_secret MAIL_FROM "${MAIL_FROM:-}"
-  write_secret MAIL_TO "${MAIL_TO:-}"
+  [ -f "$CONFIG_FILE" ] || fail "缺少询盘配置契约：$CONFIG_FILE"
+
+  TURNSTILE_ACTION_VALUE="$(node -e '
+    const fs = require("fs");
+    const config = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+    process.stdout.write(config.turnstileAction);
+  ' "$CONFIG_FILE")" || fail "无法读取 $CONFIG_FILE 的 turnstileAction"
+  [ -n "$TURNSTILE_ACTION_VALUE" ] || fail "$CONFIG_FILE 缺少 turnstileAction"
+
+  SECRET_NAMES="$(node -e '
+    const fs = require("fs");
+    const config = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+    for (const name of config.requiredSecrets) console.log(name);
+  ' "$CONFIG_FILE")" || fail "无法读取 $CONFIG_FILE 的 requiredSecrets"
+
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    value="${!name:-}"
+    case "$name" in
+      TURNSTILE_EXPECTED_ACTION)
+        if [ -n "$value" ] && [ "$value" != "$TURNSTILE_ACTION_VALUE" ]; then
+          fail "TURNSTILE_EXPECTED_ACTION 必须与前端 widget 的 action 一致：$TURNSTILE_ACTION_VALUE"
+        fi
+        value="$TURNSTILE_ACTION_VALUE"
+        ;;
+      TURNSTILE_EXPECTED_HOSTNAME)
+        [ -n "$value" ] || fail "必须提供 TURNSTILE_EXPECTED_HOSTNAME（当前 app 的生产域名）"
+        ;;
+    esac
+    write_secret "$name" "$value"
+  done <<< "$SECRET_NAMES"
+
   info "完成。线上 Secrets 已更新；本地测试值仍见 .dev.vars。"
   exit 0
 fi

@@ -13,7 +13,7 @@ name: Release Gate
 #
 # production 环境已创建，公有库支持 required_reviewers（服务端审批门禁，历史编号 B11 已关闭）：
 # 本 workflow 的 environment: production 在审批通过后才运行并读取生产 Secrets。
-# 云端保护规则的启用与核对见 docs/改进计划.md R13、README.md §发版与验收。
+# 云端保护规则与发布验收见 docs/production-acceptance.md §0。
 
 on:
   workflow_dispatch:
@@ -73,8 +73,8 @@ jobs:
         run: npm run check:docs
 
       - name: 生产 Secrets 核验（阻断）
-        # 只核对 Pages 项目上 5 个必需 Secret 的名称是否存在，不读取值；
-        # 值的正确性（site key 配套 / 邮箱 onboard）仍由 acceptance 清单的真实 E2E 人工核验。
+        # 只核对 Pages 项目上询盘配置契约列出的必需 Secret 名称是否存在，不读取值；
+        # 值的正确性（site key 配套 / hostname/action / 邮件配置）仍由 acceptance 清单的真实 E2E 人工核验。
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -90,7 +90,10 @@ jobs:
       - name: 严格上线闸门（阻断，真实域名）
         env:
           SITE_URL: ${{ inputs.site_url }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          REQUIRE_INQUIRY_READY: '1'
         # 品牌 / 域名 / 公司占位由 build-guard 的 REQUIRE_REAL_DOMAIN=1 把关。
+        # 公开 Turnstile site key 由 REQUIRE_INQUIRY_READY=1 把关，缺失即阻断。
         # noindex 由站点自行决定（当前保持 true，不对外索引），不在发布闸门强制 false。
         run: REQUIRE_REAL_DOMAIN=1 npm run build -- --app ${{ inputs.app }}
 
