@@ -27,7 +27,8 @@ import { getPath } from '../utils/getPath';
 import { INDUSTRY } from '../../data/industry.config';
 import type { SectionSource } from '@astro-framework/core';
 import { loadSectionItems } from './sectionSources';
-import { projectSpecs, type RenderedPage } from './render';
+import { projectSpecs } from './page-helpers';
+import type { RenderedPage } from './page-types';
 
 /**
  * @param pageId 页面 id（用于 SEO 取词与出错定位），与内容页的 `model:xx:en` 同风格

@@ -1,0 +1,16 @@
+{
+  "requiredSecrets": [
+    "TURNSTILE_SECRET",
+    "RATE_LIMIT_HMAC_SECRET",
+    "TURNSTILE_EXPECTED_HOSTNAME",
+    "TURNSTILE_EXPECTED_ACTION",
+    "CF_EMAIL_TOKEN",
+    "CF_ACCOUNT_ID",
+    "MAIL_FROM",
+    "MAIL_TO"
+  ],
+  "requiredBuildVars": [
+    "PUBLIC_TURNSTILE_SITE_KEY"
+  ],
+  "turnstileAction": "astro-inquiry"
+}

@@ -5,14 +5,10 @@
  * 本模块给 doc-sync 守卫与单测共用，避免两处各写一套解析。
  */
 
-/** 询盘链路依赖的运行期敏感键（按 app 清单一致，不随 app 变化）。 */
-export const EXPECTED_SECRET_NAMES = [
-  'TURNSTILE_SECRET',
-  'CF_EMAIL_TOKEN',
-  'CF_ACCOUNT_ID',
-  'MAIL_FROM',
-  'MAIL_TO',
-];
+import { REQUIRED_INQUIRY_SECRETS } from './inquiry-config.mjs';
+
+/** 询盘链路依赖的运行期键（按 app 清单一致，不随 app 变化）。 */
+export const EXPECTED_SECRET_NAMES = REQUIRED_INQUIRY_SECRETS;
 
 /**
  * 找出 wrangler.toml 文本中 [vars] 段里声明的 secret 同名键。
