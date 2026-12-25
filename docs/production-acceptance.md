@@ -9,6 +9,8 @@
 - [ ] 合并后核对 Cloudflare Pages 部署的 commit SHA 与 `GATE_SHA` 一致；三者不一致则停止发布并排查。
 - [ ] 完成下方人工验收；CI 绿只是工程门禁，不代表可上线。发布模型：push `main` → Pages Git 集成自动 build + deploy；`release.yml` 不直接部署。
 
+> **分支保护核验（2026-12-25）**：`main` 的必需检查为 `global-checks` / `checks (industry)` / `checks (beauty)`，`strict=true`、`enforce_admins=true`、`required_approving_review_count=1`，禁止强推与删除分支。管理员账号（`viewerPermission=ADMIN`）创建临时 PR 实测为 `REVIEW_REQUIRED` / `BLOCKED`，无法绕过人工审批；测试 PR 已关闭，临时分支已删除。
+
 ## 1. 域名、页面与 SEO
 
 - [ ] 各 app 的 `astro.config.mjs` 的 `site` 已是真实域名，与 Cloudflare 自定义域一致；`wrangler.toml` 的 `database_id` 非占位。
