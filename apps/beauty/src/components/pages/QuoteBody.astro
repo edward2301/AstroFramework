@@ -37,8 +37,8 @@ const dict = t(locale);
 
 /**
  * Turnstile site key 是公开值（不是密钥），构建期由 PUBLIC_TURNSTILE_SITE_KEY 注入。
- * 留空时不渲染 widget，服务端也只靠 honeypot/限流/去重防护——避免配置 secret 却没配
- * site key 时把所有询盘拒掉。
+ * 留空时仅用于本地未启用 Turnstile 的联调；服务端配置 TURNSTILE_SECRET 后会拒绝空 token。
+ * 发布构建由 build-guard 强制要求该变量，不能把「不渲染 widget」当作降级方案。
  */
 const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim();
 ---

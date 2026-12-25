@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { appIds } from '@astro-framework/core/app-registry';
+import { appForPackageSpecifier } from './shared/app-target.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const APPS = new Set(appIds());
@@ -100,7 +101,7 @@ for (const abs of walk(root)) {
   for (const { text: spec, line } of specifiers(sf)) {
     const at = line + lineOffset;
     const resolved = resolveSpecifier(spec, abs);
-    const targetApp = appOf(resolved) ?? (APPS.has(spec.replace('@astro-framework/', '')) ? spec.replace('@astro-framework/', '') : null);
+    const targetApp = appOf(resolved) ?? appForPackageSpecifier(spec, APPS);
 
     // packages/tests 的跨 app 契约测试是共享准入规则第 4 条要求的合法反向引用
     if (fromPkg && fromPkg !== 'tests' && (targetApp || resolved.startsWith('apps/'))) {
