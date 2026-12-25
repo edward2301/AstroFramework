@@ -16,13 +16,11 @@ Node 版本以 `.nvmrc` 为准，`.node-version` 与 `package.json` 的 `engines
 | `npm run validate` / `npm run check:docs` | 内容体检 / 文档对账 + skill 自检 |
 | `npm run check:architecture` | 架构边界守卫（CI 阻断） |
 | `npm run check:redirects` / `npm run check:layout` | 301 校验 / 全站布局体检（CI 阻断） |
-| `npm run deploy` | 构建并部署到 Cloudflare Pages |
+| `npm run deploy` | 本地构建并直传（Git 集成为主，仅备用） |
 
-完整命令表与“什么时候用”见 `docs/上手指南.md` §2.2（owner）。
+完整命令表与“什么时候用”见 `docs/上手指南.md` §2.2（owner）；质量门与执行时机见 §8。构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过。部署、D1、询盘运行见 `ops/deploy/cloudflare/{README,d1,inquiry}.md`；`CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时占位域名会构建失败。
 
-质量门与执行时机见 `docs/上手指南.md` §2.2；构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过。部署与 D1 见 `ops/deploy/cloudflare/README.md`；`CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时占位域名会构建失败。
-
-运营在 `apps/<id>/` 目录内启动 codebuddy 时，各自 app 的 `.codebuddy/settings.json` 会把「脚手架/对方 app 不可写、7 个管理员技能隐藏、整仓可读」作为护栏生效；从仓库根启动的管理员不受此限。操作见 `docs/上手指南.md` §2.2.1，设计归属见 `docs/共享代码边界.md` §3。
+运营在 `apps/<id>/` 目录内启动 codebuddy 时，各自 app 的 `.codebuddy/settings.json` 会把「脚手架/对方 app 不可写、7 个管理员技能隐藏、整仓可读」作为护栏生效；从仓库根启动的管理员不受此限。操作见 `docs/上手指南.md` §2.2.1，设计归属见 `docs/开发框架设计.md` §9.4。
 
 **护栏拦下写入后，禁止提权诱导**：在 app 会话里改脚手架/对方 app/根文件被护栏拒绝时，不得把改动转写成仓库外的补丁（如 `d:/tmp/*.patch`）、不得让用户去仓库根执行 `git apply`、不得让用户重开仓库根会话来绕过。正确做法是如实报告边界，并说明该改动属管理员职责、请在仓库根会话由管理员执行。护栏是项目边界，不是待绕过的障碍。
 

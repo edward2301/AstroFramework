@@ -17,26 +17,27 @@ description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检�
 ## 事实源
 - 脚本：`package.json` 的 `build`、`deploy`、`validate`、`test`、`check-links`。
 - 域名：各 app 的 `apps/<id>/astro.config.mjs` 的 `site`（每 app 唯一来源）。
-- Pages/D1：各 app 的 `apps/<id>/wrangler.toml`（每 app 一份，Root=app 目录）、`ops/deploy/cloudflare/README.md`；app 清单见 `app-registry`。
+- Pages/D1/询盘：各 app 的 `apps/<id>/wrangler.toml`、`ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md`；app 清单见 `app-registry`。
 - 路由与缓存：`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
 - 构建守卫：`packages/tooling/build-guard.mjs`。
-- CI：`.github/workflows/ci.yml`（非阻断预检）；发布前须过阻断式 `.github/workflows/release.yml`（`workflow_dispatch`，严格闸门；`noindex` 不在闸门强制，当前站点保持 true、sitemap 断言按状态判断），再 push 到 `main` 由 Pages Git 集成自动部署（闸门不直接部署）。
+- CI：`.github/workflows/ci.yml`（`global-checks` + app 矩阵，PR 合并门禁）；发布前须过阻断式 `.github/workflows/release.yml`（`workflow_dispatch`，严格闸门；`noindex` 不在闸门强制，当前站点保持 true、sitemap 断言按状态判断），再 push 到 `main` 由 Pages Git 集成自动部署（闸门不直接部署）。
 - robots：`apps/<id>/src/pages/robots.txt.ts`。
 - 组织与占位：`apps/<id>/content/config/organization.json`、`apps/<id>/content/config/site.json`、`apps/<id>/public/logo.png`、`apps/<id>/public/og-default.webp`。
 
 ## 步骤
 1. 预检：Node 版本见 `.nvmrc`（`nvm use`）、完整 git 历史（sitemap `lastmod` 依赖）、`site` 不是 `example.com`（`CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时会直接失败）。
-2. 质量门：按指南 §2.2 执行。`npm run build` 只含 check + 构建守卫，不含 Vitest，别把 test 省掉。
+2. 质量门：按指南 §8 执行。`npm run build` 只含 check + 构建守卫，不含 Vitest，别把 test 省掉。
 3. 构建：`npm run build`；确认 `dist/` 有分语言 404、`sitemap-index.xml`、`robots.txt`。
-4. 预览：本仓默认用本地 `npm run dev` / `npm run preview` 验收，**暂不采用 Cloudflare Pages 云端预览部署**；云端预览（如 `npx wrangler pages deploy --branch preview`）仅作备用，不纳入当前发版流程（见 `ops/deploy/cloudflare/README.md` §3）。
-5. 生产：`npm run deploy`（= `npm run build && wrangler pages deploy`）。部署前确认当前分支与产物。
-6. D1：先 `--local` 演练；远程写入前 `d1 export` 备份；再 `--remote` 执行。`<DB>` 为 app 同名库（industry / beauty）。
-7. 烟测：按 `ops/deploy/cloudflare/README.md` §5 的 curl 清单检查 404、301、尾斜杠、正常页与中文 404。
+4. 预览：默认用本地 `npm run dev` / `npm run preview` 验收，**暂不采用 Cloudflare Pages 云端预览部署**；云端预览仅作备用且复用生产 D1（见 `ops/deploy/cloudflare/README.md` §2.2）。
+5. 生产：常规走 push `main` + Pages Git 集成自动部署；发布前先过 `release.yml` 并完成验收。`npm run deploy` 仅作无 Git 集成时的本地备用路径。
+6. D1：按 `ops/deploy/cloudflare/d1.md`；先 `--local` 演练，远程写入前 `d1 export` 备份，再 `--remote` 执行。每 app 只有一份 D1，不设 staging / preview 库，临时远程演练库用完即删。
+7. 烟测：按 `ops/deploy/cloudflare/README.md` §3 的 curl 清单检查 404、301、尾斜杠、正常页、中文 404、询盘 400 与 D1 绑定。
 8. 回滚：Pages 在控制台/`wrangler pages deployment list` 回滚；D1 不会随 Pages 回滚，数据要单独恢复。
 
 ## 不变量
 - 域名唯一来源是 `apps/<id>/astro.config.mjs` 的 `site`；不要在组件或内容里再写一份域名。
 - 静态页面不连 D1；动态询盘由 Pages Functions（`apps/<id>/functions/api/inquiry.ts`）经 `DB` binding 写入，运维用 Wrangler CLI 查询/迁移/备份。
+- 每 app 只有一份 D1（独立 `database_id`），不设独立 staging / preview 库；Pages 预览复用生产绑定。
 - `apps/<id>/wrangler.toml` 的 `database_id` 已回填真实 id；换库或重建后必须同步更新，全零会让 Pages Function 发布失败（`Error 8000022`）。
 - 远程 D1 写入前必须 `d1 export` 备份；`.sql` 文件不提交仓库。
 - Pages 回滚不回滚 D1；数据恢复必须单独执行。
@@ -59,11 +60,11 @@ description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检�
 发布前检查清单：
 
 - [ ] 预检：Node 见 `.nvmrc`、完整 git 历史、`site` 非 `example.com`
-- [ ] 质量门按指南 §2.2
+- [ ] 质量门按指南 §8
 - [ ] `npm run build` 产物含分语言 404、sitemap、robots
-- [ ] 预览/生产命令见 `ops/deploy/cloudflare/README.md` §3
-- [ ] D1 远程写入先 `d1 export`；命令见 §4
-- [ ] 烟测 curl 清单见 §5
+- [ ] 预览/生产与烟测见 `ops/deploy/cloudflare/README.md` §2–§3
+- [ ] D1 远程写入先 `d1 export`；命令见 `ops/deploy/cloudflare/d1.md`
+- [ ] Secrets / Turnstile / 邮件配置见 `ops/deploy/cloudflare/inquiry.md`
 
 **反例**：只跑 `npm run build`（不含 Vitest）就发布 → 质量门缺口；必须补 `npm run test`。
 

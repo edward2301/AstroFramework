@@ -32,7 +32,7 @@ apps/<id>/content/data/** → apps/<id>/src/content.config.ts → apps/<id>/src/
 ## 双语与 i18n
 
 - `packages/core/src/routing.ts` 是语言与路径映射的唯一来源（`LOCALES`、`LOCALE_PREFIX`、`LOCALE_LABELS`、`LOCALE_META`、`localizePath`/`parsePath`/`alternatePaths`）。`apps/<id>/astro.config.mjs` 的 i18n 与 sitemap locales 直接从这里导入，无需另改。
-- `LOCALE_PREFIX` 等是 `Record<Locale,…>`，漏加会编译失败；新增语言的完整清单见 `.codebuddy/skills/add-locale/SKILL.md`（含 tests 语言断言），指南 §5.6 是索引版。
+- `LOCALE_PREFIX` 等是 `Record<Locale,…>`，漏加会编译失败；新增语言的完整清单见 `.codebuddy/skills/add-locale/SKILL.md`（含 tests 语言断言），指南 §4 是索引版。
 - 译文按形态分两类：参数型写在条目的 `locales.<lang>`，补充字段可缺省回落；guides/faqs 按目录分语言。`REQUIRED_TRANSLATION` 必填字段与整块缺译由构建脚本判错。
 - 界面文案值在 `apps/<id>/content/dict/{common,domain}.json`（`ui.ts` 只是合并出口）；导航/页脚标签在条目 `nav.label`；页面级 SEO 在条目 `seo`。
 
@@ -45,7 +45,7 @@ apps/<id>/content/data/** → apps/<id>/src/content.config.ts → apps/<id>/src/
 
 ## 关键修改点速查
 
-完整表见 `docs/上手指南.md` §6；这里只列速查。
+完整表见 `docs/上手指南.md` §5；这里只列速查。
 
 | 要改什么 | 位置 |
 |---|---|
@@ -58,4 +58,4 @@ apps/<id>/content/data/** → apps/<id>/src/content.config.ts → apps/<id>/src/
 | 加新语言 | 从 `packages/core/src/routing.ts` 的 `LOCALES` 起；完整清单见 `add-locale` 技能 |
 | 新增 app | `packages/core/src/app-registry.ts`（登记）+ `apps/<id>/`；走 `add-app` 技能。每 app = 一个 Pages 项目、一份 wrangler.toml、一份内容树、一个域名；一次部署仍只产出一个 app（一个 INDUSTRY + 一套语言 + 一个 origin） |
 | 部署 | 各 app 的 `apps/<id>/wrangler.toml`、`ops/deploy/cloudflare/README.md` |
-| D1 | 各 app 的 `apps/<id>/wrangler.toml` 的 `[[d1_databases]]`（每 app 独立库）；命令见 `ops/deploy/cloudflare/README.md` |
+| D1 | 各 app 的 `apps/<id>/wrangler.toml` 的 `[[d1_databases]]`（每 app 独立库，不设 staging / preview 库，预览复用生产绑定）；命令见 `ops/deploy/cloudflare/d1.md` |

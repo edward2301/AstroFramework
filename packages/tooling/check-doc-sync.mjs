@@ -48,7 +48,7 @@ const report = (file, line, msg) => {
 };
 
 // 技能目录可能新增，按目录枚举。docFiles 只收核心设计/指南与运维手册；
-// 状态与任务台账类文档（如 docs/改进计划.md）由任务自身维护，不列入自动计数扫描。
+// 历史记录与内容文件不列入自动计数扫描。
 const skillDir = path.join(root, '.codebuddy', 'skills');
 const skillDocs = readdirSync(skillDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -62,8 +62,9 @@ const docFiles = [
   'README.md',
   'docs/上手指南.md',
   'docs/开发框架设计.md',
-  'docs/共享代码边界.md',
   'ops/deploy/cloudflare/README.md',
+  'ops/deploy/cloudflare/d1.md',
+  'ops/deploy/cloudflare/inquiry.md',
   '.codebuddy/CODEBUDDY.md',
   ...ruleDocs,
   ...skillDocs,
@@ -273,15 +274,15 @@ if (existsSync(path.join(root, ACCEPTANCE_REL))) {
 const migrationsDir = path.join(root, 'ops', 'migrations');
 const migrationFiles = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
 const setupRel = 'ops/setup-cloudflare.sh';
-const cloudflareReadmeRel = 'ops/deploy/cloudflare/README.md';
+const d1OpsRel = 'ops/deploy/cloudflare/d1.md';
 const setupText = read(setupRel);
-const cloudflareReadmeText = read(cloudflareReadmeRel);
+const d1OpsText = read(d1OpsRel);
 for (const file of migrationFiles) {
   if (!setupText.includes(file)) {
     report(setupRel, 0, `迁移清单缺少 ${file}（ops/migrations 中存在但 setup 脚本未登记）`);
   }
-  if (!cloudflareReadmeText.includes(file)) {
-    report(cloudflareReadmeRel, 0, `迁移清单缺少 ${file}（§2 初始化命令未登记，新库会漏迁移）`);
+  if (!d1OpsText.includes(file)) {
+    report(d1OpsRel, 0, `迁移清单缺少 ${file}（初始化命令未登记，新库会漏迁移）`);
   }
 }
 

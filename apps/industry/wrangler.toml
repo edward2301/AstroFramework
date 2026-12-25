@@ -18,10 +18,13 @@ compatibility_date = "2025-01-01"
 #    GitHub 部署不会用 [vars] 覆盖 Dashboard 构建变量——构建值以 Dashboard 为准并已验证生效。
 # 2) 运行期 Secrets：TURNSTILE_SECRET 等敏感键只作 Cloudflare Pages Secrets，
 #    禁止在 [vars] 声明同名键——变量与 Secret 共用 binding 命名空间，同名 var 会替换并删除线上 Secret
-#    （见 Cloudflare Secrets 文档与 docs/runbooks/secrets.md），不是「Secret 覆盖 var」。
+#    （见 Cloudflare Secrets 文档与 ops/deploy/cloudflare/inquiry.md），不是「Secret 覆盖 var」。
 # 本项目配置记录（换 Cloudflare 时照此重配；敏感值只记来源，明文只在 Cloudflare Secrets）：
-# 运行期 Secrets（Cloudflare Pages Secrets，禁止写进 [vars]）：
+# 运行期 Secrets（Cloudflare Pages Secrets，禁止写进 [vars]；清单见 packages/inquiry/runtime-config.json）：
 #   TURNSTILE_SECRET          = Turnstile widget "astro-inquiry" 的 Secret Key（Cloudflare Dashboard 查看）
+#   RATE_LIMIT_HMAC_SECRET    = 限流邮箱摘要的 HMAC 密钥
+#   TURNSTILE_EXPECTED_HOSTNAME = 本 app 的生产域名（siteverify 强校验）
+#   TURNSTILE_EXPECTED_ACTION = 与前端 widget 一致的 action（astro-inquiry）
 #   CF_EMAIL_TOKEN            = API Token "tina"（Email Sending + Email Routing Addresses 权限）
 #   CF_ACCOUNT_ID             = 来源：Cloudflare Dashboard 查看（不在仓库明文记录）
 #   MAIL_FROM                 = noreply@hsyxonline.top
@@ -29,7 +32,7 @@ compatibility_date = "2025-01-01"
 # 构建期变量（Dashboard Build Environment Variables 为准；[vars] 留档，Functions 不读取）：
 #   SITE_URL                  = https://industry.hsyxonline.top
 #   PUBLIC_TURNSTILE_SITE_KEY = 0x4AAAAAAGyQIOmVnNvgnmAy
-# 本地开发把这五个 Secret 写进 .dev.vars（不入库，键名见 docs/runbooks/secrets.md）；跳过人机验证另设 TURNSTILE_DEV_BYPASS=1。
+# 本地开发把运行期键写进 .dev.vars（不入库，键名见 ops/deploy/cloudflare/inquiry.md）；跳过人机验证另设 TURNSTILE_DEV_BYPASS=1。
 # packages/tooling/check-doc-sync.mjs 检查 #9 会阻止同名键回归。
 
 # [vars] = Pages Functions 运行期 bindings。此处两项与构建期变量同名，仅作仓库留档：
