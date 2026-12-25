@@ -1,5 +1,5 @@
 /**
- * 全站布局体检（本地与 CI 同一套 Playwright 实现）。
+ * 全站布局体检（Playwright 实现）。
  *
  * 对 dist 全部页面（含 /404/ 与 /zh/404/，不排除任何页面）自动测量：
  *  1. 空带：页头（或 404 的 site-header）下边线 → 首块可见内容 top，阈值 72px
@@ -8,7 +8,7 @@
  *     主按钮为信号蓝实底；按设计隐藏的元素不计异常
  *
  * 用 Playwright chromium，不再依赖本机 Edge / CDP / 平台特有进程管理。
- * 运行前提：先 npm run build，再 npx playwright install chromium（CI 已自动安装）。
+ * 运行前提：先 npm run build，再 npx playwright install chromium。
  *   npm run check:layout -- 390
  *   npm run check:layout -- --app beauty 1600
  * 退出码：发现异常 = 1，全绿 = 0，环境问题 = 2。
@@ -90,7 +90,7 @@ try {
   );
   await assertPreviewApp(ctx.app.id);
 
-  // CI 用 Playwright 自带 chromium；本地也可用已安装的 Edge：PLAYWRIGHT_BROWSER=msedge
+  // 默认用 Playwright 自带 chromium；本地也可用已安装的 Edge：PLAYWRIGHT_BROWSER=msedge
   const channel = process.env.PLAYWRIGHT_BROWSER === 'msedge' ? 'msedge' : undefined;
   browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
   const context = await browser.newContext({

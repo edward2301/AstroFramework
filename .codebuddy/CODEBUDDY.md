@@ -14,8 +14,8 @@ Node 版本以 `.nvmrc` 为准，`.node-version` 与 `package.json` 的 `engines
 | `npm run dev` / `npm run build` | 本地开发 / 构建（串起 check + validate + 链接检查） |
 | `npm run check` / `npm run test` / `npm run test:all` | 类型检查 / Vitest 单测（默认 app / 全 app） |
 | `npm run validate` / `npm run check:docs` | 内容体检 / 文档对账 + skill 自检 |
-| `npm run check:architecture` | 架构边界守卫（CI 阻断） |
-| `npm run check:redirects` / `npm run check:layout` | 301 校验 / 全站布局体检（CI 阻断） |
+| `npm run check:architecture` | 架构边界守卫（本地手动质量门） |
+| `npm run check:redirects` / `npm run check:layout` | 301 校验 / 全站布局体检（本地手动质量门） |
 | `npm run deploy` | 本地构建并直传（Git 集成为主，仅备用） |
 
 完整命令表与“什么时候用”见 `docs/上手指南.md` §2.2（owner）；质量门与执行时机见 §8。构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过。部署、D1、询盘运行见 `ops/deploy/cloudflare/{README,d1,inquiry}.md`；`CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时占位域名会构建失败。
@@ -31,7 +31,7 @@ Node 版本以 `.nvmrc` 为准，`.node-version` 与 `package.json` 的 `engines
 - 架构：`framework-arch`（全站架构与脚手架总管，判定「改什么 → 去哪个 skill」）
 - 内容录入：`content-model` · `content-category` · `content-application-case` · `content-resources` · `seo-copy`
 - 质量与多语言：`validate-fix` · `add-locale`
-- 项目扩展：`add-app`（新增独立项目/app，手工建 `apps/<id>/` 并登记 registry / CI 矩阵，页面代码各 app 自有、可自由设计；须一并生成该 app 的 `.codebuddy/settings.json` 护栏）· `add-industry`（换一个 app 的行业 preset/垂直站，框架代码不动）
+- 项目扩展：`add-app`（新增独立项目/app，手工建 `apps/<id>/` 并登记 registry，页面代码各 app 自有、可自由设计；须一并生成该 app 的 `.codebuddy/settings.json` 护栏）· `add-industry`（换一个 app 的行业 preset/垂直站，框架代码不动）
 - 运维：`deploy-ops`
 - 文档同步：`doc-sync`
 

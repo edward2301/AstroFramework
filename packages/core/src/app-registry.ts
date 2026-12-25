@@ -6,7 +6,7 @@
  * （一个 INDUSTRY + 一套语言 + 一个 origin），SEO/i18n 单源语义不变。
  *
  * 本模块是纯数据 + resolver，不 import 任何具体 app（避免循环依赖）。
- * tooling / 根脚本 / CI 一律经此解析，不得散落 apps/industry 硬编码。
+ * tooling / 根脚本一律经此解析，不得散落 apps/industry 硬编码。
  */
 
 export interface AppDef {
@@ -70,7 +70,7 @@ export function defaultAppId(): string {
   return DEFAULT_APP.id;
 }
 
-/** 全部 app id（CI matrix / --all 用） */
+/** 全部 app id（--all 与工具脚本用） */
 export function appIds(): string[] {
   return APPS.map((a) => a.id);
 }

@@ -14,3 +14,13 @@ export const INQUIRY_RUNTIME_CONFIG = JSON.parse(fs.readFileSync(INQUIRY_RUNTIME
 export const REQUIRED_INQUIRY_SECRETS = Object.freeze([...INQUIRY_RUNTIME_CONFIG.requiredSecrets]);
 export const REQUIRED_INQUIRY_BUILD_VARS = Object.freeze([...INQUIRY_RUNTIME_CONFIG.requiredBuildVars]);
 export const TURNSTILE_ACTION = INQUIRY_RUNTIME_CONFIG.turnstileAction;
+
+/**
+ * 返回发布构建必需但 env 中缺失（或空白）的构建期变量名。
+ * 纯函数，供 build-guard 与契约测试共用。
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {string[]}
+ */
+export function missingInquiryBuildVars(env = process.env) {
+  return REQUIRED_INQUIRY_BUILD_VARS.filter((name) => !(env[name] ?? '').trim());
+}

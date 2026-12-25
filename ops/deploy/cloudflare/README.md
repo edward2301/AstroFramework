@@ -28,7 +28,7 @@
 
 ### Pages 项目与 Git 集成
 
-生产发版走 **Git 集成**：PR 通过必需检查与分支保护后合并，push 到 `main` 后 Cloudflare 云端 build + deploy；本地 `npm run deploy` 仅在无 Git 集成时备用。
+生产发版走 **Git 集成**：本地检查通过后 push / 合并到 `main`（GitHub Actions CI 已移除；分支保护允许直推，仍禁止强推与删除分支），由 Cloudflare 云端 build + deploy；本地 `npm run deploy` 仅在无 Git 集成时备用。
 
 每个 app 一个 Pages 项目：
 
@@ -53,7 +53,7 @@ Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置�
 
 **发布步骤**：
 
-1. 本地 `npm run build` 通过；CI（`npm run test:all`、构建、smoke、布局检查）全绿。
+1. 本地工程检查通过：`npm run check:all`（文档对账 / 架构 / Lint）、`npm run test:all`、`npm run build -- --app <id>`；必要时加 `npm run check:layout` / `npm run check:budget -- --strict` / `npm run test:visual`。GitHub Actions CI 已移除，这些检查不再自动执行。
 2. 按 `docs/production-acceptance.md` 完成人工验收。
 3. push / 合并到 `main`，由 Cloudflare Pages Git 集成自动部署；核对部署 commit SHA 与预期发布 SHA 一致。
 
@@ -66,7 +66,7 @@ Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置�
 
 **事故处置**：
 
-- 发布前检查：CI 绿、`npm run build`、`npm run check:redirects`；涉及 D1 迁移时先在本地 `--local` 或一次性临时库验证（见 [d1.md](d1.md)），再发布代码。
+- 发布前检查：`npm run check:all`、`npm run test:all`、`npm run build`、`npm run check:redirects`；涉及 D1 迁移时先在本地 `--local` 或一次性临时库验证（见 [d1.md](d1.md)），再发布代码。
 - 故障定位顺序：D1_ERROR（表 / 字段 / binding）→ Turnstile（Secret / hostname / action）→ 邮件通知（`notification_status` / `notification_error` / Activity log）→ Pages 路由 / 缓存头。
 - 数据错误或迁移失败：先导出当前 D1，按 [d1.md](d1.md) 恢复；Pages 回滚不会恢复数据。
 - 邮件失败但线索已入库：不重发前端请求，按 `notification_status='failed'` / `config_missing` 排查配置或人工补发。

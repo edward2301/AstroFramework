@@ -9,7 +9,6 @@
  *  5. add-locale 预登记债回潮：路由测试/模板硬编码 zh-CN 或 locale === 'zh'
  *  6. 行业配置层文档指针缺失（换行业时找不到入口）
  *  7. 禁用 token 回潮（已删除的入口/已迁移的文件形态不得重现）
- *  8. ci.yml 的 matrix.app 与 app-registry 的 appIds() 不一致（新增/移除 app 漏改 CI）
  *  9. wrangler.toml 的 [vars] 声明了 Secret 同名键（同名 var 会替换并删除线上 Secret）
  * 12. 生产验收清单 §0 回潮旧品牌/邮箱/电话/地址/迁移状态：该节只列路径与字段，值以 app config 为准
  * 13. ops/migrations/*.sql 的新增迁移未在 setup 脚本与 Cloudflare 运维 README 登记（新库初始化漏迁移）
@@ -26,11 +25,8 @@ import path from 'node:path';
 import { DOC_BANNED_TOKENS } from './shared/deprecations.ts';
 import { cliAppContext } from './shared/app-context.mjs';
 import { findSecretVarConflicts } from './shared/secrets-hygiene.mjs';
-import {
-  findMatrixAppLine,
-} from './shared/doc-sync-checks.mjs';
 
-// app 清单事实源；check 8 用它校对 ci.yml 的矩阵镜像。
+// app 清单事实源；check 9 用它枚举各 app 的 wrangler.toml 做 Secrets 绑定卫生检查。
 // 顶层 await 写法与 check-skills.mjs 一致（Node 24 类型擦除）。
 const { appIds } = await import('@astro-framework/core/app-registry');
 
@@ -175,32 +171,6 @@ for (const rel of docFiles) {
       if (rule.re.test(line)) report(rel, i + 1, rule.msg);
     }
   });
-}
-
-// 8) CI 矩阵是 app 清单的镜像：新增/移除 app 时漏改 ci.yml 会让新 app 无人测试。
-//    与 app-registry 的 appIds() 做集合完全相等（子集放行会漏掉「注册了但没进矩阵」）。
-//    找不到矩阵行一律报错，避免 YAML 改格式后静默放过。
-const ciRel = '.github/workflows/ci.yml';
-if (!existsSync(path.join(root, ciRel))) {
-  report(ciRel, 0, 'CI 工作流文件不存在，无法校验矩阵');
-} else {
-  const ciLines = numberedLines(ciRel);
-  const found = findMatrixAppLine(ciLines);
-  if (!found) {
-    report(ciRel, 0, '找不到 matrix.app 数组行；矩阵格式变更后需同步本守卫');
-  } else {
-    const idx = found.idx;
-    const actual = new Set(found.ids);
-    const expected = new Set(appIds());
-    const missing = [...expected].filter((id) => !actual.has(id));
-    const extra = [...actual].filter((id) => !expected.has(id));
-    if (missing.length || extra.length) {
-      const parts = [];
-      if (missing.length) parts.push(`缺少 [${missing.join(', ')}]（在矩阵补上）`);
-      if (extra.length) parts.push(`多余 [${extra.join(', ')}]（已从 app-registry 移除，删掉）`);
-      report(ciRel, idx + 1, `CI 矩阵 app 项与 appIds() 不一致：${parts.join('；')}`);
-    }
-  }
 }
 
 const registeredIds = appIds();

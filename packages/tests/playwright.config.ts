@@ -17,7 +17,7 @@ export default defineConfig({
     baseURL: process.env.VISUAL_BASE_URL ?? 'http://localhost:4321',
     trace: 'retain-on-failure',
     // 本地默认复用已安装的 Edge（check-layout 也依赖它），免去下载 Chromium；
-    // CI 设 PLAYWRIGHT_BROWSER=chromium 并先 playwright install chromium。
+    // 无 Edge 的环境可设 PLAYWRIGHT_BROWSER=chromium 并先 npx playwright install chromium。
     ...(process.env.PLAYWRIGHT_BROWSER ? {} : { channel: 'msedge' as const }),
   },
   projects: [

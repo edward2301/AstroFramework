@@ -4,7 +4,7 @@
  * 所有校验/构建脚本经此拿 app 与仓库路径，不再硬编码 apps/industry。
  * app 事实源是 @astro-framework/core/app-registry。
  *
- * 目标 app 的优先级：`--app <id>` 参数 > APP env（run.mjs / CI 设置）> 默认 app（industry）。
+ * 目标 app 的优先级：`--app <id>` 参数 > APP env（run.mjs 设置）> 默认 app（industry）。
  * 参数解析只在这里实现一次，脚本不要再各写 `process.argv.indexOf('--app')`。
  */
 import path from 'node:path';
@@ -76,7 +76,7 @@ export function stripAppArgs(argv = process.argv.slice(2)) {
  * 脚本的 CLI 分支统一用它，不要直接 `getAppContext()`，否则 `--app` 会被静默忽略。
  *
  * 参数错误（缺值 / 未知 app）在这里收敛成一行提示 + 退出码 2：
- * 这类是用户输入错误，打印堆栈只会掩盖真正原因；CI 也能按退出码区分「参数错」与「检查未通过」。
+ * 这类是用户输入错误，打印堆栈只会掩盖真正原因；调用方也能按退出码区分「参数错」与「检查未通过」。
  */
 export function cliAppContext(argv = process.argv.slice(2)) {
   try {

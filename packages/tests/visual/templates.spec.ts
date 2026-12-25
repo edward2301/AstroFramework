@@ -100,7 +100,7 @@ for (const template of templates) {
   });
 }
 
-// 交互型无障碍用例（CI 非阻断步骤内运行）：验证运行期的键盘同步与提交中播报。
+// 交互型无障碍用例（本地手动运行）：验证运行期的键盘同步与提交中播报。
 // 只在 desktop project 跑一次，避免 mobile project 重复；不依赖真实后端（mock API）。
 test.describe('运行期无障碍交互', () => {
   test('分类页 tabs：Home/End 与方向键切换时焦点和选中态同步', async ({ page }, testInfo) => {

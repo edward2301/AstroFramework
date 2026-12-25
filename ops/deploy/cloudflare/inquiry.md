@@ -44,6 +44,8 @@ CF_EMAIL_TOKEN=... CF_ACCOUNT_ID=... MAIL_FROM=... MAIL_TO=... \
 bash ops/setup-cloudflare.sh --secrets-only --app <id>
 ```
 
+脚本在写入任何 Secret 之前，会把 `TURNSTILE_EXPECTED_HOSTNAME` 与该 app `apps/<id>/wrangler.toml` `[vars]` 的 `SITE_URL` 生产域名交叉校验；不一致、`SITE_URL` 缺失或仍是占位域名时直接失败，不写入任何 Secret。`check:secrets` 只能核验名称（值加密不可读），域名值的一致性由这一步与真实浏览器 E2E 兜底。
+
 或手工逐项写入（每个 app 各一次）：
 
 ```sh

@@ -7,8 +7,10 @@ import {
   INQUIRY_RUNTIME_CONFIG,
   REQUIRED_INQUIRY_SECRETS,
   TURNSTILE_ACTION,
+  missingInquiryBuildVars,
 } from '../tooling/shared/inquiry-config.mjs';
 import { REQUIRED_SECRETS } from '../tooling/check-secrets.mjs';
+import { assertInquiryBuildConfig } from '../tooling/build-guard.mjs';
 
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -51,5 +53,24 @@ describe('询盘运行配置契约', () => {
 
   it('发布构建要求的公开变量在清单中有声明', () => {
     expect(INQUIRY_RUNTIME_CONFIG.requiredBuildVars).toEqual(['PUBLIC_TURNSTILE_SITE_KEY']);
+  });
+
+  it('构建期变量缺失检测：缺失或空白返回键名，齐全返回空数组', () => {
+    expect(missingInquiryBuildVars({})).toEqual(['PUBLIC_TURNSTILE_SITE_KEY']);
+    expect(missingInquiryBuildVars({ PUBLIC_TURNSTILE_SITE_KEY: '   ' })).toEqual([
+      'PUBLIC_TURNSTILE_SITE_KEY',
+    ]);
+    expect(missingInquiryBuildVars({ PUBLIC_TURNSTILE_SITE_KEY: '0xABC' })).toEqual([]);
+  });
+
+  it('严格构建（CF_PAGES=1 或 REQUIRE_INQUIRY_READY=1）缺 site key 即抛错，非严格不阻断', () => {
+    expect(() => assertInquiryBuildConfig({})).not.toThrow();
+    expect(() => assertInquiryBuildConfig({ CF_PAGES: '1' })).toThrow(/PUBLIC_TURNSTILE_SITE_KEY/);
+    expect(() => assertInquiryBuildConfig({ REQUIRE_INQUIRY_READY: '1' })).toThrow(
+      /PUBLIC_TURNSTILE_SITE_KEY/
+    );
+    expect(() =>
+      assertInquiryBuildConfig({ CF_PAGES: '1', PUBLIC_TURNSTILE_SITE_KEY: '0xABC' })
+    ).not.toThrow();
   });
 });

@@ -16,18 +16,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP_MARKER, getAppContext } from './shared/app-context.mjs';
-import { REQUIRED_INQUIRY_BUILD_VARS } from './shared/inquiry-config.mjs';
+import { missingInquiryBuildVars } from './shared/inquiry-config.mjs';
 import { localized404Prefixes } from './shared/routes.mjs';
 import { checkLinks } from './check-links.mjs';
 import { checkCssScope } from './check-css-scope.mjs';
 import { appendModelRedirects } from './model-redirects.mjs';
 
 /**
- * 域名守卫：CI 或显式要求时拒绝占位域名。
+ * 域名守卫：CI 环境变量或显式要求时拒绝占位域名。
  *
  * 放在 build:start 而不是配置加载期：canonical/og:url/JSON-LD/sitemap 都依赖 site，
  * 带占位域名构建出来的产物不可发布；但 astro check / dev 不应因此失败，
- * 否则 CI 里的类型检查只能靠临时关掉 CI 变量绕过。
+ * 否则严格构建只能靠临时关掉 CI 变量绕过。
  */
 /** 占位域名清单：canonical/og:url/JSON-LD/sitemap 依赖 site，带这些域名构建的产物不可发布 */
 const PLACEHOLDER_HOSTS = ['example.com', 'localhost', 'yourdomain.com'];
@@ -35,11 +35,12 @@ const PLACEHOLDER_HOSTS = ['example.com', 'localhost', 'yourdomain.com'];
 /**
  * 询盘公开配置守卫：发布构建与 Cloudflare Pages 构建必须提供 site key。
  * 缺失时前端不渲染 widget，后端却会拒绝空 token，必须在构建期直接报错而不是上线后才发现。
+ * 导出供契约测试直接覆盖严格/非严格分支；env 可注入，默认 process.env。
  */
-function assertInquiryBuildConfig() {
-  const strict = process.env.CF_PAGES === '1' || process.env.REQUIRE_INQUIRY_READY === '1';
+export function assertInquiryBuildConfig(env = process.env) {
+  const strict = env.CF_PAGES === '1' || env.REQUIRE_INQUIRY_READY === '1';
   if (!strict) return;
-  const missing = REQUIRED_INQUIRY_BUILD_VARS.filter((name) => !(process.env[name] ?? '').trim());
+  const missing = missingInquiryBuildVars(env);
   if (missing.length) {
     throw new Error(
       `[build] 缺少询盘构建期变量：${missing.join(', ')}。前端没有 Turnstile widget 时服务端会拒绝所有提交。`
@@ -85,7 +86,7 @@ function assertNoPlaceholders(ctx, industry) {
 
 /**
  * noindex 闸门：仅 REQUIRE_NOINDEX_FALSE=1 时生效（发布闸门显式要求）。
- * 日常构建/CI/普通 deploy 不默认阻断——当前站点仍是占位内容，默认 noindex=true 保护示例。
+ * 日常构建/普通 deploy 不默认阻断——当前站点仍是占位内容，默认 noindex=true 保护示例。
  * 发布前检查用本闸门替代原先内联的 node 断言，消除第二份实现。
  */
 export function assertNoindexFalse(ctx) {

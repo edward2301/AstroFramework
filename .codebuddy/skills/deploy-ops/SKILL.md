@@ -1,6 +1,6 @@
 ---
 name: deploy-ops
-description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检查。当用户说「部署 / 上线 / wrangler / D1 备份 / 域名 / pages deploy / 回滚」时使用；构建内容错误先用 validate-fix，新增语言用 add-locale，页面/导航问题用 page-entry/nav-footer。"
+description: "发布 Cloudflare Pages、配置域名/部署、D1 运维与上线检查。当用户说「部署 / 上线 / wrangler / D1 备份 / 域名 / pages deploy / 回滚」时使用；构建内容错误先用 validate-fix，新增语言用 add-locale，页面/导航问题用 page-entry/nav-footer。"
 ---
 
 > 工作协议：通用规则见 `.codebuddy/rules/ai-collaboration.md`（启动时自动加载，此处不复述）；以下仅列本技能专属步骤：
@@ -10,7 +10,7 @@ description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检�
 # 发布与 Cloudflare 运维
 
 ## 目标与边界
-- 负责 Cloudflare Pages 发布、预览、回滚，域名/CI 配置，D1 初始化与数据读写。
+- 负责 Cloudflare Pages 发布、预览、回滚，域名/部署配置，D1 初始化与数据读写。
 - 负责上线前占位替换检查（`organization`、`site`、logo、OG 图、ICP）。
 - 不负责修内容/构建错误（先 `validate-fix`），不负责改页面结构。
 
@@ -20,7 +20,7 @@ description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检�
 - Pages/D1/询盘：各 app 的 `apps/<id>/wrangler.toml`、`ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md`；app 清单见 `app-registry`。
 - 路由与缓存：`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
 - 构建守卫：`packages/tooling/build-guard.mjs`。
-- CI：`.github/workflows/ci.yml`（`global-checks` + app 矩阵，PR 合并门禁）；合并/推送 `main` 后由 Pages Git 集成自动部署，CI 不直接部署。
+- CI：GitHub Actions 工作流已移除（2026-12-25）；工程检查改为合并前本地手动执行（`check:all` / `test:all` / `build`）。合并/推送 `main` 后由 Pages Git 集成自动部署。
 - robots：`apps/<id>/src/pages/robots.txt.ts`。
 - 组织与占位：`apps/<id>/content/config/organization.json`、`apps/<id>/content/config/site.json`、`apps/<id>/public/logo.png`、`apps/<id>/public/og-default.webp`。
 
@@ -29,7 +29,7 @@ description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检�
 2. 质量门：按指南 §8 执行。`npm run build` 只含 check + 构建守卫，不含 Vitest，别把 test 省掉。
 3. 构建：`npm run build`；确认 `dist/` 有分语言 404、`sitemap-index.xml`、`robots.txt`。
 4. 预览：默认用本地 `npm run dev` / `npm run preview` 验收，**暂不采用 Cloudflare Pages 云端预览部署**；云端预览仅作备用且复用生产 D1（见 `ops/deploy/cloudflare/README.md` §2.2）。
-5. 生产：PR 通过 CI 与分支保护后合并 `main`，由 Pages Git 集成自动部署；发布前按 `docs/production-acceptance.md` 完成人工验收。`npm run deploy` 仅作无 Git 集成时的本地备用路径。
+5. 生产：本地检查通过后推送 / 合并到 `main`（当前分支保护允许直推，仍禁止强推与删除分支），由 Pages Git 集成自动部署；发布前按 `docs/production-acceptance.md` 完成人工验收。`npm run deploy` 仅作无 Git 集成时的本地备用路径。
 6. D1：按 `ops/deploy/cloudflare/d1.md`；先 `--local` 演练，远程写入前 `d1 export` 备份，再 `--remote` 执行。每 app 只有一份 D1，不设 staging / preview 库，临时远程演练库用完即删。
 7. 烟测：按 `ops/deploy/cloudflare/README.md` §3 的 curl 清单检查 404、301、尾斜杠、正常页、中文 404、询盘 400 与 D1 绑定。
 8. 回滚：Pages 在控制台/`wrangler pages deployment list` 回滚；D1 不会随 Pages 回滚，数据要单独恢复。
@@ -52,7 +52,7 @@ description: "发布 Cloudflare Pages、配置域名/CI、D1 运维与上线检�
   - 中文 404 仍是英文：检查 `<prefix>/404.html` 是否被 build-guard 复制。
   - `apps/<id>/wrangler.toml` 的 `database_id` 仍是全零：远程 D1 命令会失败；先 `d1 create` 回填。
   - 部署前未确认当前分支/产物：可能把未合并代码推上线。
-  - token 出现在命令历史或日志：用 CI secret，不写进命令行。
+  - token 出现在命令历史或日志：用 Cloudflare Pages Secrets 或本地 `.dev.vars`，不写进命令行。
   - 预览域名混入 canonical 或 sitemap：预览只用于验收，不写进内容。
   - `_headers` / `_redirects` 不在 `dist/`：先检查构建产物再上传。
 

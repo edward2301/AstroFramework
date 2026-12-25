@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EXPECTED_SECRET_NAMES,
   findSecretVarConflicts,
+  varsValue,
 } from '../tooling/shared/secrets-hygiene.mjs';
 
 describe('wrangler Secrets 绑定卫生', () => {
@@ -40,5 +41,30 @@ describe('wrangler Secrets 绑定卫生', () => {
       '# MAIL_FROM = ""',
     ].join('\n');
     expect(findSecretVarConflicts(toml)).toEqual([]);
+  });
+});
+
+describe('wrangler [vars] 取值（varsValue）', () => {
+  const toml = [
+    'name = "demo"',
+    '# [vars]',
+    '# SITE_URL = "https://commented.example"',
+    '[vars]',
+    'SITE_URL = "https://industry.hsyxonline.top"',
+    'OTHER = "x" # 行内注释',
+    '',
+    '[[d1_databases]]',
+    'binding = "DB"',
+    'SITE_URL = "https://outside.example"',
+  ].join('\n');
+
+  it('返回 [vars] 段内的双引号字符串值', () => {
+    expect(varsValue(toml, 'SITE_URL')).toBe('https://industry.hsyxonline.top');
+    expect(varsValue(toml, 'OTHER')).toBe('x');
+  });
+
+  it('段外声明、注释行与未声明的键不误取', () => {
+    expect(varsValue(toml, 'MISSING')).toBeNull();
+    expect(varsValue('[section]\nSITE_URL = "https://a.example"\n', 'SITE_URL')).toBeNull();
   });
 });

@@ -13,7 +13,7 @@ import siteConfig from './content/config/site.json' with { type: 'json' };
 
 // 域名来源优先级：显式 SITE_URL > Cloudflare Pages 自动注入的 CF_PAGES_URL > 占位默认值。
 // Pages Git 集成构建时会自动提供 CF_PAGES_URL（真实 *.pages.dev 域名），
-// 无需在控制台手配 SITE_URL 也能通过占位域名守卫；CI 仍用显式 SITE_URL 注入测试域名。
+// 无需在控制台手配 SITE_URL 也能通过占位域名守卫；需要时用显式 SITE_URL 指定域名。
 
 /**
  * CF_PAGES_URL 在该项目的 Git 集成里是「带提交哈希的部署 URL」

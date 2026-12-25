@@ -28,4 +28,4 @@
    Docs: updated/no change — <文件/章节 或 理由>
    ```
 
-8. **部署事实（用户明确要求记住）**：本仓生产环境由 **Cloudflare Pages Git 集成自动部署**——push 到 `main` 后 Cloudflare 云端自动 build + deploy（每个 app 一个 Pages 项目）。GitHub Actions 的 `ci.yml` 是 PR 检查闸门，**不直接执行部署**；部署由 Cloudflare 在合并/推送 `main` 后自动完成，会以 `Cloudflare Pages: <app>` check run 形式出现在该 commit 上。因此**任何 push 之后都不得在报告里写「未部署」**；应据实说明 push 已触发自动部署（如需确认状态可查该 commit 的 Cloudflare Pages check run）。真实部署细节见 `ops/deploy/cloudflare/README.md`（owner）。
+8. **部署事实（用户明确要求记住）**：本仓生产环境由 **Cloudflare Pages Git 集成自动部署**——push 到 `main` 后 Cloudflare 云端自动 build + deploy（每个 app 一个 Pages 项目）。GitHub Actions CI 工作流已移除（2026-12-25），工程检查改为本地命令手动执行；部署由 Cloudflare 在合并/推送 `main` 后自动完成，会以 `Cloudflare Pages: <app>` check run 形式出现在该 commit 上。因此**任何 push 之后都不得在报告里写「未部署」**；应据实说明 push 已触发自动部署（如需确认状态可查该 commit 的 Cloudflare Pages check run）。真实部署细节见 `ops/deploy/cloudflare/README.md`（owner）。

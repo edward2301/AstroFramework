@@ -4,12 +4,12 @@
 
 ## 0. 发布入口
 
-- [ ] 确认 PR 必需检查通过（`global-checks` / `checks (industry)` / `checks (beauty)`）并满足分支保护后合并到 `main`；合并后由 Cloudflare Pages Git 集成自动 build + deploy。
+- [ ] 合并前在本地跑工程检查：`npm run check:all`（文档对账 / 架构 / Lint）、`npm run test:all`、`npm run build -- --app <id>`；涉及布局与结构契约时另跑 `npm run check:layout -- --app <id> 1600` / `390` 与 `npm run test:visual`。GitHub Actions 工作流已移除（2026-12-25），这些检查不再由 CI 自动阻断 PR。
 - [ ] 需要生产 Secrets 核验时运行 `npm run check:secrets -- --app <id>`；需要严格构建时运行 `REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>` 与 `SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`。
-- [ ] 合并后核对 Cloudflare Pages 部署的 commit SHA 与预期发布 SHA 一致。
-- [ ] 完成下方人工验收；CI 绿只是工程门禁，不代表可上线。
+- [ ] 推送 / 合并后核对 Cloudflare Pages 部署的 commit SHA 与预期发布 SHA 一致。
+- [ ] 完成下方人工验收；本地检查与 Pages 构建守卫只是工程门禁，不代表可上线。
 
-> **分支保护核验（2026-12-25）**：`main` 的必需检查为 `global-checks` / `checks (industry)` / `checks (beauty)`，`strict=true`、`enforce_admins=true`、`required_approving_review_count=0`（单人仓库不强制人工审批；如需外部审批须先添加第二个 collaborator），禁止强推与删除分支。
+> **分支保护现状（2026-12-25 核验）**：GitHub Actions CI 工作流与旧的必需状态检查（`global-checks` / `checks (industry)` / `checks (beauty)`）已移除，`main` 当前无 required status checks；已取消「Require a pull request before merging」，允许直接 push `main`（推送前按本节在本地跑工程检查）；仍保留 `enforce_admins=true`、禁止强推与删除分支。若以后新增必需检查或要求 PR，需在 GitHub 仓库 Settings → Branches 配置。
 
 ## 1. 域名、页面与 SEO
 
@@ -22,6 +22,7 @@
 ## 2. 运行配置与数据
 
 - [ ] `npm run check:secrets -- --app <id>` 通过：清单中的 8 个运行期 Secrets 齐全，生产无 `TURNSTILE_DEV_BYPASS`。名称核验不等于值正确，值由下方 E2E 确认。
+- [ ] `TURNSTILE_EXPECTED_HOSTNAME` 与该 app `wrangler.toml` `[vars]` 的 `SITE_URL` 生产域名一致（初始化脚本写入前已交叉校验；手工写入时人工核对）。
 - [ ] `PUBLIC_TURNSTILE_SITE_KEY`、`SITE_URL` 已在两个 Pages 项目的构建环境变量配置；构建期变量改动已重新 build，运行期 Secret 改动已重新部署。
 - [ ] D1 按 [d1.md](../ops/deploy/cloudflare/d1.md) 完成迁移，表结构、列默认值、非空约束、主键与索引与 `ops/migrations` 一致；无遗留测试表/索引。
 - [ ] 真实浏览器询盘 E2E（两个 app 各一次，带 Turnstile token）：HTTP 200 → D1 记录 `status='new'`、`cta_id='header'`（从 `?cta=header` 进入）、`notification_status='submitted'`、`provider_message_id` 非空 → 收件箱收到通知并含 CTA 行。

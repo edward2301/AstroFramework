@@ -8,7 +8,8 @@
 #
 # 只写 Secrets（D1 已配置好时）：
 #   TURNSTILE_SECRET='...' RATE_LIMIT_HMAC_SECRET='...' \
-#   TURNSTILE_EXPECTED_HOSTNAME='<app 域名>' CF_EMAIL_TOKEN='...' CF_ACCOUNT_ID='...' \
+#   TURNSTILE_EXPECTED_HOSTNAME='<app 域名，必须与 wrangler.toml [vars] SITE_URL 一致>' \
+#   CF_EMAIL_TOKEN='...' CF_ACCOUNT_ID='...' \
 #   MAIL_FROM='...' MAIL_TO='...' bash ops/setup-cloudflare.sh --secrets-only
 #
 # --app 指定目标 app（缺省为 app-registry 默认 app）。DB 名 / Pages 项目名 / wrangler.toml 路径
@@ -102,6 +103,34 @@ if [ "$SECRETS_ONLY" = true ]; then
     const config = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
     for (const name of config.requiredSecrets) console.log(name);
   ' "$CONFIG_FILE")" || fail "无法读取 $CONFIG_FILE 的 requiredSecrets"
+
+  # ---- 写入前 hostname 预检 ----
+  # check:secrets 只能核验 Secret 名称，读不到值；这里在写入任何 Secret 之前，把
+  # TURNSTILE_EXPECTED_HOSTNAME 与该 app 的生产域名（wrangler.toml [vars] SITE_URL，仓库内留档）
+  # 交叉校验，避免域名写错要等真实 E2E 才发现。
+  SITE_HOSTNAME="$(node --input-type=module -e '
+    import fs from "node:fs";
+    import path from "node:path";
+    import { pathToFileURL } from "node:url";
+    const { varsValue } = await import(pathToFileURL(path.resolve("packages/tooling/shared/secrets-hygiene.mjs")).href);
+    const site = varsValue(fs.readFileSync(process.argv[1], "utf8"), "SITE_URL");
+    if (!site) process.exit(2);
+    try {
+      process.stdout.write(new URL(site).hostname);
+    } catch {
+      process.exit(3);
+    }
+  ' "$WRANGLER_CONFIG")" || fail "无法从 $WRANGLER_CONFIG 的 [vars] 解析 SITE_URL 生产域名（缺失或不是合法 URL）"
+
+  case "$SITE_HOSTNAME" in
+    example.com|localhost|yourdomain.com|*.example.com|*.localhost|*.yourdomain.com|*.pages.dev)
+      fail "$WRANGLER_CONFIG 的 SITE_URL 仍是占位/临时域名（$SITE_HOSTNAME），请先配置真实生产域名再写入 Secrets"
+      ;;
+  esac
+
+  if [ -n "${TURNSTILE_EXPECTED_HOSTNAME:-}" ] && [ "$TURNSTILE_EXPECTED_HOSTNAME" != "$SITE_HOSTNAME" ]; then
+    fail "TURNSTILE_EXPECTED_HOSTNAME（$TURNSTILE_EXPECTED_HOSTNAME）与 $WRANGLER_CONFIG 的生产域名（$SITE_HOSTNAME）不一致"
+  fi
 
   while IFS= read -r name; do
     [ -n "$name" ] || continue

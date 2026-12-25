@@ -188,7 +188,7 @@ describe.each([
     expect(rateStmt!.sql).toContain('ON CONFLICT(email_hash) DO UPDATE');
     expect(rateStmt!.sql).toContain('RETURNING count');
     expect(rateStmt!.sql).not.toContain('COUNT(*)');
-    expect(rateStmt!.values[0]).toMatch(/^[0-9a-f]{64}$/); // 规范邮箱 SHA-256
+    expect(rateStmt!.values[0]).toMatch(/^[0-9a-f]{64}$/); // 规范邮箱的 HMAC-SHA-256 摘要
   });
 
   it('时间窗内重复提交返回 409', async () => {

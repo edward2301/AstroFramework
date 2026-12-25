@@ -47,12 +47,11 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 | `image ... 在 apps/<id>/public/ 下不存在` | `content-model` / `content-category` |
 | `孤儿图片` / `未用资料`（public/ 下未被引用） | 挂到内容条目或删除多余文件；仅告警不阻断，对照 `templates/README.md` 的资源约定 |
 | `指南 ... 缺少 updated 字段` | `content-resources`（补 frontmatter 的 updated 真实日期，影响 lastmod） |
-| CI smoke `noindex 站点不应输出 canonical/hreflang/JSON-LD/og:url` 或唯一 h1/hreflang 缺失 | `seo-copy` / `deploy-ops`：核对 `SEO.astro` 的 noindex 分支、`routing.ts` 的 alternatePaths 与 `site.json` 的 noindex 一致 |
+| 部署前 smoke `noindex 站点不应输出 canonical/hreflang/JSON-LD/og:url` 或唯一 h1/hreflang 缺失 | `seo-copy` / `deploy-ops`：核对 `SEO.astro` 的 noindex 分支、`routing.ts` 的 alternatePaths 与 `site.json` 的 noindex 一致 |
 | `<img> 缺少 width, height, alt, loading` | `ui-component` / `layout-body` |
 | `路径 ... 格式不合法` / `order ... 重复` | `page-entry` / `nav-footer` |
 | `[链接检查] 站内链接目标不存在` | 修链接；仅计划内页面才登记 `PENDING_ROUTES` |
 | `[链接检查] 缺少语言版本` | 补页面/译文；仅确属单语言才登记 `SINGLE_LOCALE_ROUTES` |
-| `[文档对账] ... CI 矩阵 app 项与 appIds() 不一致` | 同步 `.github/workflows/ci.yml` 的 `app` 矩阵（按 `add-app`），不要删校验 |
 | `[文档对账] ... 共享骨架文件缺失` | 改模板后重新生成 app（`add-app`）或补齐该共享文件 |
 | `[文档对账] ... [vars] 不得声明 Secret 同名键` | 从 `apps/<id>/wrangler.toml` 的 `[vars]` 删除敏感键，改由 Pages Secrets + `.dev.vars` 管理 |
 | `[seo] apps/<id>/astro.config.mjs 未配置 site` / 域名守卫 | `deploy-ops`（改 `apps/<id>/astro.config.mjs` 的 `site`） |

@@ -127,7 +127,10 @@ describe('询盘 D1 迁移与 SQL 语义', () => {
     expect(rows(sqlite, 'SELECT count(*) AS n FROM inquiries')[0].n).toBe(1);
   });
 
-  it('重叠提交由原子去重语句收敛为一条', async () => {
+  // 说明：node:sqlite 是同步驱动，Promise.all 只是让两条请求在 await 点交错、每条写语句仍串行执行。
+  // 本用例验证的是 INSERT … SELECT … WHERE NOT EXISTS 的原子判定语义（第二条语句能看到第一条已写入），
+  // 不是多连接写锁竞争；真实 D1 的并发由单条写语句独占写锁的设计保证。
+  it('先后提交由原子去重语句收敛为一条（验证原子语句语义）', async () => {
     stubEmail(200);
     const { sqlite, db } = makeDb();
     const responses = await Promise.all([submit(db, valid), submit(db, valid)]);
