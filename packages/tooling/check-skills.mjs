@@ -32,7 +32,7 @@ const report = (file, msg) => {
 };
 
 // 技能目录按目录枚举（以目录下存在 SKILL.md 为准）。
-const skillDir = path.join(root, '.codebuddy', 'skills');
+const skillDir = path.join(root, '.claude', 'skills');
 const skillNames = readdirSync(skillDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -43,7 +43,7 @@ const skillSet = new Set(skillNames);
 const descriptions = new Map();
 
 for (const name of skillNames) {
-  const rel = `.codebuddy/skills/${name}/SKILL.md`;
+  const rel = `.claude/skills/${name}/SKILL.md`;
   const text = read(rel);
   const lines = text.split(/\r?\n/);
 
@@ -70,7 +70,7 @@ const phraseOwner = new Map();
 for (const [name, phrases] of descriptions) {
   for (const p of phrases) {
     if (phraseOwner.has(p)) {
-      report(`.codebuddy/skills/${name}/SKILL.md`, `触发短语「${p}」与 ${phraseOwner.get(p)} 重复`);
+      report(`.claude/skills/${name}/SKILL.md`, `触发短语「${p}」与 ${phraseOwner.get(p)} 重复`);
     } else {
       phraseOwner.set(p, name);
     }
@@ -79,7 +79,7 @@ for (const [name, phrases] of descriptions) {
 
 // 4) 移交闭合：每个「## 移交」章节里的反引号 skill 名必须存在。
 for (const name of skillNames) {
-  const rel = `.codebuddy/skills/${name}/SKILL.md`;
+  const rel = `.claude/skills/${name}/SKILL.md`;
   const text = read(rel);
   const sections = text.split(/^## 移交\s*$/m).slice(1);
   const handoff = sections.map((s) => s.split(/^## /m)[0]).join('\n');
@@ -92,7 +92,7 @@ for (const name of skillNames) {
 }
 
 // 5) framework-arch 决策树：表格「去」列引用的 skill 名必须存在（路由单一来源，防写错名）。
-const faRel = '.codebuddy/skills/framework-arch/SKILL.md';
+const faRel = '.claude/skills/framework-arch/SKILL.md';
 if (existsSync(path.join(root, faRel))) {
   const faText = read(faRel);
   const treeBlock = (faText.split(/^## 技能决策树.*$/m)[1] ?? '').split(/^## /m)[0];
@@ -111,10 +111,10 @@ if (existsSync(path.join(root, faRel))) {
 //    app 路径根由注册表派生，新增 app 后其 src/public/functions 自动纳入校验。
 const { APPS } = await import('@astro-framework/core/app-registry');
 const appPathRoots = APPS.flatMap((a) => [`${a.srcDir}/`, `${a.publicDir}/`, `${a.functionsDir}/`, `${a.contentDir}/`]);
-const PATH_ROOTS = ['docs/', 'templates/', '.codebuddy/', '.github/',
+const PATH_ROOTS = ['docs/', 'templates/', '.claude/', '.github/',
   ...appPathRoots, 'packages/core/src/', 'packages/content/', 'packages/tooling/', 'packages/tests/', 'ops/'];
 for (const name of skillNames) {
-  const rel = `.codebuddy/skills/${name}/SKILL.md`;
+  const rel = `.claude/skills/${name}/SKILL.md`;
   const text = read(rel);
   const tokens = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
   for (const token of tokens) {
@@ -139,7 +139,7 @@ for (const name of skillNames) {
 //    锚定 token 开头，避免误伤 apps/<id>/src/、packages/tests/、ops/migrations/ 等新路径。
 //    禁用表集中在 shared/deprecations.ts，与 check-doc-sync 共用注册处。
 for (const name of skillNames) {
-  const rel = `.codebuddy/skills/${name}/SKILL.md`;
+  const rel = `.claude/skills/${name}/SKILL.md`;
   const text = read(rel);
   for (const token of [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1])) {
     for (const rule of SKILL_BANNED_PATHS) {

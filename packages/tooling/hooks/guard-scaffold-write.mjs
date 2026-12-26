@@ -1,5 +1,5 @@
 /**
- * CodeBuddy PreToolUse 护栏：拦截运营在 Bash（及 Edit/Write 二次校验）里写脚手架。
+ * Claude Code PreToolUse 护栏：拦截运营在 Bash（及 Edit/Write 二次校验）里写脚手架。
  *
  * 背景：app 级 settings.json 的 permissions.deny 拦 Edit/Write 类工具，但拦不住
  * Bash 写命令（echo > / sed -i / python -c open(...,'w') 等）。本脚本按
@@ -7,7 +7,7 @@
  *
  * 输入（stdin JSON）：hook_event_name / cwd / tool_name / tool_input
  *   - Bash：tool_input.command
- *   - Edit/Write/MultiEdit/NotebookEdit：tool_input.file_path 或 notebook_path
+ *   - Edit/Write/NotebookEdit：tool_input.file_path 或 notebook_path
  * 输出：拒绝时 stdout 打印 permissionDecision=deny，exit 0；放行时无 stdout，exit 0。
  *
  * 启发式护栏（非硬锁）：变量间接、被调用脚本内部写、软链接逃逸仍可绕过；
@@ -31,11 +31,11 @@ try {
 }
 
 // 根目录类（相对仓库根）：脚手架与管理员维护的顶层目录。
-const ROOT_DIR_PREFIXES = ['packages', '.codebuddy', '.github', 'docs', 'ops', 'templates', '.vscode'];
+const ROOT_DIR_PREFIXES = ['packages', '.claude', '.github', 'docs', 'ops', 'templates', '.vscode'];
 // 根单文件全集：由管理员维护，运营只读。.dev.vars.* 用前缀单独判定。
 const ROOT_FILES = new Set([
   'package.json', 'package-lock.json', '.nvmrc', '.node-version', 'eslint.config.js',
-  'README.md', 'readme.md', '.gitignore', '.dev.vars',
+  'README.md', 'readme.md', '.gitignore', '.dev.vars', 'claude.md', 'claude.local.md',
 ]);
 
 /** Git Bash 的 /d/... 与 Windows 反斜杠统一成可解析的绝对路径。 */
@@ -437,13 +437,9 @@ function pathProtected(p, cwd, ownApp) {
   return isProtected(rel, ownApp) ? rel : null;
 }
 
-/** Edit/Write/MultiEdit/NotebookEdit 类：逐路径测受保护前缀（permissions.deny 通常先命中，冗余兜底）。 */
+/** Edit/Write/NotebookEdit 类：逐路径测受保护前缀（permissions.deny 通常先命中，冗余兜底）。 */
 function inspectFileTool(ti, cwd, ownApp) {
   const paths = [ti.file_path, ti.notebook_path].filter(Boolean);
-  // MultiEdit 把路径放在 edits[] 里。
-  if (Array.isArray(ti.edits)) {
-    for (const e of ti.edits) if (e?.file_path) paths.push(e.file_path);
-  }
   for (const p of paths) {
     const rel = pathProtected(p, cwd, ownApp);
     if (rel) return { denied: true, reason: `文件写入被拦截：${rel || '.'} 属于脚手架/其它 app` };
@@ -560,7 +556,7 @@ export function evaluate(input = {}) {
   const ownApp = detectOwnApp(cwd);
   try {
     if (tool === 'Bash') return inspectBash(ti.command || '', cwd, ownApp);
-    if (/^(Edit|Write|MultiEdit|NotebookEdit)$/.test(tool)) return inspectFileTool(ti, cwd, ownApp);
+    if (/^(Edit|Write|NotebookEdit)$/.test(tool)) return inspectFileTool(ti, cwd, ownApp);
     if (/^mcp__/.test(tool)) return inspectMcpTool(ti, cwd, ownApp);
   } catch {
     // fail-open：任何内部异常都放行，不卡死会话

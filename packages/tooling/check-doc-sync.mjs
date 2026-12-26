@@ -5,7 +5,7 @@
  *  1. 随内容变化的数字计数写进文档（124 页 / 108 条）
  *  2. 依赖版本号写进文档（owner 是 package.json）
  *  3. public/_redirects 里的 trailingSlash 说明与 astro.config.mjs 不一致
- *  4. 命令表镜像：上手指南 §2.2 必须覆盖 package.json 的全部 scripts；README / CODEBUDDY 仅是它的子集
+ *  4. 命令表镜像：上手指南 §2.2 必须覆盖 package.json 的全部 scripts；README / CLAUDE.md 仅是它的子集
  *  5. add-locale 预登记债回潮：路由测试/模板硬编码 zh-CN 或 locale === 'zh'
  *  6. 行业配置层文档指针缺失（换行业时找不到入口）
  *  7. 禁用 token 回潮（已删除的入口/已迁移的文件形态不得重现）
@@ -51,14 +51,14 @@ const report = (file, line, msg) => {
 
 // 技能目录可能新增，按目录枚举。docFiles 只收核心设计/指南与运维手册；
 // 历史记录与内容文件不列入自动计数扫描。
-const skillDir = path.join(root, '.codebuddy', 'skills');
+const skillDir = path.join(root, '.claude', 'skills');
 const skillDocs = readdirSync(skillDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .map((entry) => `.codebuddy/skills/${entry.name}/SKILL.md`)
+  .map((entry) => `.claude/skills/${entry.name}/SKILL.md`)
   .filter((rel) => existsSync(path.join(root, rel)));
 
 // rules/ 按目录枚举——新增规则文件自动纳入对账，无需改这里的清单。
-const ruleDocs = globSync('.codebuddy/rules/*.md', { cwd: root });
+const ruleDocs = globSync('.claude/rules/*.md', { cwd: root });
 
 const docFiles = [
   'README.md',
@@ -67,7 +67,7 @@ const docFiles = [
   'ops/deploy/cloudflare/README.md',
   'ops/deploy/cloudflare/d1.md',
   'ops/deploy/cloudflare/inquiry.md',
-  '.codebuddy/CODEBUDDY.md',
+  'CLAUDE.md',
   ...ruleDocs,
   ...skillDocs,
 ];
@@ -107,7 +107,7 @@ if (configMatch) {
   });
 }
 
-// 4) 命令表镜像：上手指南 §2.2 是 package.json scripts 的完整 owner 表；README / CODEBUDDY 只能是它的子集。
+// 4) 命令表镜像：上手指南 §2.2 是 package.json scripts 的完整 owner 表；README / CLAUDE.md 只能是它的子集。
 const guideSection = read('docs/上手指南.md').match(/### 2\.2 命令([\s\S]*?)(?=\n### |\n## )/);
 if (!guideSection) {
   issues.push('docs/上手指南.md — 找不到 §2.2 命令小节（owner）');
@@ -117,7 +117,7 @@ if (!guideSection) {
   for (const cmd of missingGuideCommands(guideSection[1], pkgScripts)) {
     report('docs/上手指南.md', 0, `命令表缺少 npm run ${cmd}（package.json scripts 的 owner 完整表）`);
   }
-  for (const rel of ['README.md', '.codebuddy/CODEBUDDY.md']) {
+  for (const rel of ['README.md', 'CLAUDE.md']) {
     for (const cmd of commandsFrom(read(rel))) {
       if (!owner.has(cmd)) report(rel, 0, `命令 npm run ${cmd} 不在 上手指南 §2.2（owner）里`);
     }
@@ -267,7 +267,7 @@ for (const rel of docFiles) {
 }
 
 // 17) 文档内反引号路径存在性：防已删模块/旧路径死引用（`<id>` / `<app>` 按默认 app 展开）。
-const DOC_PATH_ROOTS = ['packages/', 'apps/', 'docs/', 'ops/', 'templates/', '.codebuddy/'];
+const DOC_PATH_ROOTS = ['packages/', 'apps/', 'docs/', 'ops/', 'templates/', '.claude/'];
 const registeredAppIds = appIds();
 for (const rel of docFiles) {
   for (const { line, token } of missingDocPaths(read(rel), {
@@ -276,7 +276,7 @@ for (const rel of docFiles) {
     exists: (p) =>
       existsSync(path.join(root, p)) ||
       ['.astro', '.ts', '.mjs', '.md'].some((ext) => existsSync(path.join(root, p + ext))) ||
-      (p.startsWith('.codebuddy/') && existsSync(path.join(root, `${appPrefix}.codebuddy/${p.slice('.codebuddy/'.length)}`))),
+      (p.startsWith('.claude/') && existsSync(path.join(root, `${appPrefix}.claude/${p.slice('.claude/'.length)}`))),
     ignore: ['packages/ui'],
   })) {
     report(rel, line, `引用不存在的仓库路径「${token}」`);

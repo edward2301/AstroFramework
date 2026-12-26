@@ -15,8 +15,8 @@ function read(rel: string): Settings {
   return JSON.parse(readFileSync(path.join(REPO_ROOT, rel), 'utf8'));
 }
 
-const beauty = read('apps/beauty/.codebuddy/settings.json');
-const industry = read('apps/industry/.codebuddy/settings.json');
+const beauty = read('apps/beauty/.claude/settings.json');
+const industry = read('apps/industry/.claude/settings.json');
 
 describe('app settings 护栏配置一致性', () => {
   it('两份文件除「对方 app」路径外完全一致', () => {
@@ -27,10 +27,10 @@ describe('app settings 护栏配置一致性', () => {
     expect(beauty.permissions.additionalDirectories).toEqual(industry.permissions.additionalDirectories);
   });
 
-  it('deny 全为 **/ 开头（../../ 写法实测失效）', () => {
+  it('deny 全为 Claude Code 规范的 Edit(**) 规则（Edit 覆盖 Write/NotebookEdit，不写已移除的 MultiEdit）', () => {
     for (const s of [beauty, industry]) {
       for (const rule of s.permissions.deny) {
-        expect(rule, `失效写法：${rule}`).toMatch(/^(Edit|Write|MultiEdit|NotebookEdit)\(\*\*\//);
+        expect(rule, `失效写法：${rule}`).toMatch(/^Edit\(\*\*\//);
       }
     }
   });
@@ -44,14 +44,14 @@ describe('app settings 护栏配置一致性', () => {
 
   it('覆盖共享底座与根目录类', () => {
     for (const s of [beauty, industry]) {
-      for (const dir of ['packages', '.codebuddy', '.github', 'docs', 'ops', 'templates', '.vscode']) {
+      for (const dir of ['packages', '.claude', '.github', 'docs', 'ops', 'templates', '.vscode']) {
         expect(s.permissions.deny.some((r) => r.includes(`**/${dir}/**`)), `缺少 ${dir}`).toBe(true);
       }
     }
   });
 
   it('skillOverrides 的 7 个键都对应真实存在的 skill', () => {
-    const skillsDir = path.join(REPO_ROOT, '.codebuddy/skills');
+    const skillsDir = path.join(REPO_ROOT, '.claude/skills');
     const real = new Set(readdirSync(skillsDir, { withFileTypes: true })
       .filter((e) => e.isDirectory() && existsSync(path.join(skillsDir, e.name, 'SKILL.md')))
       .map((e) => e.name));
@@ -67,9 +67,9 @@ describe('app settings 护栏配置一致性', () => {
     for (const s of [beauty, industry]) {
       const pre = s.hooks.PreToolUse;
       expect(pre).toHaveLength(1);
-      expect(pre[0].matcher).toBe('^(Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*)$');
+      expect(pre[0].matcher).toBe('^(Edit|Write|NotebookEdit|Bash|mcp__.*)$');
       expect(pre[0].hooks[0].type).toBe('command');
-      expect(pre[0].hooks[0].command).toBe('node ../../packages/tooling/hooks/guard-scaffold-write.mjs');
+      expect(pre[0].hooks[0].command).toBe('node "${CLAUDE_PROJECT_DIR}/../../packages/tooling/hooks/guard-scaffold-write.mjs"');
     }
     expect(existsSync(path.join(REPO_ROOT, 'packages/tooling/hooks/guard-scaffold-write.mjs'))).toBe(true);
   });

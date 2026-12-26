@@ -2,7 +2,7 @@
  * 内容集合与路由段的框架级字符串常量。
  *
  * 这里只收口「名字」，不把集合做成可插拔——集合集、页面契约、校验脚本都按这 8 个名字
- * 工作；新增集合属框架变更，见 .codebuddy/rules/architecture.md。
+ * 工作；新增集合属框架变更，见 .claude/rules/architecture.md。
  */
 export const CONTENT_COLLECTIONS = [
   'models', 'categories', 'applications', 'cases', 'guides', 'faqs', 'downloads', 'about',

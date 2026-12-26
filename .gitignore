@@ -38,9 +38,9 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# CodeBuddy 本地工具状态（插件开关等，因机器而异，不入库）
-.codebuddy/settings.json
-.codebuddy/settings.local.json
+# Claude Code 本地状态（机器相关，不入库；项目共享的 .claude/settings.json 仍入库）
+**/.claude/settings.local.json
+CLAUDE.local.md
 
 # Playwright 运行产物（可再生成，不入库）
 packages/tests/test-results/

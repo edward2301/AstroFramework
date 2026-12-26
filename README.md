@@ -62,13 +62,14 @@ apps/<id>/                            app（src / content / public / functions /
 packages/core|tooling|tests|content|inquiry  跨 app 共享底座
 ops/deploy/cloudflare/                Pages 部署 / D1 / 询盘运维手册
 docs/                                 上手、设计、验收、指标、无障碍与 ADR
-.codebuddy/                           AI 入口、规则与技能
+CLAUDE.md                             AI 入口（项目记忆）
+.claude/                              rules/（规则）· skills/（技能）
 templates/                            内容录入模板
 ```
 
 ## 录入内容
 
-型号、品类、应用、案例、资料存 JSON，指南与问答存 Markdown；中文按 `zh/` 分文件。型号参数用 `specs` 单源，自然语言值在 `locales.<lang>.value` 覆盖；字段与校验以 `apps/<id>/src/content.config.ts`、`packages/content/schema.ts` 与 `packages/tooling/validate-content.mjs` 为准，录入步骤与技能见 `docs/上手指南.md` §6–§7 与 `.codebuddy/skills/content-*/SKILL.md`。
+型号、品类、应用、案例、资料存 JSON，指南与问答存 Markdown；中文按 `zh/` 分文件。型号参数用 `specs` 单源，自然语言值在 `locales.<lang>.value` 覆盖；字段与校验以 `apps/<id>/src/content.config.ts`、`packages/content/schema.ts` 与 `packages/tooling/validate-content.mjs` 为准，录入步骤与技能见 `docs/上手指南.md` §6–§7 与 `.claude/skills/content-*/SKILL.md`。
 
 ## 上线前必须替换
 

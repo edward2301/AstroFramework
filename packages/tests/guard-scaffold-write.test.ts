@@ -38,6 +38,8 @@ describe('guard-scaffold-write：写信号拦截', () => {
     expect(denied(BEAUTY, 'Bash', { command: 'sed -i "s/a/b/" ../../apps/industry/content/x.json' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../package.json' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../README.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../CLAUDE.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../.claude/skills/x/SKILL.md' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../docs/x.md' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../.gitignore' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../.dev.vars.local' })).toBe(true);
@@ -218,11 +220,13 @@ describe('guard-scaffold-write：写信号拦截', () => {
     expect(denied(BEAUTY, M, { config: { path: '../../packages/x' } })).toBe(true);
   });
 
-  it('拦截 Edit/Write/MultiEdit 的脚手架路径', () => {
+  it('拦截 Edit/Write/NotebookEdit 的脚手架路径', () => {
     expect(denied(BEAUTY, 'Write', { file_path: '../../packages/core/x.ts' })).toBe(true);
     expect(denied(BEAUTY, 'Edit', { file_path: 'apps/industry/src/x.js' })).toBe(true);
     expect(denied(BEAUTY, 'Write', { file_path: 'packages/core/x.ts' })).toBe(true);
-    expect(denied(BEAUTY, 'MultiEdit', { edits: [{ file_path: '../../packages/x', old: 'a', new: 'b' }] })).toBe(true);
+    expect(denied(BEAUTY, 'NotebookEdit', { notebook_path: '../../packages/x.ipynb' })).toBe(true);
+    expect(denied(BEAUTY, 'Edit', { file_path: '../../CLAUDE.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Write', { file_path: '../../.claude/skills/x/SKILL.md' })).toBe(true);
   });
 
   it('对方 app 方向正确', () => {

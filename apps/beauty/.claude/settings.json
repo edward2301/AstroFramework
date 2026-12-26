@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "additionalDirectories": ["../.."],
+    "defaultMode": "acceptEdits",
+    "deny": [
+      "Edit(**/packages/**)",
+      "Edit(**/apps/industry/**)",
+      "Edit(**/.claude/**)",
+      "Edit(**/.github/**)",
+      "Edit(**/docs/**)",
+      "Edit(**/ops/**)",
+      "Edit(**/templates/**)",
+      "Edit(**/.vscode/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Edit|Write|NotebookEdit|Bash|mcp__.*)$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/../../packages/tooling/hooks/guard-scaffold-write.mjs\"" }
+        ]
+      }
+    ]
+  },
+  "skillOverrides": {
+    "add-app": "off",
+    "add-industry": "off",
+    "add-locale": "off",
+    "framework-arch": "off",
+    "deploy-ops": "off",
+    "doc-sync": "off",
+    "validate-fix": "off"
+  }
+}

@@ -2,7 +2,7 @@
 
 - 状态：已接受（取代早前「可插拔模板包」方案）
 - 日期：2026-12-18
-- 关联：ADR 0002（多 app 脚手架）；`.codebuddy/skills/add-app/SKILL.md`
+- 关联：ADR 0002（多 app 脚手架）；`.claude/skills/add-app/SKILL.md`
 
 ## 背景
 

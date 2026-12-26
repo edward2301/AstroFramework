@@ -56,7 +56,7 @@ export function findStaleDocPhrases(text, patterns = STALE_DOC_PATTERNS) {
 /**
  * 从 markdown 文本提取反引号内的仓库相对路径（跳过 fenced code block），
  * 交给 exists(cleanPath) 判定存在性；返回不存在的 [{ line, token }]。
- * - 根前缀由调用方给出（packages/ apps/ docs/ ops/ templates/ .codebuddy/ 等）；
+ * - 根前缀由调用方给出（packages/ apps/ docs/ ops/ templates/ .claude/ 等）；
  * - `<id>` / `<app>` 占位替换为 defaultApp 后再检查；替换后仍含占位/通配/模板符号的 token 跳过；
  * - 带扩展名的按文件判断，不带扩展名或末尾 `/` 的按目录/文件存在性交给 exists（调用方用 existsSync 即可）。
  */
