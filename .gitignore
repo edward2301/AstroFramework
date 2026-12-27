@@ -38,10 +38,6 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# Claude Code 本地状态（机器相关，不入库；项目共享的 .claude/settings.json 仍入库）
-**/.claude/settings.local.json
-CLAUDE.local.md
-
 # Playwright 运行产物（可再生成，不入库）
 packages/tests/test-results/
 packages/tests/playwright-report/

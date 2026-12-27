@@ -1,14 +1,14 @@
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 import { describe, expect, it } from 'vitest';
-import { evaluate } from '../tooling/hooks/guard-scaffold-write.mjs';
+import { evaluate, ADMIN_SKILLS } from '../tooling/shared/guard-scaffold-write.mjs';
 
-// 仓库根与 hook 脚本（相对本测试文件）
+// 仓库根与 OpenCode 插件（相对本测试文件）
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const HOOK = path.join(REPO_ROOT, 'packages/tooling/hooks/guard-scaffold-write.mjs');
+const GUARD = path.join(REPO_ROOT, 'packages/tooling/shared/guard-scaffold-write.mjs');
+const PLUGIN = path.join(REPO_ROOT, '.opencode/plugins/guard-scaffold-write.js');
 const BEAUTY = path.join(REPO_ROOT, 'apps/beauty').replace(/\\/g, '/');
 const INDUSTRY = path.join(REPO_ROOT, 'apps/industry').replace(/\\/g, '/');
 // 仓库根（正斜杠）与仓库根相对的 file URI，供路径断言跨平台使用（本地 Windows / CI Linux）
@@ -16,20 +16,73 @@ const REPO_POSIX = REPO_ROOT.replace(/\\/g, '/');
 const fileUri = (rel: string) =>
   `file://${REPO_POSIX.startsWith('/') ? '' : '/'}${REPO_POSIX}/${rel}`;
 
-/** 直接调用 hook 的纯判定函数，避免 150+ 次子进程启动；CLI 契约由下方单一用例覆盖。 */
-function denied(cwd: string, tool_name: string, tool_input: Record<string, unknown>): boolean {
-  return evaluate({ cwd, tool_name, tool_input }).denied;
+/** 直接调用共享护栏的纯判定函数，避免每次断言都启动子进程。 */
+function denied(cwd: string, tool: string, input: Record<string, unknown>, mcpServers: string[] = []): boolean {
+  return evaluate({ cwd, tool, input, mcpServers }).denied;
 }
 
-it('CLI 入口：stdin JSON → stdout deny / fail-open 退出码 0', () => {
-  const run = (input: object) =>
-    spawnSync(process.execPath, [HOOK], { input: JSON.stringify(input), encoding: 'utf8' });
-  const blocked = run({ cwd: BEAUTY, tool_name: 'Bash', tool_input: { command: 'echo x > ../../package.json' } });
-  expect(blocked.status).toBe(0);
-  expect(JSON.parse(blocked.stdout).hookSpecificOutput.permissionDecision).toBe('deny');
-  const allowed = run({ cwd: BEAUTY, tool_name: 'Bash', tool_input: { command: 'echo x > src/x' } });
-  expect(allowed.status).toBe(0);
-  expect(allowed.stdout.trim()).toBe('');
+it('OpenCode 插件：app 会话启用、根会话不启用，execute.before 抛错阻断', async () => {
+  expect(fs.existsSync(GUARD)).toBe(true);
+  expect(fs.existsSync(PLUGIN)).toBe(true);
+  const mod = await import(pathToFileURL(PLUGIN).href);
+  const plugin = mod.default;
+  expect(plugin.id).toBe('guard-scaffold-write');
+
+  const hooksFor = async (directory: string) => {
+    const toolHooks: ((e: unknown) => unknown)[] = [];
+    const permHooks: ((e: unknown) => unknown)[] = [];
+    const ctx = {
+      location: { directory },
+      tool: { hook: async (_name: string, fn: (e: unknown) => unknown) => { toolHooks.push(fn); } },
+      permission: { hook: async (_name: string, fn: (e: unknown) => unknown) => { permHooks.push(fn); } },
+      mcp: { list: async () => ({ location: { directory }, data: [] }) },
+    };
+    await plugin.setup(ctx);
+    return { toolHooks, permHooks };
+  };
+
+  const rootHooks = await hooksFor(REPO_ROOT);
+  expect(rootHooks.toolHooks).toHaveLength(0);
+  expect(rootHooks.permHooks).toHaveLength(0);
+
+  const appHooks = await hooksFor(BEAUTY);
+  expect(appHooks.toolHooks).toHaveLength(1);
+  expect(appHooks.permHooks).toHaveLength(1);
+
+  await expect(appHooks.toolHooks[0]({ tool: 'shell', input: { command: 'echo x > ../../packages/x' } })).rejects.toThrow(/guard-scaffold-write/);
+  await expect(appHooks.toolHooks[0]({ tool: 'write', input: { path: 'src/ok.txt' } })).resolves.toBeUndefined();
+
+  const editEvent: Record<string, unknown> = { action: 'edit', resources: ['src/ok.txt'], effect: 'allow' };
+  appHooks.permHooks[0](editEvent);
+  expect(editEvent.effect).toBe('allow');
+  const deniedEvent: Record<string, unknown> = { action: 'edit', resources: ['../../packages/x'], effect: 'allow' };
+  appHooks.permHooks[0](deniedEvent);
+  expect(deniedEvent.effect).toBe('deny');
+  expect(String(deniedEvent.message)).toContain('guard-scaffold-write');
+
+  expect(ADMIN_SKILLS).toHaveLength(7);
+});
+
+it('OpenCode 插件：MCP server 连接后延迟刷新，拦截 MCP 工具写入', async () => {
+  const mod = await import(pathToFileURL(PLUGIN).href);
+  const toolHooks: ((e: unknown) => unknown)[] = [];
+  let connected = false;
+  const ctx = {
+    location: { directory: BEAUTY },
+    tool: { hook: async (_name: string, fn: (e: unknown) => unknown) => { toolHooks.push(fn); } },
+    permission: { hook: async () => {} },
+    mcp: {
+      list: async () => ({
+        location: { directory: BEAUTY },
+        data: connected ? [{ name: 'my-server', status: { status: 'connected' } }] : [],
+      }),
+    },
+  };
+  await mod.default.setup(ctx);
+  // setup 时 MCP 尚未连接，列表为空；连接后工具执行前必须刷新并拦截
+  connected = true;
+  await expect(toolHooks[0]({ tool: 'my-server_write_note', input: { path: '../../packages/x', content: 'x' } })).rejects.toThrow(/MCP/);
+  await expect(toolHooks[0]({ tool: 'my-server_write_note', input: { path: 'src/x', content: 'x' } })).resolves.toBeUndefined();
 });
 
 describe('guard-scaffold-write：写信号拦截', () => {
@@ -38,8 +91,11 @@ describe('guard-scaffold-write：写信号拦截', () => {
     expect(denied(BEAUTY, 'Bash', { command: 'sed -i "s/a/b/" ../../apps/industry/content/x.json' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../package.json' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../README.md' })).toBe(true);
-    expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../CLAUDE.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../AGENTS.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../opencode.json' })).toBe(true);
+    expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../.opencode/skills/x/SKILL.md' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../.claude/skills/x/SKILL.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../CLAUDE.md' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../docs/x.md' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../.gitignore' })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: 'echo x > ../../.dev.vars.local' })).toBe(true);
@@ -225,8 +281,10 @@ describe('guard-scaffold-write：写信号拦截', () => {
     expect(denied(BEAUTY, 'Edit', { file_path: 'apps/industry/src/x.js' })).toBe(true);
     expect(denied(BEAUTY, 'Write', { file_path: 'packages/core/x.ts' })).toBe(true);
     expect(denied(BEAUTY, 'NotebookEdit', { notebook_path: '../../packages/x.ipynb' })).toBe(true);
-    expect(denied(BEAUTY, 'Edit', { file_path: '../../CLAUDE.md' })).toBe(true);
-    expect(denied(BEAUTY, 'Write', { file_path: '../../.claude/skills/x/SKILL.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Edit', { file_path: '../../AGENTS.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Write', { file_path: '../../opencode.json' })).toBe(true);
+    expect(denied(BEAUTY, 'Write', { file_path: '../../.opencode/skills/x/SKILL.md' })).toBe(true);
+    expect(denied(BEAUTY, 'Edit', { file_path: '../../.claude/skills/x/SKILL.md' })).toBe(true);
   });
 
   it('对方 app 方向正确', () => {
@@ -310,6 +368,50 @@ describe('guard-scaffold-write：仓库外补丁内容检测', () => {
   it('管道左侧补丁文件按 diff 目标判定', () => {
     expect(denied(BEAUTY, 'Bash', { command: `cat ${github} | git apply` })).toBe(true);
     expect(denied(BEAUTY, 'Bash', { command: `cat ${own} | git apply` })).toBe(false);
+  });
+});
+
+describe('guard-scaffold-write：OpenCode 工具形态适配', () => {
+  it('shell 使用 workdir 解析相对路径', () => {
+    expect(denied(BEAUTY, 'shell', { command: 'echo x > x', workdir: '../../apps/industry' })).toBe(true);
+    expect(denied(BEAUTY, 'shell', { command: 'echo x > src/x', workdir: '../beauty' })).toBe(false);
+    expect(denied(BEAUTY, 'shell', { command: 'echo x > src/x', workdir: '.' })).toBe(false);
+  });
+
+  it('write/edit 使用 path 参数，自身 OpenCode 配置不可写', () => {
+    expect(denied(BEAUTY, 'write', { path: '../../packages/core/x.ts' })).toBe(true);
+    expect(denied(BEAUTY, 'edit', { path: '/repo/does/not/matter' })).toBe(false);
+    expect(denied(BEAUTY, 'edit', { path: 'opencode.json' })).toBe(true);
+    expect(denied(BEAUTY, 'edit', { path: 'opencode.jsonc' })).toBe(true);
+    expect(denied(BEAUTY, 'write', { path: 'AGENTS.md' })).toBe(true);
+    expect(denied(BEAUTY, 'write', { path: '.opencode/plugins/x.js' })).toBe(true);
+    expect(denied(BEAUTY, 'write', { path: 'src/styles/tokens.css' })).toBe(false);
+  });
+
+  it('generate_image / generate_video 的 path 参数同样判定', () => {
+    expect(denied(BEAUTY, 'generate_image', { path: '../../docs/x.png' })).toBe(true);
+    expect(denied(BEAUTY, 'generate_video', { path: '../../packages/x.mp4' })).toBe(true);
+    expect(denied(BEAUTY, 'generate_image', { path: 'public/images/x.png' })).toBe(false);
+  });
+
+  it('patch 工具解析 Add/Update/Delete/Move 与 diff 目标', () => {
+    const p = (body: string) => `*** Begin Patch\n${body}\n*** End Patch`;
+    expect(denied(BEAUTY, 'patch', { patchText: p('*** Add File: ../../packages/x.ts\n+1') })).toBe(true);
+    expect(denied(BEAUTY, 'patch', { patchText: p('*** Update File: ../../apps/industry/x.json\n@@') })).toBe(true);
+    expect(denied(BEAUTY, 'patch', { patchText: p('*** Delete File: ../../AGENTS.md') })).toBe(true);
+    expect(denied(BEAUTY, 'patch', { patchText: p('*** Update File: src/x.ts\n*** Move to: ../../docs/x.md') })).toBe(true);
+    expect(denied(BEAUTY, 'patch', { patchText: p('*** Update File: src/x.ts\n@@\n-a\n+b') })).toBe(false);
+    expect(denied(BEAUTY, 'patch', { patchText: 'diff --git a/packages/x b/packages/x\n--- a/packages/x\n+++ b/packages/x\n@@\n-a\n+b' })).toBe(true);
+    expect(denied(BEAUTY, 'patch', { patchText: 'diff --git a/src/x b/src/x\n--- a/src/x\n+++ b/src/x\n@@\n-a\n+b' })).toBe(false);
+  });
+
+  it('OpenCode MCP 工具按 server 名识别（<server>_<tool>）', () => {
+    const allowed = evaluate({ cwd: BEAUTY, tool: 'fs_write_file', input: { path: 'src/x.ts' }, mcpServers: ['fs'] });
+    expect(allowed.denied).toBe(false);
+    const blocked = evaluate({ cwd: BEAUTY, tool: 'fs_write_file', input: { path: '../../packages/x' }, mcpServers: ['fs'] });
+    expect(blocked.denied).toBe(true);
+    // 未声明 server 的非 mcp__ 工具名不按 MCP 兜底（避免误拦普通工具）
+    expect(evaluate({ cwd: BEAUTY, tool: 'fs_write_file', input: { path: '../../packages/x' } }).denied).toBe(false);
   });
 });
 

@@ -1,77 +1,104 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-type Settings = {
-  permissions: { deny: string[]; additionalDirectories: string[]; defaultMode: string };
-  hooks: { PreToolUse: { matcher: string; hooks: { type: string; command: string }[] }[] };
-  skillOverrides: Record<string, string>;
-};
+type PermissionRule = { action: string; resource: string; effect: string };
+type OpenCodeConfig = { $schema?: string; instructions?: string[]; permissions?: PermissionRule[] };
 
-function read(rel: string): Settings {
+function read(rel: string): OpenCodeConfig {
   return JSON.parse(readFileSync(path.join(REPO_ROOT, rel), 'utf8'));
 }
 
-const beauty = read('apps/beauty/.claude/settings.json');
-const industry = read('apps/industry/.claude/settings.json');
+const root = read('opencode.json');
+const beauty = read('apps/beauty/opencode.json');
+const industry = read('apps/industry/opencode.json');
+const apps = [beauty, industry];
+const rules = (s: OpenCodeConfig) => s.permissions ?? [];
+const editRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'edit');
+const skillRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'skill');
 
-describe('app settings 护栏配置一致性', () => {
-  it('两份文件除「对方 app」路径外完全一致', () => {
-    const norm = (a: string[]) => a.map((r) => r.replace(/apps\/(beauty|industry)/g, 'apps/<OTHER>'));
-    expect(norm(beauty.permissions.deny)).toEqual(norm(industry.permissions.deny));
-    expect(beauty.skillOverrides).toEqual(industry.skillOverrides);
-    expect(beauty.hooks).toEqual(industry.hooks);
-    expect(beauty.permissions.additionalDirectories).toEqual(industry.permissions.additionalDirectories);
+const ADMIN_SKILLS = [
+  'add-app', 'add-industry', 'add-locale', 'framework-arch',
+  'deploy-ops', 'doc-sync', 'validate-fix',
+];
+
+describe('OpenCode 护栏配置一致性', () => {
+  it('根 opencode.json 只加载规则，不放宽泛拒绝（否则根管理员会话被限制）', () => {
+    expect(root.$schema).toBe('https://opencode.ai/config.json');
+    expect(root.instructions).toEqual(['.opencode/rules/*.md']);
+    expect(rules(root)).toEqual([]);
   });
 
-  it('deny 全为 Claude Code 规范的 Edit(**) 规则（Edit 覆盖 Write/NotebookEdit，不写已移除的 MultiEdit）', () => {
-    for (const s of [beauty, industry]) {
-      for (const rule of s.permissions.deny) {
-        expect(rule, `失效写法：${rule}`).toMatch(/^Edit\(\*\*\//);
+  it('两份 app 配置除「对方 app」路径外完全一致', () => {
+    const norm = (s: OpenCodeConfig) =>
+      rules(s).map((r) => ({ ...r, resource: r.resource.replace(/apps\/(beauty|industry)/g, 'apps/<OTHER>') }));
+    expect(norm(beauty)).toEqual(norm(industry));
+  });
+
+  it('所有规则均为合法 OpenCode 权限形态（action edit/skill + effect deny）', () => {
+    for (const s of apps) {
+      expect(Array.isArray(s.permissions)).toBe(true);
+      for (const rule of rules(s)) {
+        expect(['edit', 'skill']).toContain(rule.action);
+        expect(rule.effect).toBe('deny');
+        expect(typeof rule.resource).toBe('string');
+        expect(rule.resource.length).toBeGreaterThan(0);
       }
     }
   });
 
-  it('beauty 挡 industry、industry 挡 beauty', () => {
-    expect(beauty.permissions.deny.some((r) => r.includes('apps/industry/**'))).toBe(true);
-    expect(beauty.permissions.deny.some((r) => r.includes('apps/beauty/**'))).toBe(false);
-    expect(industry.permissions.deny.some((r) => r.includes('apps/beauty/**'))).toBe(true);
-    expect(industry.permissions.deny.some((r) => r.includes('apps/industry/**'))).toBe(false);
+  it('beauty 挡 industry、industry 挡 beauty，且不挡自己 app', () => {
+    expect(editRules(beauty).some((r) => r.resource === '**/apps/industry/**')).toBe(true);
+    expect(editRules(beauty).some((r) => r.resource.includes('apps/beauty'))).toBe(false);
+    expect(editRules(industry).some((r) => r.resource === '**/apps/beauty/**')).toBe(true);
+    expect(editRules(industry).some((r) => r.resource.includes('apps/industry'))).toBe(false);
   });
 
-  it('覆盖共享底座与根目录类', () => {
-    for (const s of [beauty, industry]) {
-      for (const dir of ['packages', '.claude', '.github', 'docs', 'ops', 'templates', '.vscode']) {
-        expect(s.permissions.deny.some((r) => r.includes(`**/${dir}/**`)), `缺少 ${dir}`).toBe(true);
+  it('覆盖共享底座、根目录类与自身 OpenCode 配置', () => {
+    const dirs = ['packages', '.opencode', '.claude', '.github', 'docs', 'ops', 'templates', '.vscode'];
+    const files = ['opencode.json', 'opencode.jsonc', 'AGENTS.md'];
+    for (const s of apps) {
+      for (const dir of dirs) {
+        expect(editRules(s).some((r) => r.resource === `**/${dir}/**`), `缺少目录 ${dir}`).toBe(true);
+      }
+      for (const file of files) {
+        expect(editRules(s).some((r) => r.resource === `**/${file}`), `缺少文件 ${file}`).toBe(true);
       }
     }
   });
 
-  it('skillOverrides 的 7 个键都对应真实存在的 skill', () => {
-    const skillsDir = path.join(REPO_ROOT, '.claude/skills');
+  it('7 个管理员技能 skill deny 与真实存在的 skill 一致', () => {
+    const skillsDir = path.join(REPO_ROOT, '.opencode/skills');
     const real = new Set(readdirSync(skillsDir, { withFileTypes: true })
       .filter((e) => e.isDirectory() && existsSync(path.join(skillsDir, e.name, 'SKILL.md')))
       .map((e) => e.name));
-    const keys = Object.keys(beauty.skillOverrides);
-    expect(keys).toHaveLength(7);
-    for (const k of keys) {
-      expect(real.has(k), `skillOverrides 指向不存在的 skill：${k}`).toBe(true);
-      expect(beauty.skillOverrides[k]).toBe('off');
+    for (const s of apps) {
+      const names = skillRules(s).map((r) => r.resource).sort();
+      expect(names).toEqual([...ADMIN_SKILLS].sort());
+      for (const k of names) {
+        expect(real.has(k), `skill deny 指向不存在的 skill：${k}`).toBe(true);
+      }
     }
   });
 
-  it('hook 注册正确且指向存在的脚本', () => {
-    for (const s of [beauty, industry]) {
-      const pre = s.hooks.PreToolUse;
-      expect(pre).toHaveLength(1);
-      expect(pre[0].matcher).toBe('^(Edit|Write|NotebookEdit|Bash|mcp__.*)$');
-      expect(pre[0].hooks[0].type).toBe('command');
-      expect(pre[0].hooks[0].command).toBe('node "${CLAUDE_PROJECT_DIR}/../../packages/tooling/hooks/guard-scaffold-write.mjs"');
-    }
-    expect(existsSync(path.join(REPO_ROOT, 'packages/tooling/hooks/guard-scaffold-write.mjs'))).toBe(true);
+  it('根插件与共享护栏脚本存在且可导入', async () => {
+    const pluginPath = path.join(REPO_ROOT, '.opencode/plugins/guard-scaffold-write.js');
+    expect(existsSync(pluginPath)).toBe(true);
+    expect(existsSync(path.join(REPO_ROOT, 'packages/tooling/shared/guard-scaffold-write.mjs'))).toBe(true);
+    const mod = await import(pathToFileURL(pluginPath).href);
+    expect(mod.default?.id).toBe('guard-scaffold-write');
+    expect(typeof mod.default?.setup).toBe('function');
+  });
+
+  it('旧 Claude Code 协作层不再存在', () => {
+    expect(existsSync(path.join(REPO_ROOT, '.claude'))).toBe(false);
+    expect(existsSync(path.join(REPO_ROOT, 'CLAUDE.md'))).toBe(false);
+    expect(existsSync(path.join(REPO_ROOT, 'apps/beauty/.claude'))).toBe(false);
+    expect(existsSync(path.join(REPO_ROOT, 'apps/industry/.claude'))).toBe(false);
+    expect(existsSync(path.join(REPO_ROOT, 'packages/tooling/hooks/guard-scaffold-write.mjs'))).toBe(false);
   });
 
   it('app 内不存在 docs/ops/templates/.vscode 目录（deny 不误拦自己 app）', () => {

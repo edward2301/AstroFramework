@@ -16,10 +16,14 @@ export const DOC_BANNED_TOKENS = [
   { re: /models\.applications|models\.relatedCases/, msg: '型号上的 applications / relatedCases 字段已移除；关系由 applications.recommended / cases.config 单向声明' },
   { re: /@astro-framework\/content\/pages/, msg: '@astro-framework/content 只导出 ./schema；页面条目用相对路径导入 apps/<id>/content/pages/*.json' },
   { re: /共享骨架文件缺失/, msg: '共享骨架文件对账检查已移除；该报错不存在' },
+  { re: /\.claude\b/, msg: '协作层已迁至 OpenCode（.opencode/ 与 opencode.json），不要回潮 .claude' },
+  { re: /\bCLAUDE\.md\b/i, msg: 'AI 入口已改为 AGENTS.md，不要回潮 CLAUDE.md' },
 ];
 
 /** 技能反引号路径禁用前缀（check-skills.mjs 使用，锚定 token 开头） */
 export const SKILL_BANNED_PATHS = [
+  { re: /^\.claude(?:\/|$)/, msg: '协作层已迁至 OpenCode（.opencode/ 与 opencode.json），不要回潮 .claude' },
+  { re: /^CLAUDE\.md$/i, msg: 'AI 入口已改为 AGENTS.md，不要回潮 CLAUDE.md' },
   { re: /^entries\//, msg: '页面条目已迁到各 app 内容树的 pages/，不再用 entries/' },
   { re: /^src\//, msg: '源码在 apps/<id>/src/（默认 site），不再有根级 src/' },
   { re: /^scripts\//, msg: '脚本在 packages/tooling/，不再有根级 scripts/' },
