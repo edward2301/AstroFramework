@@ -52,7 +52,12 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 | `路径 ... 格式不合法` / `order ... 重复` | `page-entry` / `nav-footer` |
 | `[链接检查] 站内链接目标不存在` | 修链接；仅计划内页面才登记 `PENDING_ROUTES` |
 | `[链接检查] 缺少语言版本` | 补页面/译文；仅确属单语言才登记 `SINGLE_LOCALE_ROUTES` |
-| `[文档对账] ... 共享骨架文件缺失` | 改模板后重新生成 app（`add-app`）或补齐该共享文件 |
+| `[文档对账] ... 硬编码计数 / 写死依赖版本` | 改文档为指针（owner 见 `doc-sync`）；计数/版本以目录、`package.json` 为准 |
+| `[文档对账] ... 命令表缺少 npm run ...` / `不在 上手指南 §2.2` | 同步 `docs/上手指南.md` §2.2（命令 owner）与 README/CLAUDE.md 菜单 |
+| `[文档对账] ... 引用不存在的仓库路径` / `相对链接指向不存在的文件` | 修文档路径/链接；确认文件是否已改名或删除，补入站引用 |
+| `[文档对账] ... 迁移清单缺少` | 在 `ops/setup-cloudflare.sh` 与 `ops/deploy/cloudflare/d1.md` 登记新 migration |
+| `[文档对账] ... 硬编码 zh-CN / 写死 locale / 内联译文回落` | 改用 `packages/core/src/routing.ts` 的 `LOCALE_META` 或 `localize.ts` 的视图函数 |
+| `[文档对账] ... 过期短语 / 禁用 token` | 按报错改为 owner 指针，或注明历史说明 |
 | `[文档对账] ... [vars] 不得声明 Secret 同名键` | 从 `apps/<id>/wrangler.toml` 的 `[vars]` 删除敏感键，改由 Pages Secrets + `.dev.vars` 管理 |
 | `[seo] apps/<id>/astro.config.mjs 未配置 site` / 域名守卫 | `deploy-ops`（改 `apps/<id>/astro.config.mjs` 的 `site`） |
 | TypeScript 报错（props/联合类型） | 改代码的 `layout-body` / `ui-component` / `page-entry` |

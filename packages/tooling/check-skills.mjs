@@ -8,6 +8,7 @@
  *  4. 决策树闭合（framework-arch 决策树「去」列引用的 skill 名必须存在）
  *  5. 文件路径存在（skill 内反引号包裹的源码/脚本路径不得悬空）
  *  6. 旧路径回潮（monorepo 迁移前的根级路径 / entries/ 形态不得重新出现；含通配符也会被查）
+ *  8. CLAUDE.md 技能索引完整（每个 skill 目录都必须在 CLAUDE.md 的索引中列出）
  *
  * 触发词冲突的覆盖边界（第 3 项只查字面，语义层靠人工，不靠本脚本）：
  *   - 查：两个 skill 用完全相同的触发短语（精确字符串匹配，如「页面 SEO」）。
@@ -130,6 +131,14 @@ for (const name of skillNames) {
     } else if (/\.[a-z]{2,5}$/.test(clean) && !existsSync(full)) {
       report(rel, `引用不存在的文件「${token}」`);
     }
+  }
+}
+
+// 8) CLAUDE.md 技能索引完整：新增/重命名 skill 后忘记同步索引即报错。
+const claudeMd = read('CLAUDE.md');
+for (const name of skillNames) {
+  if (!claudeMd.includes(`\`${name}\``)) {
+    report('CLAUDE.md', `技能索引缺少 \`${name}\``);
   }
 }
 

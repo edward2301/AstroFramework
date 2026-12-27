@@ -10,7 +10,7 @@ description: "新增页面版式、Body 组件或调整页面结构。当用户�
 # 版式与 Body 组件
 
 ## 目标与边界
-- 负责新增**四页（Home/Products/Category/Model）之外**的 `apps/<id>/src/components/pages/*Body.astro`，并把它接入页面装配链路（四页版式归 `industrial-design`）。
+- 负责新增**四页（Home/Products/Category/Model）之外**的 `apps/<id>/src/components/pages/*Body.astro`，并把它接入页面装配链路（四页版式归 `site-design`）。
 - 负责区分"静态版式"（条目驱动）与"内容详情版式"（集合驱动）。
 - 不负责内容录入（去对应 `content-*`），不负责纯视觉调整（去 `ui-component`）。
 
@@ -19,7 +19,7 @@ description: "新增页面版式、Body 组件或调整页面结构。当用户�
 - 静态装配：`apps/<id>/src/lib/pages/static.ts` 的 `switch (def.layout)` 与 `apps/<id>/src/lib/pages/sectionSources.ts`。
 - 详情装配：`apps/<id>/src/lib/pages/render.ts` 的 `PageInput`、`BodyKey`、`RenderedPage`、`loadPage`。
 - 路由：每个版式一个路由文件 `apps/<id>/src/pages/<路径>/index.astro`，非默认语言在 `apps/<id>/src/pages/[lang]/` 下镜像一份；`getStaticPaths` 的路由清单来自 `apps/<id>/src/lib/pages/routes.ts`（不在页面文件里手写路径）。
-- 路径：`apps/<id>/src/data/routes.ts` 的 `detailPath`（本技能负责接线；URL 形态决策归 industrial-design）。
+- 路径：`apps/<id>/src/data/routes.ts` 的 `detailPath`（本技能负责接线；URL 形态决策归 site-design）。
 - 样式：`apps/<id>/src/styles/tokens.css`、`global.css`；共享组件在 `apps/<id>/src/components/{layout,cards,catalog,pages}/`。
 
 ## 步骤
@@ -43,7 +43,7 @@ description: "新增页面版式、Body 组件或调整页面结构。当用户�
    - `loadPage` 加取数、面包屑、schema、`bodyProps` 分支；
    - 再加 `BodyKey`/`RenderedPage` 变体，并在对应路由文件里加 Body 分支。详情版式不需要 entry；若要栏目入口页，另按 `page-entry` 建。
 7. 所有 `<img>` 补 `width`、`height`、`alt`、`loading`；主图按现有约定决定 eager/lazy。
-8. 全宽契约：内容用 `.container`；详情页也用 `.container`（1920px，**不用 `container-narrow`**）+ `DetailLayout`（正文 `minmax(0,1fr)` 吃满剩余宽度 + 320px sticky 相关栏），`PageHeader` 不带 `width="narrow"`——与 `industrial-design` 详情页契约一致，禁止压进 760px / 1280px 窄容器。具体数值以 `ui-component` 令牌为准；不要新增既有宽度之外的变体。
+8. 全宽契约：内容用 `.container`；详情页也用 `.container`（1920px，**不用 `container-narrow`**）+ `DetailLayout`（正文 `minmax(0,1fr)` 吃满剩余宽度 + 320px sticky 相关栏），`PageHeader` 不带 `width="narrow"`——与 `site-design` 详情页契约一致，禁止压进 760px / 1280px 窄容器。具体数值以 `ui-component` 令牌为准；不要新增既有宽度之外的变体。
 9. 产品目录类页面用 `catalog/CatalogTable.astro` 的密集表；筛选脚本必须 `<script is:inline>`，只在本页生效。
 10. 跑 `npm run check` 与 `npm run build`；对比构建前后 CSS 体积。
 
@@ -95,7 +95,6 @@ Body 骨架不变量：PageHeader 在 `.section` 外（内部自带 container）
 [ ] 构建后 CSS 体积对比
 ```
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
 
 ## 验证
 - `npm run check`：联合类型与 props 无错误。

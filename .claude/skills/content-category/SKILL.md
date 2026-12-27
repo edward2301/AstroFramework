@@ -44,55 +44,17 @@ description: "新增、修改或删除品类与品类对比表（comparisonParam
   - `specs id「x」不在行业配置清单` / `model.spec 缺少标签`
 
 ## 模板
-```json
-{
-  "draft": false,
-  "name": "Pressure Sensors",
-  "intro": "<品类介绍，长度按 schema/配置>",
-  "image": "/images/categories/category-a.webp",
-  "comparisonParams": ["<range>", "<accuracy>", "<output>", "<connection>", "<ip>"],
-  "selectionPoints": ["<选型要点>"],
-  "purchaseInfo": {
-    "moq": "<起订量>",
-    "leadTime": "<交期>",
-    "payment": "<付款方式>",
-    "certifications": ["CE", "RoHS"]
-  },
-  "order": 10,
-  "seoTitle": "<按 seo-copy 规则撰写>",
-  "seoDescription": "<按 seo-copy 规则撰写>",
-  "locales": {
-    "zh": {
-      "name": "<中文品类名>",
-      "intro": "<中文介绍，长度按 schema/配置>",
-      "comparisonParams": ["<range>", "<accuracy>", "<output>", "<connection>", "<ip>"],
-      "selectionPoints": ["<中文选型要点>"],
-      "purchaseInfo": {
-        "moq": "<起订量>",
-        "leadTime": "<交期>",
-        "payment": "<付款方式>",
-        "certifications": ["CE", "RoHS"]
-      },
-      "seoTitle": "<按 seo-copy 规则撰写>",
-      "seoDescription": "<按 seo-copy 规则撰写>"
-    }
-  }
-}
-```
-示例只展示结构；`comparisonParams` 是稳定参数 ID，en/zh 写同一组，取值来自 `vertical.json` 的 `schema.model.specs` 清单。
+完整结构模板的唯一 owner 在 `templates/categories.jsonc`（含字段注释、标记与编辑验收 checklist）；按 `templates/README.md` 复制填入当前 app。`comparisonParams` 是稳定参数 ID，en/zh 写同一组，取值来自 `vertical.json` 的 `schema.model.specs` 清单；数量与 `intro` 长度以 `schema.category` 配置为准，不在此写死数字。
 
 **反例**：品类列写了 `ip`，型号 `specs` 里没有 id=`ip` 的项 → 对应单元格渲染 `—`，构建不报错；改列前必须列出全部受影响型号。
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
-
-**收尾**：报告后只给一个具体下一步（验证/提交/继续下一项），不泛泛问。
 
 ## 验证
 - `npm run validate`：重点看对比表与译文完整度错误。
 - `npm run test`：品类对比列数量 schema 约束通过；`npm run validate`：品类引用/封面等（资产缺失默认告警，`REQUIRE_REAL_CONTENT=1` 升级）。
 - 开发态逐语言看品类页：对比表每一列都有值，不出现整列 `—`。
 - 改列后回查该品类所有型号的 `specs` 是否含这些 id；列表页列标题应与字典标签一致。
-- 写后回读 JSON，确认列数 5–7、`locales.zh` 完整。
+- 写后回读 JSON，确认 `comparisonParams` 数量符合 `schema.category.comparison`、与 `locales.zh` 同组且必填译文完整。
 
 ## 移交
 - 型号键或新型号：`content-model`。

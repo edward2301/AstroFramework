@@ -39,8 +39,7 @@ description: "撰写或返修 seoTitle、seoDescription 与页面级 meta 文案
 - 后缀：`apps/<id>/src/lib/seo/branding.ts` 的 `applyTitleSuffix()`；站点名与分隔符在 `apps/<id>/content/config/site.json`。
 - 组装：`apps/<id>/src/lib/seo/meta.ts` 的 `buildMeta()`（补后缀、修剪空白；**空标题/空描述抛错**，**不校验数值长度**）。
 - 机械质检：`apps/<id>/src/lib/seo/copy.ts` 的 `findTitleIssues()` / `findDescriptionIssues()` / `hasPlaceholder()`。
-- 构建期质量判错：`packages/tooling/validate-content.mjs` 第 1 节检查空值、全站重复与质量规则，不设数值长度门槛。
-- 构建期校验：`packages/tooling/validate-content.mjs` 第 1 节与第 1.1 节。
+- 构建期校验：`packages/tooling/validate-content.mjs` 第 1 节与第 1.1 节检查空值、全站重复与质量规则，不设数值长度门槛。
 - 关键词分工：`apps/<id>/content/config/vertical.json` 的 `seo.keywordOwnership`——写标题前先查本页 `owns` / `forbidden`；脚本只做字面兜底（默认告警），语义判断在本技能。
 
 ## 步骤
@@ -85,9 +84,6 @@ description: "撰写或返修 seoTitle、seoDescription 与页面级 meta 文案
 
 **反例**：标题补上真实参数后显得「太长」 → 不要删掉量程/精度等决定性信息去凑短；宽度不是硬规则。描述复制另一条 → 不报错但失去差异点。
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
-
-**收尾**：报告后只给一个具体下一步（验证/提交/继续下一项），不泛泛问。
 
 ## 验证
 - `npm run validate`：SEO 相关错误清零。

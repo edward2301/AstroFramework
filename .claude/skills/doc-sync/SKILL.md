@@ -63,8 +63,8 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 部署/D1/询盘运行/占位 | `ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md` | deploy-ops 检查表；README 与技能指针 |
 | 图片规格 | 设计 §7.5 + 脚本 §6 | 指南/技能一句“四属性 + 路径规则” |
 | 设计令牌 | `tokens.css` / `global.css` | 设计 §8.2 分组；ui-component 指针 |
-| skill 分工与决策树 / 硬编码偏离 | `.claude/skills/framework-arch/SKILL.md`（维护权） | `rules/architecture.md` 为只读速查镜像；CLAUDE.md 索引一句指针；设计 §8.1 脚手架原则指针 |
-| 运营填写模板 | `templates/`（各集合模板 + `vertical.json` + `README.md`，清单见 `templates/README.md`） | 指南 §6–§7 一句指针；技能模板标「结构示例」不复制 |
+| skill 分工与决策树 / 硬编码偏离 | `.claude/skills/framework-arch/SKILL.md`（维护权） | `rules/architecture.md` 为只读速查镜像；CLAUDE.md 索引一句指针；设计 §8 脚手架原则指针 |
+| 运营填写模板 | `templates/`（各集合模板 + `vertical.json` + `README.md`，清单见 `templates/README.md`） | 指南 §6–§7 一句指针；content skill 只指向模板，不复制字段表 |
 | 运营指标口径/基线/趋势 | `docs/运营与指标.md`（四合一：指标+性能预算+实验+内容节奏） | 指南一句指针；四合一后按本文 `§` 引用，不另建副本 |
 
 > 分工：owner 表按“事实”查唯一来源；变更矩阵按“变更类型”查应检查的文档。
@@ -114,7 +114,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 校验规则/脚本节号 | `packages/tooling/*.mjs`；指南 §8；设计 §8.4 职责表；`validate-fix` 报错表 | owner + 索引 |
 | UI token/组件/断点 | `tokens.css`/`global.css`；`ui-component`；设计 §8.2 分组；指南 §5 | 取舍 + 步骤 |
 | 部署/Cloudflare/D1 | 部署 README；README 部署节；各 app 的 `apps/<id>/wrangler.toml`；`_headers`/`_redirects` | 运维命令 |
-| app 注册表 / app 模型 | `@astro-framework/core/app-registry`（Phase 1 落地）；设计 §1.2；`add-app` skill；`appIds()` = 已登记 app 清单 | owner + 指针 |
+| app 注册表 / app 模型 | `@astro-framework/core/app-registry`；设计 §1.2；`add-app` skill；`appIds()` = 已登记 app 清单 | owner + 指针 |
 | 依赖/Node/Vitest | `package.json`/`engines`、`packages/tests/vitest.config.ts`；文档只写文件指针 | 指针，不写值 |
 | 新技能/规则 | 新 `SKILL.md` / `rules/*.md`、CLAUDE.md 索引（skill 移交章节归 `framework-arch`） | 流程 + 索引 |
 | 架构决策/决策树/硬编码偏离 | `framework-arch` + 对应 skill 移交 | 路由 + 指针 |
@@ -164,7 +164,7 @@ Owner：
 - docs-only：`git diff --check`；相对链接目标存在；`§` 引用可解析。
 - grep 扫描：组件数/用例数/集合数等硬编码计数、过期字数/宽度示例、“空列”描述应为零（校验器的原始报错引用除外）；SEO 数值不应出现（数值长度门槛已移除）；质量门字符串只允许指南 §8。
 - code/config：`npm run validate && npm run check && npm run test`；涉及命令/路由/部署时加 `npm run build`。
-- 新技能：`find .claude/skills -name SKILL.md | wc -l`，并在 Claude Code 的 `/skills` 菜单确认列表。
+- 新技能：在 Claude Code 的 `/skills` 菜单确认列表，并确认 `CLAUDE.md` 技能索引已列出（`npm run check:skills` 会校验）。
 - 写后回读每个被改文档，确认表格、代码块与引用没有断裂。
 - 输出前自检：owner 对？镜像全？`§` 可解析？报告 5 行 + Docs 齐？
 

@@ -70,7 +70,6 @@ footer: {
 ```
 模板只展示结构；`order` 必须与现有条目避让，`label` 必须两种语言都写。
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
 
 ## 验证
 - `npm run validate`：主导航/页脚 order 无重复。

@@ -7,7 +7,7 @@
 //   [ ] seoTitle/seoDescription 中英各自撰写、全站唯一
 // ──────────────────────────────────────────────────
 // 标记：[必填] / [可选] / [默认] / [易漏] / [双语] / [SEO]，见 README.md
-// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/industry/content/data/applications/<id>.json
+// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/<id>/content/data/applications/<id>.json
 
 {
   // [默认] false；true = 不建路由、不进列表、不能被引用

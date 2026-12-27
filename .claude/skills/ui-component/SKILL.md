@@ -10,6 +10,7 @@ description: "修改设计令牌、共享组件、按钮与卡片样式。当用
 ## 目标与边界
 - 负责 `apps/<id>/src/styles/tokens.css`、`global.css`、`apps/<id>/src/components/` 的视觉与共享组件。
 - 负责按钮、卡片、列表、表格等展示层的复用与一致性。
+- **先读目标 app 的样式**：视觉常量（颜色、字体、圆角、阴影、容器宽度、断点）的 owner 是当前 app 的 `tokens.css` / `global.css`；industry 与 beauty 的视觉方向不同，不要把另一个 app 的取值当全站约束。
 - 不负责版式/路由结构（去 `layout-body`），不负责内容数据（去 `content-*`），不写 SEO 文案。
 
 ## 事实源
@@ -30,19 +31,19 @@ description: "修改设计令牌、共享组件、按钮与卡片样式。当用
 6. 界面文案进 `apps/<id>/src/i18n/ui.ts`，不写死在组件里；内容文案来自内容集合。
 7. 所有 `<img>` 必须有 `width`、`height`、`alt`、`loading`；主图按现有约定用 eager/lazy。图片视觉统一走一套模式（见不变量「图片统一模式」），不要每个组件各写一套比例与填充。
 8. 检查可访问性：PageHeader 是全站唯一 `<h1>`、标题层级不跳级、`focus-visible`、`aria-current`、表单 label、页脚栏标题用 `<p>` 避免标题跳级。
-9. 断点只用 480 / 768 / 1024 / 1280 / 1440；不新增断点；卡片/规格网格优先用 `repeat(auto-fit|auto-fill, minmax(min(100%, Npx), 1fr))`。
+9. 断点沿用当前 app 的既有断点（见 `global.css` / `docs/开发框架设计.md` §8.2），不新增断点；卡片/规格网格优先用 `repeat(auto-fit|auto-fill, minmax(min(100%, Npx), 1fr))`。
 10. 跑 `npm run check` 与 `npm run build`；对比构建前后 CSS 体积。
 
 ## 不变量
-- 颜色、间距、字号一律用 token；组件不写死色值（深色带上的 `#fff` 例外）。信号蓝（`--color-action/link/focus`）只用于主按钮填充、链接、焦点；`--color-data` 已改为石墨，不再用铜色装饰。
-- 全宽契约：`--container` 1920px、`--container-narrow` 1280px、`--gutter` 24–40px；背景色带挂 `<section>`，不挂 `.container`。
-- 形状契约：`--radius-*` 全为 0，`--shadow-*` 为 none；不要再新写圆角、阴影或 hover 抬升。
+- 颜色、间距、字号一律用 token；组件不写死色值（深色带上的反白字等极少数例外除外）。主行动色（`--color-action` / `--color-link` / `--color-focus`）只用于主按钮填充、链接、焦点；`--color-data` 用于中性数据/静态 chip；具体色值由当前 app 的 `tokens.css` 定义，不在组件写死颜色名。
+- 全宽契约：容器宽度、gutter 以当前 app 的 `--container` / `--container-narrow` / `--gutter` 令牌为准（不同 app 取值不同）；背景色带挂 `<section>`，不挂 `.container`。
+- 形状/层级契约：圆角与阴影消费当前 app 的 `--radius-*` / `--shadow-*` 令牌（例如 industry 为直角无阴影、beauty 为柔和圆角轻阴影）；组件不写死圆角或阴影，也不要用另一 app 的取值判断违规。
 - 移动端可点击目标（按钮 / 筛选 pill / 输入框 / 卡片入口链接 / 表格内链接）≥44px；会横滚的表格在 ≤1024 显示一行「左右滑动」提示。
 - `SectionTitle` 在 ≤768 必须让标题与右侧入口分行：`.section-title` 用 `flex-wrap: wrap`，`.section-title-side` 覆盖为 `flex-shrink:1; flex-wrap:wrap; max-width:100%`。只给父级加 wrap 不够——side 默认 `flex-shrink:0` 会按 max-content 撑宽，多枚入口（如首页工况区的「查看应用方向 + 浏览产品」）仍会顶出容器（390px 真溢出过）。
 - 同一断点一个块：每个组件 style 块内同一断点只开一个 `@media`，新规则并入既有块并置于对应 base 规则之后（media 不提升优先级，覆盖靠源顺序）；Footer 的 max-768 块保持在 min-width 块之后，768px 整点才维持两列。
 - 型号编码用全局 `.mono`；表格表头小号大写 + `--ls-wide`。
 - 按钮全站唯一：任何局部 `.btn-*`/`.cta-*`/`.header-cta`/`.cat-cta` 都是违规，一律迁到全局变体；每个视口区域只一个填充主按钮。
-- **筛选状态切换按钮（toggle）**：复用全局 `.btn btn--sm btn--secondary`（与「加载更多」同套），配色用 `--color-action-soft` 淡蓝底 + `--color-action` 蓝字蓝边，与筛选 pill 的 `[aria-current]` 选中态同一视觉语言；hover 才反转成 `--color-action` 实底 + `--color-on-dark` 白字。不要常驻实心蓝底（那是主按钮专属），也不要新造局部 `.btn-*`。当前状态由按钮文案表达（如「在售状态：全部 / 仅在售 / 仅停售」），三态文案挂 `data-label-*`，JS 只切文本、不写死语言。
+- **筛选状态切换按钮（toggle）**：复用全局 `.btn btn--sm btn--secondary`（与「加载更多」同套），配色用 `--color-action-soft` 底 + `--color-action` 字/边（语义 token，具体色值由当前 app 定义），与筛选 pill 的 `[aria-current]` 选中态同一视觉语言；hover 才反转成 `--color-action` 实底 + `--color-on-dark` 反白字。不要常驻实心主色底（那是主按钮专属），也不要新造局部 `.btn-*`。当前状态由按钮文案表达（如「在售状态：全部 / 仅在售 / 仅停售」），三态文案挂 `data-label-*`，JS 只切文本、不写死语言。
 - PageHeader 是 full-bleed 带、放 `.section` 之外（内部自带 container），全站唯一 h1；SectionTitle 管 h2；related 分组用 h3。
 - **全站不用装饰数字标记**：任何区域（深色页头 / 卡片 / 步骤列表 / 要点列表 / 首页 hero 事实）都不渲染 `01 / 02 / 03` 这类装饰序号，哪怕是 `aria-hidden` 或 CSS counter 生成。一律用 6px 实心方块：深色底反白 `var(--color-on-dark)`，浅色底 `var(--color-ink)` 或 `var(--color-data)`。当前方块标记：`header-fact-square` / `select-mark` / `step-mark` / `.proof li::before` / `.points li::before`。旧标记 `item-mark` / `select-num` / `step-num` 及 `counter(..., decimal-leading-zero)` 不要加回来。数字只用于真实数据值（型号数、参数数），不用于装饰性编号。
 - 表格必须套 `.table-scroll`（`tabindex="0"` + `role="region"` + `aria-label`），只在表内横滚。
@@ -62,10 +63,10 @@ description: "修改设计令牌、共享组件、按钮与卡片样式。当用
   - `<img>` 缺 `width/height`：构建期校验直接失败。
   - 图片位各写一套比例 / `object-fit: contain` / flex 里用 `height:100%`：输出不统一、竖图留白或撑破比例；一律套用上面的「图片统一模式」，contain 只在明确需要完整展示整张图的场景才用并单独说明。
   - reverse 布局用 `order` 换位：不对称 grid 列（如 380px/1fr）下图会落进宽列——用显式 `grid-column` + 列宽互换。
-  - 首块自带分隔线紧贴页头下边线：两条 1px 线夹空白像渲染残留——首块去线，间距规则见 industrial-design「修复协议」。
+  - 首块自带分隔线紧贴页头下边线：两条 1px 线夹空白像渲染残留——首块去线，间距规则见 site-design「修复协议」。
   - 把两个同落点 CTA 的文案改成相同（如 `requestQuote` 从「获取选型建议」改为「获取报价」）看似统一，实则制造重复按钮；应移除重复入口，或做真实降权并改变落点/语义。「按钮不够醒目」先查视口内是否有多个同级入口，不要先改尺寸/颜色。
-  - 可点 chip 与静态 chip 长得一样：可点 chip 用蓝色实心（`--color-action` 底 + 白字），静态 chip（如认证 CE/RoHS）用 `--color-data` 灰描边；只给可点项换蓝字/淡蓝边框区分度不够，用户看不出能点。
-  - 小列表也套分页：品类页单类型号数量有限，全量渲染即可；`CATALOG_PAGE_SIZE` + 加载更多只用于产品总览全目录（见 industrial-design「分页边界」），别把那套 `hidden` + IO 逻辑复制过来。
+  - 可点 chip 与静态 chip 长得一样：可点 chip 用 `--color-action` 实心底 + 反白字，静态 chip（如认证 CE/RoHS）用 `--color-data` 中性描边；只给可点项换字色/淡边框区分度不够，用户看不出能点。
+  - 小列表也套分页：品类页单类型号数量有限，全量渲染即可；`CATALOG_PAGE_SIZE` + 加载更多只用于产品总览全目录（见 site-design「分页边界」），别把那套 `hidden` + IO 逻辑复制过来。
   - grid 单元用 flex 包裹时卡片宽度参差：外层 `<li>`（或 wrapper）用 `display: flex` 后，卡片作为 flex item 不自动填满主轴，宽度随文案长短收缩、右边缘不齐。组件根元素自带 `width: 100%`（如 `.app-card`）保证填满列，别依赖外层拉伸。
 
 ## 模板
@@ -91,14 +92,13 @@ description: "修改设计令牌、共享组件、按钮与卡片样式。当用
 [ ] 是否引入新的全站 CSS 体积
 ```
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
 
 ## 验证
 - `npm run check`：Astro/TS 通过。
 - `npm run build`：内容体检、链接检查通过。
 - **布局体检硬门（样式改动必跑）**：`npm run build` 后按 `docs/上手指南.md` §2.2 跑 `check:layout` 两个视口；检测项见 `packages/tooling/check-layout.mjs`，退出码非 0 先修再交。
 - 开发态看 en/zh、桌面/移动端；一次改动只对比一个变量。
-- 对比 `dist/_astro/*.css` 体积；明显上涨时拆回页面局部或拆分路由。
+- 对比 `dist/_astro/*.css` 体积（阈值 owner 为 `packages/tooling/check-budget.mjs`）；明显上涨时拆回页面局部或拆分路由。
 - 写后回读文件，确认 `<style>` 块没有重复、没有误删既有规则。
 
 ## 移交

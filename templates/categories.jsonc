@@ -7,7 +7,7 @@
 //   [ ] image 路径 WebP 已放 public/；seoTitle/seoDescription 中英各自撰写
 // ──────────────────────────────────────────────────
 // 标记：[必填] / [可选] / [默认] / [易漏] / [双语] / [SEO]，见 README.md
-// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/industry/content/data/categories/<id>.json
+// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/<id>/content/data/categories/<id>.json
 
 {
   // [默认] false；true = 不建路由、不进列表、不能被引用
@@ -46,9 +46,9 @@
   "locales": {
     "zh": {
       "name": "<中文品类名>",
-      // [双语] 至少 150 字
-      "intro": "<中文品类介绍，至少 150 字>",
-      // [语言中性] 5–7 项稳定参数 ID，与顶层 comparisonParams 完全相同（en/zh 不翻译）
+      // [双语] 字符数下限见 vertical.json 的 schema.category.introMinTranslated
+      "intro": "<中文品类介绍，达到配置下限>",
+      // [语言中性] 项数符合 vertical.json 的 schema.category.comparison，与顶层 comparisonParams 完全相同（en/zh 不翻译）
       "comparisonParams": ["<range>", "<accuracy>", "<output>", "<connection>", "<ip>"],
       "selectionPoints": [],
       // [双语][可选] 子字段可缺省回落英文

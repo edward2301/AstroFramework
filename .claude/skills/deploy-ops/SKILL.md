@@ -68,9 +68,7 @@ description: "发布 Cloudflare Pages、配置域名/部署、D1 运维与上线
 
 **反例**：只跑 `npm run build`（不含 Vitest）就发布 → 质量门缺口；必须补 `npm run test`。
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
 
-**收尾**：报告后只给一个具体下一步（验证/提交/继续下一项），不泛泛问。
 
 ## 验证
 - 构建成功，`dist/` 含分语言 404、sitemap-index、robots。

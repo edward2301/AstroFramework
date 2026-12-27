@@ -1,6 +1,6 @@
 ---
 name: content-model
-description: "新增、修改或删除工业品型号 JSON（code、specs 参数单源、图片与中文译文）。当用户说「加一个型号 / 新增型号 / 改型号参数 / 停产替代 / model spec」时使用；只处理型号数据本身，SEO 文案规则见 seo-copy，品类对比列定义见 content-category，报错诊断见 validate-fix。"
+description: "新增、修改或删除型号/产品 JSON（code、specs 参数单源、图片与中文译文）。当用户说「加一个型号 / 新增型号 / 改型号参数 / 停产替代 / model spec」时使用；只处理型号数据本身，SEO 文案规则见 seo-copy，品类对比列定义见 content-category，报错诊断见 validate-fix。"
 ---
 
 > 工作协议：通用规则见 `.claude/rules/ai-collaboration.md`（启动时自动加载，此处不复述）；以下仅列本技能专属步骤：
@@ -53,41 +53,10 @@ description: "新增、修改或删除工业品型号 JSON（code、specs 参数
   - `category 引用 ... 不存在` / `缺少中文译文：...`
 
 ## 模板
-```json
-{
-  "draft": false,
-  "code": "A4",
-  "name": "Pressure Sensor",
-  "category": "category-a",
-  "status": "active",
-  "replacement": [],
-  "specs": [
-    { "id": "<range>", "group": "<performance>", "value": "<0–40 MPa>", "featured": true },
-    { "id": "<accuracy>", "group": "<performance>", "value": "<±0.5% FS>", "featured": true },
-    { "id": "<output>", "group": "<electrical>", "value": "<4–20 mA>", "featured": true },
-    { "id": "<connection>", "group": "<mechanical>", "value": "<G1/2>", "featured": true },
-    { "id": "<ip>", "group": "<mechanical>", "value": "<IP67>", "featured": true }
-  ],
-  "certifications": ["CE", "RoHS"],
-  "image": "",
-  "seoTitle": "<按 seo-copy 规则撰写>",
-  "seoDescription": "<按 seo-copy 规则撰写>",
-  "locales": {
-    "zh": {
-      "name": "<中文型号名>",
-      "seoTitle": "<按 seo-copy 规则撰写>",
-      "seoDescription": "<按 seo-copy 规则撰写>"
-    }
-  }
-}
-```
-示例只展示结构；`seoTitle`/`seoDescription` 必须按实际品类与文案重写，不能照抄。安装尺寸等真实规格也进 `specs`（`featured: false`，中文值放 `locales.zh.value`），不再用固定字段；`value` 是源语言值，自然语言值才进 locales；标签在字典 `model.spec.<id>`。
+完整结构模板的唯一 owner 在 `templates/models.jsonc`（含字段注释、标记与编辑验收 checklist）；按 `templates/README.md` 复制填入当前 app。`seoTitle`/`seoDescription` 必须按实际品类与文案重写，不能照抄；安装尺寸等真实规格也进 `specs`（`featured: false`，中文值放 `locales.zh.value`），不再用固定字段；`value` 是源语言值，自然语言值才进 locales；标签在字典 `model.spec.<id>`。
 
 **反例**：品类 `comparisonParams` 写了 `ip`，型号 `specs` 里没有 id=`ip` 的项 → 对比表对应单元格渲染 `—`，构建不报错；必须让 specs 的 featured id 覆盖所属品类列。
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
-
-**收尾**：报告后只给一个具体下一步（验证/提交/继续下一项），不泛泛问。
 
 ## 验证
 - `npm run validate`：无错误；警告逐条判断。

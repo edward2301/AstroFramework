@@ -45,7 +45,7 @@ description: "新增语言（第三种及以后）并完成全站接入：routin
 6. 部署规则：`apps/<id>/public/_headers` 补 2 条 `no-store`；`apps/<id>/public/_redirects` 补 2 条直访 301。路径为 `<prefix>/404.html` 与 `<prefix>/404/index.html`。
 7. 测试与页脚：
    - `packages/tests/routing.test.ts` 已按 `LOCALE_META[locale].htmlLang` 生成 `alternatePaths`，仅核对新语言不破坏断言；
-   - `packages/tests/dict.test.ts` 只覆盖 en/zh，应把循环扩展到 `LOCALES`；
+   - `packages/tests/dict.test.ts` 按 `LOCALES` 枚举并派生断言，新增语言自动纳入，确认新增字典键完整即可；
    - `packages/tests/nav.test.ts` 按需补新语言断言；
    - 地址分隔符与冒号分别读 `LOCALE_META[locale].addressSeparator` / `.colon`（Footer、QuoteBody、CatalogTable、CategoryBody），新语言只需在 `LOCALE_META` 补这两个字段，不再改组件。
 8. 全量验证：`npm run validate && npm run lint && npm run test:all && npm run build`；再跑 `npm run check-links`。
@@ -101,7 +101,6 @@ export const LOCALE_META: Record<Locale, { htmlLang: string; ogLocale: string; a
 ```
 模板只展示 ja 的写法；实际前缀、显示名与 htmlLang 按新语言替换。
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
 
 ## 验证
 - `npm run validate`：译文完整度、SEO、Markdown 配对无错误。

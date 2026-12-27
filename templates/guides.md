@@ -1,6 +1,6 @@
 ---
 # 指南模板（templates/guides.md），不在集合目录、不会被构建读取。
-# 复制到 apps/industry/content/data/guides/<slug>.md；同一 slug 必须再建 apps/industry/content/data/guides/zh/<slug>.md。
+# 复制到 apps/<id>/content/data/guides/<slug>.md；同一 slug 必须再建 apps/<id>/content/data/guides/zh/<slug>.md。
 # 两种语言各写各的 title / tldr / seoTitle / seoDescription，不要复制同一句；
 # relatedModels / relatedApplications 只在默认语言文件写，中文文件留 [] 按 slug 回落。
 # image 语言无关：en 与 zh 两个文件写同一个路径，指向同一张图。

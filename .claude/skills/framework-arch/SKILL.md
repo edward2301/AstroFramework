@@ -1,6 +1,6 @@
 ---
 name: framework-arch
-description: "全站架构与脚手架总管：判定「改什么 → 去哪个 skill」、执行内容可配置原则与硬编码偏离修正、维护技能决策树与移交链。当用户说「改架构 / 数据流 / 页面装配 / 脚手架 / 内容可配置 / 该去哪个 skill / 硬编码 / 该不该抽配置 / skill 分工 / 框架偏离」时使用；视觉版式去 industrial-design，文案去 seo-copy，文档同步去 doc-sync。"
+description: "全站架构与脚手架总管：判定「改什么 → 去哪个 skill」、执行内容可配置原则与硬编码偏离修正、维护技能决策树与移交链。当用户说「改架构 / 数据流 / 页面装配 / 脚手架 / 内容可配置 / 该去哪个 skill / 硬编码 / 该不该抽配置 / skill 分工 / 框架偏离」时使用；视觉版式去 site-design，文案去 seo-copy，文档同步去 doc-sync。"
 ---
 
 > 工作协议：通用规则见 `.claude/rules/ai-collaboration.md`（启动时自动加载，此处不复述）；以下仅列本技能专属步骤：
@@ -12,7 +12,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 ## 目标与边界
 
 - **负责**：全站架构决策（数据流、i18n、页面装配、路由、SEO 约束、内容可配置原则）、技能分工与路由、硬编码偏离的识别与修正。
-- **不负责**：具体视觉/版式（→ `industrial-design`）、单页版式（→ `layout-body`）、令牌与组件（→ `ui-component`）、内容字段（→ `content-*`）、SEO 文案（→ `seo-copy`）、导航（→ `nav-footer`）、部署（→ `deploy-ops`）、文档同步（→ `doc-sync`）。
+- **不负责**：具体视觉/版式（→ `site-design`）、单页版式（→ `layout-body`）、令牌与组件（→ `ui-component`）、内容字段（→ `content-*`）、SEO 文案（→ `seo-copy`）、导航（→ `nav-footer`）、部署（→ `deploy-ops`）、文档同步（→ `doc-sync`）。
 - 本技能是**入口与裁决**，不是执行者；具体契约仍由 `rules/` 与各下游 skill 持有，本技能只索引、不复制。
 
 ## 脚手架与内容可配置原则
@@ -32,10 +32,10 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 | 数据流、内容集合、i18n、校验脚本、关键修改点 | `.claude/rules/architecture.md` |
 | SEO 约束（单一出口、域名、URL 形态、sitemap、noindex） | `.claude/rules/seo.md` |
 | AI 协作规则（最小改动、用户资产、写后必验） | `.claude/rules/ai-collaboration.md` |
-| 视觉/版式/IA/四页配方/lane 所有权 | `industrial-design` skill |
+| 视觉/版式/IA/四页配方/lane 所有权 | `site-design` skill |
 | 令牌与共享组件 | `ui-component` skill |
 | 组织信息（公司名、资质、质量声明、认证标准） | `apps/<id>/content/config/organization.json` |
-| 路由常量（`detailPath` 形态 / `ROUTES` key） | `apps/<id>/src/data/routes.ts`（URL 形态归 industrial-design；`detailPath` 接线归 layout-body；`ROUTES` key 归 page-entry；本 skill 只裁决） |
+| 路由常量（`detailPath` 形态 / `ROUTES` key） | `apps/<id>/src/data/routes.ts`（URL 形态归 site-design；`detailPath` 接线归 layout-body；`ROUTES` key 归 page-entry；本 skill 只裁决） |
 | 内容取数层（视图/回落/反向引用） | `apps/<id>/src/lib/content/{site,localize,relations}.ts` |
 | 构建配置（i18n、sitemap、devTrailingSlash） | `apps/<id>/astro.config.mjs`（`site` 唯一来源归 deploy-ops） |
 
@@ -46,7 +46,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 | 全站架构、数据流、装配、脚手架原则、skill 分工、硬编码偏离 | 架构 / 脚手架 / 可配置 / 该去哪个 skill / 硬编码 | **本 skill** |
 | 新增独立项目（app）：app-registry 登记、wrangler.toml、内容树、域名、Root | 新增项目 / 新增 app / 新开一个站 / 多项目并存 | `add-app` |
 | 新增/切换行业垂直站（preset、配置、激活点）——只改一个 app 部署什么 | 新增行业 / 换行业 / 换垂直 / 多行业框架 / 换皮 | `add-industry` |
-| 视觉、版式、宽度、四页配方、型号 URL、产品目录 | 改版 / 风格不对 / 两边空白 / 全宽 / 型号层级 | `industrial-design` |
+| 视觉、版式、宽度、四页配方、型号 URL、产品目录 | 改版 / 风格不对 / 两边空白 / 全宽 / 型号层级 | `site-design` |
 | 新页面版式、Body 组件、页面结构、带筛选的列表页 | 新版式 / 加 Body / 改页面结构 / layout | `layout-body` |
 | 设计令牌、共享组件、按钮与卡片样式 | 调样式 / 按钮重复 / 设计变量 / 统一卡片 / design token | `ui-component` |
 | 主导航、页脚栏目、面包屑、order | 导航顺序 / 页脚加链接 / 面包屑不对 / order 冲突 | `nav-footer` |
@@ -76,7 +76,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 
 本 skill 负责「skill 分工」层的维护——**修正其他 skill 的「移交」章节**、补全决策树、修正偏离记录：
 
-- 可补各 skill 移交表缺失的下家（如 `industrial-design` 缺的 `seo-copy`/`page-entry`/`nav-footer`）。
+- 可补各 skill 移交表缺失的下家（如 `site-design` 缺的 `seo-copy`/`page-entry`/`nav-footer`）。
 - 可修正各 skill frontmatter 触发词与「去 X」转介，保持决策树与各 skill 自述一致。
 - 硬编码偏离记录集中在本 skill 的「可配置原则」与下游 skill 的「常见失败」；识别到新偏离时，判定归属后回写。
 - 边界：`CLAUDE.md` 索引与 `docs/` 同步归 `doc-sync`，本 skill 只改 skill 内文件与 `rules/architecture.md` 的指针。
@@ -92,7 +92,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 
 ## 移交
 
-- 视觉版式：`industrial-design` · 令牌组件：`ui-component` · 单页版式：`layout-body`
+- 视觉版式：`site-design` · 令牌组件：`ui-component` · 单页版式：`layout-body`
 - 内容：`content-model` / `content-category` / `content-application-case` / `content-resources`
 - 文案：`seo-copy` · 导航：`nav-footer` · 页面条目：`page-entry`
 - 校验失败：`validate-fix` · 多语言：`add-locale` · 部署：`deploy-ops` · 文档同步：`doc-sync`

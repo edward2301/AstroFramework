@@ -1,6 +1,6 @@
 // 资料下载填写模板 · 用法见 templates/README.md
 // 标记：[必填] / [可选] / [默认] / [易漏] / [双语]，见 README.md
-// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/industry/content/data/downloads/<id>.json
+// 复制后删除所有独占一行的 // 注释行，替换 <...>，另存为 apps/<id>/content/data/downloads/<id>.json
 // 注意：本集合没有独立 SEO 字段，不要写 seoTitle / seoDescription
 
 {
@@ -21,7 +21,7 @@
   // [默认] false 是否需留资获取
   "gated": false,
   // [必填] 文件路径：放到 public/downloads/ 下，这里写 /downloads/<文件名>
-  // 文件必须真实存在——内容体检只告警，但产物链接检查会按资源断链中断构建
+  // 文件必须真实存在——缺失默认告警，REQUIRE_REAL_CONTENT=1 时升级为错误
   "file": "/downloads/<a1-datasheet.pdf>",
   // [易漏] 中文标题覆盖：文档类型词（datasheet / declaration 等）对中文读者是障碍。
   // 至少 4 字；不填则中文页沿用英文标题

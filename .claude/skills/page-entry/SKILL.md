@@ -26,9 +26,9 @@ description: "新增、修改或删除静态页与两段式栏目条目（path�
 3. `path` 必须小写、以 `/` 开头结尾；去尾斜杠后不得与现有条目重复。
 4. `seo` 必须写全 `Locale` 的 `title` 与 `description`；按 `seo-copy` 的规则自检。
 5. 需要进导航才写 `nav`（`main` 主导航、`footer` 页脚某栏，`order` 写占位值）；导航顺序调整与 order 冲突消解交 `nav-footer`。
-6. 在 `apps/<id>/src/data/pages/index.ts` 加一行 `import xRaw from '@astro-framework/content/pages/<name>.json' with { type: 'json' }` 与 `PAGES` 中一项 `x: load(xRaw, 'x')`。
+6. 在 `apps/<id>/src/data/pages/index.ts` 加一行 `import xRaw from '../../../content/pages/<name>.json' with { type: 'json' }` 与 `PAGES` 中一项 `x: load(xRaw, 'x')`。
 7. 若栏目要列某个集合，在行业配置 `apps/<id>/content/config/vertical.json` 的 `sections` 按 `path` 登记一段（collection / fields / href / metrics）；未登记会在构建期报错。`static.ts` 不改。
-8. 仅当其他代码需要链接到新页面时，才在 `apps/<id>/src/data/routes.ts` 的 `ROUTES` 加 key（`ROUTES` key 归本技能；`detailPath` 归 industrial-design 决策、layout-body 接线，不要在此改 `detailPath`）。
+8. 仅当其他代码需要链接到新页面时，才在 `apps/<id>/src/data/routes.ts` 的 `ROUTES` 加 key（`ROUTES` key 归本技能；`detailPath` 归 site-design 决策、layout-body 接线，不要在此改 `detailPath`）。
 9. 跑 `npm run validate` 与 `npm run check`；开发态看两个语言 URL、导航、页脚与面包屑。
 
 ## 不变量
@@ -46,27 +46,8 @@ description: "新增、修改或删除静态页与两段式栏目条目（path�
   - `主导航 order 30 与 ... 重复，顺序将取决于声明顺序`
 
 ## 模板（`apps/<id>/content/pages/<name>.json`）
-```json
-{
-  "path": "/new-section/",
-  "layout": "section",
-  "nav": {
-    "main": { "order": 55, "label": { "en": "New Section", "zh": "新栏目" } },
-    "footer": { "column": "resources", "order": 40, "label": { "en": "New Section", "zh": "新栏目" } }
-  },
-  "seo": {
-    "en": { "title": "<按 seo-copy 规则撰写>", "description": "<按 seo-copy 规则撰写>" },
-    "zh": { "title": "<按 seo-copy 规则撰写>", "description": "<按 seo-copy 规则撰写>" }
-  },
-  "content": {
-    "en": { "heading": "New Section", "intro": "<定位段>", "current": "<当前状态段>" },
-    "zh": { "heading": "新栏目", "intro": "<定位段>", "current": "<当前状态段>" }
-  }
-}
-```
-模板只展示结构；SEO 占位文本必须按 `seo-copy` 重写，`order` 必须与现有导航避让。
+条目形状以 `apps/<id>/src/data/pages/schema.ts` 的 `pageSchema` 与同目录现有条目（如 `apps/<id>/content/pages/applications.json`）为准：`path`、`layout`、`seo`（全语言 `title`/`description`）、需要时的 `nav` 与 `content`。SEO 文案按 `seo-copy` 撰写，`order` 与现有导航避让。
 
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
 
 ## 验证
 - `npm run validate`：路径、SEO、导航 order 无错误。

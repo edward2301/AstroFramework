@@ -13,6 +13,9 @@ export const DOC_BANNED_TOKENS = [
   { re: /sectionContent\(/, msg: 'sectionContent() 已删除；用 sectionSources.ts + 配置 sections' },
   { re: /entries\/\*\.ts|entries\/<[^>]+>\.ts/, msg: '页面条目已迁 JSON（entries/*.json）' },
   { re: /types\.ts 是配置结构唯一定义/, msg: 'IndustryConfig 的 owner 是 config-schema.ts' },
+  { re: /models\.applications|models\.relatedCases/, msg: '型号上的 applications / relatedCases 字段已移除；关系由 applications.recommended / cases.config 单向声明' },
+  { re: /@astro-framework\/content\/pages/, msg: '@astro-framework/content 只导出 ./schema；页面条目用相对路径导入 apps/<id>/content/pages/*.json' },
+  { re: /共享骨架文件缺失/, msg: '共享骨架文件对账检查已移除；该报错不存在' },
 ];
 
 /** 技能反引号路径禁用前缀（check-skills.mjs 使用，锚定 token 开头） */
@@ -25,4 +28,5 @@ export const SKILL_BANNED_PATHS = [
   { re: /^public\//, msg: '静态资产在 apps/<id>/public/（默认 site），不再有根级 public/' },
   { re: /^migrations\//, msg: 'migration 在 ops/migrations/，不再有根级 migrations/' },
   { re: /^data\/pages\/entries\//, msg: '页面条目已迁到各 app 内容树的 pages/' },
+  { re: /^@astro-framework\/content\/pages/, msg: '@astro-framework/content 只导出 ./schema；页面条目用相对路径导入 apps/<id>/content/pages/*.json' },
 ];

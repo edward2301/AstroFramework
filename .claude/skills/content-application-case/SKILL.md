@@ -38,68 +38,17 @@ description: "新增、修改或删除应用方向与客户案例（condition、
 - 案例 `date` 可被 `z.coerce.date()` 解析；JSON 用 ISO 日期字符串。
 - 应用按名称排序、案例按日期倒序；不需要手写排序字段。
 - `draft: true` 不生成路由、不进列表、不能被引用。
-- 删除/改 draft 前先查反向引用：
-  - 应用：`models.applications`、`guides.relatedApplications`。
-  - 案例：`models.relatedCases`。
+- 删除/改 draft 前先查引用方（型号上没有反向字段，关系只由本集合单向声明）：
+  - 应用：`guides.relatedApplications` 引用该应用；本应用自身的 `recommended` 引用型号。
+  - 案例：本案例自身的 `config` 引用型号；型号页的相关案例由 `apps/<id>/src/lib/content/relations.ts` 的 `getModelBacklinks()` 反查，不需要在型号上维护字段。
 - 常见失败：
   - `recommended 引用 ... 不存在`
   - `config 引用 ... 不存在`
   - `缺少中文译文：...` / `中文译文缺少字段 ...`
 
 ## 模板
-应用方向：
-```json
-{
-  "draft": false,
-  "name": "High-Pressure Hydraulic Lines",
-  "condition": "<工况与介质描述>",
-  "criteria": ["<判据 1>", "<判据 2>"],
-  "recommended": ["a1", "a2"],
-  "cautions": ["<安装或选型注意事项>"],
-  "seoTitle": "<按 seo-copy 规则撰写>",
-  "seoDescription": "<按 seo-copy 规则撰写>",
-  "locales": {
-    "zh": {
-      "name": "<中文应用名>",
-      "condition": "<中文工况>",
-      "criteria": ["<中文判据>"],
-      "cautions": ["<中文注意事项>"],
-      "seoTitle": "<按 seo-copy 规则撰写>",
-      "seoDescription": "<按 seo-copy 规则撰写>"
-    }
-  }
-}
-```
+完整结构模板的唯一 owner 在 `templates/applications.jsonc` 与 `templates/cases.jsonc`（含字段注释与标记）；按 `templates/README.md` 复制填入当前 app，不要照抄示例 id 或 SEO 占位文本。
 
-客户案例：
-```json
-{
-  "draft": false,
-  "title": "<案例标题>",
-  "background": "<客户背景与问题>",
-  "requirements": ["<要求 1>", "<要求 2>"],
-  "selection": "<选型思路>",
-  "config": ["a1", "a2"],
-  "results": ["<结果 1>", "<结果 2>"],
-  "date": "2026-06-22",
-  "seoTitle": "<按 seo-copy 规则撰写>",
-  "seoDescription": "<按 seo-copy 规则撰写>",
-  "locales": {
-    "zh": {
-      "title": "<中文案例标题>",
-      "background": "<中文背景>",
-      "requirements": ["<中文要求>"],
-      "selection": "<中文选型思路>",
-      "results": ["<中文结果>"],
-      "seoTitle": "<按 seo-copy 规则撰写>",
-      "seoDescription": "<按 seo-copy 规则撰写>"
-    }
-  }
-}
-```
-模板只展示结构；不得照抄 SEO 占位文本，也不得把 `a1` 当真实引用（换成当前仓库存在的型号 id）。
-
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
 
 ## 验证
 - `npm run validate`：引用与译文无错误。

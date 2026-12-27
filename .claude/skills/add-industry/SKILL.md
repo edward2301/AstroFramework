@@ -49,7 +49,7 @@ description: "新增或切换行业垂直站：复制行业 preset、填配置�
 - 配置只声明数据，算法只有一个家：分桶逻辑在 `packages/core/src/evaluate.ts`，栏目读取在 `apps/<id>/src/lib/pages/sectionSources.ts`，301 生成在 `packages/tooling/model-redirects.mjs`。不要把逻辑写回 preset。
 - 字段名（`specs` / `purchaseInfo` / `status` …）是架构，固定不动；行业只换取值、枚举与显示标签。下放到 `Record<string, unknown>` 会失去编译期形状校验。
 - 一个 app 的一次部署只有一个 `INDUSTRY`；运行时代码只 import 该 app 的 `apps/<id>/src/data/industry.config.ts`（默认 app 在 `apps/industry/src/data/industry.config.ts`），不得直接 import 注册表或按 host/env 选行业 / 选 app。
-- `Record<Locale,…>` 与 `Dict` 交叉类型的键集合不能缺项；通用段 `common.ts` 跨行业值一致，不得把行业词写进去。
+- `Record<Locale,…>` 与 `Dict` 交叉类型的键集合不能缺项；通用段 `apps/<id>/content/dict/common.json` 跨行业值一致，不得把行业词写进去（`dict/*.ts` 只是类型与加载适配）。
 - JSON 配置必须过 `packages/core/src/config-schema.ts` 的 zod parse；写错在加载期响亮失败，不静默回落。枚举用键控对象，字面量类型在 `config/load.ts` 单点恢复，不放进 JSON。
 - `migrations` 默认 `[]`：新行业没有旧路径时不生成任何 301；`check-redirects` 从同一配置派生期望。型号迁移（`flattenChildSegment` + `collection: "models"`）的 `segment` 必须等于 `packages/core/src/collections.ts` 的 `MODEL_SEGMENT`（当前 `products`），否则 `model-redirects.mjs` 构建期抛错。
 - 关键词分工在 `seo.keywordOwnership`；脚本只做字面兜底（默认告警，发布闸门才 fail），语义判断交给 `seo-copy`。
@@ -71,7 +71,7 @@ npm run check:docs          # 含 skill 自检、计数/版本/命令表/硬编�
 - SEO 文案与关键词分工 → `seo-copy`
 - 导航标签与顺序 → `nav-footer`
 - 页面条目 / IA → `page-entry`
-- 版式调整 → `layout-body` / `industrial-design`
+- 版式调整 → `layout-body` / `site-design`
 - 校验失败 → `validate-fix`
 - 文档同步 → `doc-sync`
 - 部署 → `deploy-ops`

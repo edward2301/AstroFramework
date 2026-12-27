@@ -17,7 +17,7 @@ description: "新增、修改或删除指南、FAQ、下载资料及中英文件
 - 配对与回落：`apps/<id>/src/lib/content/guides.ts`、`faqs.ts`。
 - 校验：`packages/tooling/validate-content.mjs` 第 1.2 节（Markdown 配对/空正文）与第 3 节（引用）。
 - 列表渲染：`apps/<id>/src/lib/pages/sectionSources.ts`，映射由行业配置 `sections` 声明。
-- 现有样本：`apps/<id>/content/data/guides/selection-notes.md`、`apps/<id>/content/data/faqs/range-selection.md`。
+- 参照样本：当前 app 的 `apps/<id>/content/data/guides/`、`faqs/` 下任一已发布条目（不同 app 的 slug 集合不同，按目标 app 现有文件参考结构）。
 
 ## 步骤
 
@@ -30,8 +30,8 @@ description: "新增、修改或删除指南、FAQ、下载资料及中英文件
 
 ### 指南与 FAQ
 1. 定 slug；默认语言建 `apps/<id>/content/data/guides/<slug>.md` 或 `apps/<id>/content/data/faqs/<slug>.md`，其他语言建 `zh/<slug>.md`（新增语言后为 `<lang>/<slug>.md`）。同一 slug 每种语言只能有一个文件。
-2. 指南 frontmatter 写 `title`、`tldr`、`updated`、`relatedModels`、`relatedApplications`、`seoTitle`、`seoDescription`。
-3. FAQ frontmatter 写 `question`、`cluster`（`selection` / `params` / `install` / `troubleshoot`）、`relatedModels`、`relatedFaqs`、`seoTitle`、`seoDescription`。
+2. 指南 frontmatter 写 `draft`、`title`、`tldr`、`updated`、`relatedModels`、`relatedApplications`、`image`（可选）、`seoTitle`、`seoDescription`。
+3. FAQ frontmatter 写 `draft`、`question`、`cluster`（`selection` / `params` / `install` / `troubleshoot`）、`relatedModels`、`relatedFaqs`、`image`（可选）、`seoTitle`、`seoDescription`。
 4. frontmatter 之后必须有正文；只填 frontmatter 会被判为空壳。
 5. 关系字段只在默认语言文件声明；非默认文件的两个关联数组都为空时按 slug 回落默认语言，任一非空则以本语言为准（FAQ 要求 `relatedModels` 与 `relatedFaqs` 都为空才回落）。
 6. `relatedFaqs` 写 slug（不带语言前缀），不得指向自身；其他引用写已发布条目 id。
@@ -57,52 +57,8 @@ description: "新增、修改或删除指南、FAQ、下载资料及中英文件
   - `正文为空：frontmatter 之后必须有 Markdown 内容`
 
 ## 模板
-指南（`apps/<id>/content/data/guides/<slug>.md`）：
-```md
----
-title: "<指南标题>"
-tldr: "<一两句结论>"
-updated: 2026-09-15
-relatedModels: ["a1", "a2"]
-relatedApplications: ["constant-duty"]
-seoTitle: "<按 seo-copy 规则撰写>"
-seoDescription: "<按 seo-copy 规则撰写>"
----
+完整结构模板的唯一 owner 在 `templates/guides.md`、`templates/faqs.md`、`templates/downloads.jsonc`（含字段注释与编辑验收 checklist）；按 `templates/README.md` 复制填入当前 app，SEO 占位文本按 `seo-copy` 重写，引用换成真实已发布 id。`image` 字段为可选（语言无关，en/zh 写同一路径）。
 
-<正文；至少一段，不能为空。>
-```
-
-FAQ（`apps/<id>/content/data/faqs/<slug>.md`）：
-```md
----
-question: "<问题>"
-cluster: selection
-relatedModels: ["a1"]
-relatedFaqs: ["other-faq-slug"]
-seoTitle: "<按 seo-copy 规则撰写>"
-seoDescription: "<按 seo-copy 规则撰写>"
----
-
-<答案正文；至少一段，不能为空。>
-```
-
-下载资料（`apps/<id>/content/data/downloads/<id>.json`）：
-```json
-{
-  "draft": false,
-  "title": "<资料标题>",
-  "docType": "datasheet",
-  "version": "2026.09",
-  "updated": "2026-09-25",
-  "model": "a1",
-  "gated": false,
-  "locales": { "zh": { "title": "<中文资料标题>" } },
-  "file": "/downloads/a1-datasheet.pdf"
-}
-```
-模板只展示结构；SEO 占位文本必须按 `seo-copy` 重写，`relatedModels` 等引用必须换成真实已发布 id。
-
-**完成后报告**：格式见 `.claude/rules/ai-collaboration.md` rule 7（含 `Docs:` 行），此处不复制。
 
 ## 验证
 - `npm run validate`：配对、空正文、引用、译文无错误。

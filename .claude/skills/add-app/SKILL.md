@@ -64,6 +64,6 @@ npm run build:all               # 产出多棵互不交叉的 dist
 - 换该 app 的行业 → `add-industry`
 - 批量内容录入 → `content-model` / `content-category` / `content-application-case` / `content-resources`
 - SEO 文案 → `seo-copy` · 导航 → `nav-footer` · 页面条目 → `page-entry`
-- 版式 → `layout-body` / `industrial-design`
+- 版式 → `layout-body` / `site-design`
 - 部署执行 / D1 回填 → `deploy-ops`
 - 校验失败 → `validate-fix` · 文档同步 → `doc-sync`

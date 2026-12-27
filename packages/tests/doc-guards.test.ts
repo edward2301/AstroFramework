@@ -5,6 +5,7 @@ import {
   missingDocPaths,
   missingGuideCommands,
 } from '../tooling/shared/doc-guards.mjs';
+import { DOC_BANNED_TOKENS } from '../tooling/shared/deprecations.ts';
 
 describe('文档对账守卫（doc-guards）', () => {
   it('只从表格行提取 npm run 命令，并支持同格多命令', () => {
@@ -27,6 +28,15 @@ describe('文档对账守卫（doc-guards）', () => {
     expect(findStaleDocPhrases('check:all（文档对账 / 架构 / Lint）').length).toBe(1);
     expect(findStaleDocPhrases('CI 配置见 `.github/workflows/ci.yml`')).toEqual([]);
     expect(findStaleDocPhrases('新增 `.github/workflows/release.yml`').length).toBe(1);
+  });
+
+  it('已移除字段与旧导入路径被文档禁用表拦截', () => {
+    const hits = (text: string) => DOC_BANNED_TOKENS.filter((rule) => rule.re.test(text));
+    expect(hits('检查 models.applications 反向引用').length).toBe(1);
+    expect(hits('检查 models.relatedCases 反向引用').length).toBe(1);
+    expect(hits("import x from '@astro-framework/content/pages/a.json'").length).toBe(1);
+    expect(hits('[文档对账] ... 共享骨架文件缺失').length).toBe(1);
+    expect(hits('packages/content/schema.ts 导出 createSchema').length).toBe(0);
   });
 
   it('文档路径检查：展开 apps/<id>、跳过占位/通配/代码块，并报告缺失路径', () => {

@@ -1,6 +1,6 @@
 ---
 # 问答模板（templates/faqs.md），不在集合目录、不会被构建读取。
-# 复制到 apps/industry/content/data/faqs/<slug>.md；同一 slug 必须再建 apps/industry/content/data/faqs/zh/<slug>.md。
+# 复制到 apps/<id>/content/data/faqs/<slug>.md；同一 slug 必须再建 apps/<id>/content/data/faqs/zh/<slug>.md。
 # 两种语言各写各的 question / seoTitle / seoDescription，不要复制同一句；
 # cluster / relatedModels / relatedFaqs 两种语言一致；中文文件留 [] 按 slug 回落。
 # image 语言无关：en 与 zh 两个文件写同一个路径，指向同一张图。
