@@ -28,10 +28,10 @@ description: "发布 Cloudflare Pages、配置域名/部署、D1 运维与上线
 1. 预检：Node 版本见 `.nvmrc`（`nvm use`）、完整 git 历史（sitemap `lastmod` 依赖）、`site` 不是占位域名（`example.com` / `localhost` / `yourdomain.com`；`CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时会直接失败；`REQUIRE_REAL_DOMAIN=1` 还会拒绝占位内容）。
 2. 质量门：按指南 §8 执行。`npm run build` 只含 check + 构建守卫，不含 Vitest，别把 test 省掉。
 3. 构建：`npm run build`；确认 `dist/` 有分语言 404、`sitemap-index.xml`、`robots.txt`。
-4. 预览：默认用本地 `npm run dev` / `npm run preview` 验收，**暂不采用 Cloudflare Pages 云端预览部署**；云端预览仅作备用且复用生产 D1（见 `ops/deploy/cloudflare/README.md` §2.2）。
+4. 预览：默认用本地 `npm run dev` / `npm run preview` 验收，**暂不采用 Cloudflare Pages 云端预览部署**；云端预览仅作备用且复用生产 D1（见 `ops/deploy/cloudflare/README.md` §2）。
 5. 生产：本地检查通过后推送 / 合并到 `main`（当前分支保护允许直推，仍禁止强推与删除分支），由 Pages Git 集成自动部署；发布前按 `docs/production-acceptance.md` 完成人工验收。`npm run deploy` 仅作无 Git 集成时的本地备用路径。
 6. D1：按 `ops/deploy/cloudflare/d1.md`；先 `--local` 演练，远程写入前 `d1 export` 备份，再 `--remote` 执行。每 app 只有一份 D1，不设 staging / preview 库，临时远程演练库用完即删。
-7. 烟测：按 `ops/deploy/cloudflare/README.md` §3 的 curl 清单检查 404、301、尾斜杠、正常页、中文 404、询盘 400 与 D1 绑定。
+7. 烟测：按 `ops/deploy/cloudflare/README.md` §3 的 curl 清单检查 404、301、尾斜杠、正常页、分语言 404、询盘 400 与 D1 绑定。
 8. 回滚：Pages 在控制台/`wrangler pages deployment list` 回滚；D1 不会随 Pages 回滚，数据要单独恢复。
 
 ## 不变量
@@ -44,7 +44,7 @@ description: "发布 Cloudflare Pages、配置域名/部署、D1 运维与上线
 - `_headers`：`/_astro/*` immutable；404、sitemap、robots 用 `no-store`。`_redirects`：只写精确匹配 301，不写通配/SPA fallback。
 - `CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时占位域名必失败；这是故意的上线闸门。
 - sitemap 的逐页 `lastmod` 需要完整 git 历史；浅克隆会静默缺失。
-- 任何生产部署与远程 D1 写入都要先得到用户确认。
+- 任何生产部署（含 push `main` 触发 Pages 自动部署）与远程 D1 写入都要先得到用户确认。
 - 常见失败：
   - `[seo] apps/<id>/astro.config.mjs 未配置 site`：先配 `site`，再构建。
   - 不存在的路径返回 200：检查 `_redirects` 是否误加通配。

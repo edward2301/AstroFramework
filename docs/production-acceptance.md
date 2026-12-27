@@ -16,7 +16,7 @@
 - [ ] 各 app 的 `astro.config.mjs` 的 `site` 已是真实域名，与 Cloudflare 自定义域一致；`wrangler.toml` 的 `database_id` 非占位。
 - [ ] 线上 smoke 全部通过（命令见 [ops README](../ops/deploy/cloudflare/README.md) §3）：404、`/404.html` 直访 301、尾斜杠、正常页 200、中文 404、安全响应头、无 token 询盘返回 400、D1 只读查询。
 - [ ] 404 为 `noindex`，不输出 canonical / hreflang / og:url / JSON-LD；尾斜杠、robots、sitemap 行为与 `site.json` 的 noindex 设置一致。
-- [ ] SEO 技术项：`noindex=true` 时不输出 canonical/hreflang/JSON-LD；若改为 `false`，验证 canonical 自引用、en / zh-CN / x-default 三语 hreflang 与 sitemap 排除 404。
+- [ ] SEO 技术项：`noindex=true` 时不输出 canonical/hreflang/JSON-LD；若改为 `false`，验证 canonical 自引用、全部语言 + `x-default` 的 hreflang 与 sitemap 排除 404。
 - [ ] `REQUIRE_NOINDEX_FALSE=1` 仅在决定开放索引时使用；默认保持当前站点决定。
 
 ## 2. 运行配置与数据

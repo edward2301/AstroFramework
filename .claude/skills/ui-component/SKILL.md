@@ -16,9 +16,9 @@ description: "修改设计令牌、共享组件、按钮与卡片样式。当用
 ## 事实源
 - 令牌：`apps/<id>/src/styles/tokens.css`（L0 primitives → L1 面/文字/边 → L2 动作/数据 → L3 排版 → L4 布局 → L5 形状/动效/z）。
 - 全局：`apps/<id>/src/styles/global.css`（reset、排版、容器与 12 栏、`.section`、`.band`/`.aside-panel`、链接、`.btn` 变体、`.card/.badge/.chip`、`.data-table/.spec-table/.table-scroll`、`.table-hint`、`.field`、详情页复用片段 `.stack/.lede/.intro/.detail-meta/.aside-title/.points`、列表工具 `.grid-list/.chip-list`、目录文本 `.model-code/.model-name`、focus-visible、reduced-motion）。
-- 共享组件：`apps/<id>/src/components/layout/`（PageHeader、SectionTitle、CtaBand、FeatureRow、Header、Footer）。
-- 目录组件：`apps/<id>/src/components/catalog/`（ComparisonTable、PurchaseFacts）。
-- 卡片：`apps/<id>/src/components/cards/`（CategoryCard、ModelTile）；`apps/<id>/src/components/catalog/`（ConditionCard）。
+- 共享组件：`apps/<id>/src/components/layout/`（PageHeader、SectionTitle、CtaBand、FeatureRow、DetailLayout、Header、Footer）。
+- 卡片：`apps/<id>/src/components/cards/`（CategoryCard、ModelTile）。
+- 目录/数据组件：`apps/<id>/src/components/catalog/`（CatalogTable、ComparisonTable、ConditionCard、StatusBadge、PurchaseFacts、ModelLinkList、ModelRelated、ModelSpecs、CategoryApplications）。
 - 页面 Body：`apps/<id>/src/components/pages/*Body.astro`。
 - 样式作用域警告：`apps/<id>/src/layouts/PageShell.astro` 顶部注释（路由按版式拆分，每页只带自己 Body 的样式）。
 
@@ -28,7 +28,7 @@ description: "修改设计令牌、共享组件、按钮与卡片样式。当用
 3. 要合并重复按钮、相关链接块或卡片时，先列出所有调用点与差异，给方案等确认。
 4. 一次只改一个值（颜色、间距、字号、断点分开改），让用户看效果后再继续。
 5. 保持 props 向后兼容；新增可选 prop 优先，不重命名现有 prop。
-6. 界面文案进 `apps/<id>/src/i18n/ui.ts`，不写死在组件里；内容文案来自内容集合。
+6. 界面文案值进 `apps/<id>/content/dict/{common,domain}.json`（经 `apps/<id>/src/i18n/ui.ts` 的 `t(locale)` 读取），不写死在组件里；内容文案来自内容集合。
 7. 所有 `<img>` 必须有 `width`、`height`、`alt`、`loading`；主图按现有约定用 eager/lazy。图片视觉统一走一套模式（见不变量「图片统一模式」），不要每个组件各写一套比例与填充。
 8. 检查可访问性：PageHeader 是全站唯一 `<h1>`、标题层级不跳级、`focus-visible`、`aria-current`、表单 label、页脚栏标题用 `<p>` 避免标题跳级。
 9. 断点沿用当前 app 的既有断点（见 `global.css` / `docs/开发框架设计.md` §8.2），不新增断点；卡片/规格网格优先用 `repeat(auto-fit|auto-fill, minmax(min(100%, Npx), 1fr))`。
@@ -86,7 +86,7 @@ description: "修改设计令牌、共享组件、按钮与卡片样式。当用
 [ ] 是否优先用了 token
 [ ] 是否只改了一个值/一个组件
 [ ] props 是否保持兼容
-[ ] 文案是否在 ui.ts
+[ ] 文案是否在 content/dict/*.json（经 ui.ts 读取）
 [ ] <img> 四属性是否齐全
 [ ] 标题层级与 focus-visible 是否正常
 [ ] 是否引入新的全站 CSS 体积
@@ -96,7 +96,7 @@ description: "修改设计令牌、共享组件、按钮与卡片样式。当用
 ## 验证
 - `npm run check`：Astro/TS 通过。
 - `npm run build`：内容体检、链接检查通过。
-- **布局体检硬门（样式改动必跑）**：`npm run build` 后按 `docs/上手指南.md` §2.2 跑 `check:layout` 两个视口；检测项见 `packages/tooling/check-layout.mjs`，退出码非 0 先修再交。
+- **布局体检硬门（样式改动必跑）**：`npm run build` 后按 `docs/上手指南.md` §2.2 跑 `npm run check:layout -- 1600` 与 `npm run check:layout -- 390`；检测项见 `packages/tooling/check-layout.mjs`，退出码非 0 先修再交。
 - 开发态看 en/zh、桌面/移动端；一次改动只对比一个变量。
 - 对比 `dist/_astro/*.css` 体积（阈值 owner 为 `packages/tooling/check-budget.mjs`）；明显上涨时拆回页面局部或拆分路由。
 - 写后回读文件，确认 `<style>` 块没有重复、没有误删既有规则。

@@ -13,9 +13,9 @@ description: "新增、修改或删除应用方向与客户案例（condition、
 - 不修改型号参数（去 `content-model`），不新增指南/FAQ/下载（去 `content-resources`）。
 
 ## 事实源
-- Schema：`apps/<id>/src/content.config.ts` 的 `applications` 与 `cases`。
+- Schema：`packages/content/schema.ts` 的 `applications` 与 `cases`（经 `apps/<id>/src/content.config.ts` 注入 reference / `contentRoot`）。
 - 路由：`apps/<id>/src/data/routes.ts` 的 `detailPath.application` / `detailPath.caseStudy`。
-- 校验：`packages/tooling/validate-content.mjs` 第 1.1 节（译文）与第 3 节（引用）。
+- 校验：`packages/tooling/validate-content.mjs` 第 1 节（SEO / 必填译文）与第 3 节（引用）。
 - 反向引用：`apps/<id>/src/lib/content/relations.ts` 的 `getModelBacklinks()`。
 - 渲染消费：`apps/<id>/src/components/pages/ApplicationDetailBody.astro`、`CaseDetailBody.astro`。
 
@@ -28,12 +28,12 @@ description: "新增、修改或删除应用方向与客户案例（condition、
    - 案例：`title`、`background`、`requirements`、`selection`、`seoTitle`、`seoDescription`。
    - `cautions`、`results` 可选；可选字段缺失时回落源语言。
 5. SEO 字段按 `seo-copy` 的检查表自检：标题只写本体、信息完整独特（无数值长度门槛）、全站标题不重复。
-6. 跑 `npm run validate`；开发态查看两个语言的详情页与列表卡片，确认型号链接可点。
+6. 跑 `npm run validate`；开发态查看各语言的详情页与列表卡片，确认型号链接可点。
 
 ## 不变量
 - 字段名（`condition` / `criteria` / `cautions` / `recommended` / `config` …）是架构，固定不动；换行业只换取值与显示标签（标签在 `apps/<id>/content/dict/domain.json`）。推荐型号数量区间由行业配置 `schema.application.recommended` 决定。
 - `recommended` / `config` / `criteria` / `requirements` 的数量约束由 `packages/content/schema.ts` 与 `vertical.json` 决定，本技能不写死数字。
-- 所有引用必须是已发布条目；草稿引用会报错。
+- 所有引用应指向已发布条目；引用草稿或失效 id 默认软告警，`REQUIRE_REAL_CONTENT=1` 升级为错误。
 - 条目 id = 文件名；引用写 id，不写 code。
 - 案例 `date` 可被 `z.coerce.date()` 解析；JSON 用 ISO 日期字符串。
 - 应用按名称排序、案例按日期倒序；不需要手写排序字段。
@@ -51,9 +51,8 @@ description: "新增、修改或删除应用方向与客户案例（condition、
 
 
 ## 验证
-- `npm run validate`：引用与译文无错误。
-- `npm run validate`：recommended/config 引用完整性通过（validate-content 统一负责）。
-- 开发态查看 `/applications/<id>/`、`/case-studies/<id>/` 及 `/zh/...`。
+- `npm run validate`：引用与译文无错误；recommended/config 引用完整性由 validate-content 统一校验。
+- 开发态查看 `/applications/<id>/`、`/case-studies/<id>/` 及各语言前缀页面。
 - 列表页卡片、详情页相关型号链接均可点。
 - 写后回读 JSON，确认引用数组与译文块完整。
 

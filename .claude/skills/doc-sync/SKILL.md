@@ -45,7 +45,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 命令/脚本 | `package.json` → `scripts` | README/CLAUDE.md 6 行菜单；指南 §2.2 完整表；ops README §2 部署序列 |
 | 质量门 | 指南 §8 | 其他文档一句指针 |
 | Node/npm | `.nvmrc` / `.node-version` / `package.json` 的 `engines` | 只写“以 `.nvmrc` / `engines` 为准”，不写数字 |
-| 测试池 | `packages/tests/vitest.config.ts` | 指南 §8、ops README §2 一句指针 |
+| 测试池 | `packages/tests/vitest.config.ts` | 指南 §8 一句指针 |
 | SEO 长度规则 | 无 owner：数值长度门槛已移除 | 指南/设计/技能只写「质量规则见 `packages/tooling/validate-content.mjs`」，不写数值区间 |
 | 行业配置结构 | `packages/core/src/config-schema.ts`（zod 唯一 owner） | `industry-types.ts` 仅转发；设计 §5.1 一句指针 |
 | 行业配置值/激活点 | `apps/<id>/content/config/vertical.json` + `apps/<id>/src/data/config/load.ts` 的静态 import | `industry.config.ts` 为运行时出口（每 app 一个行业，无注册表）；指南 §10 一句指针 |
@@ -55,10 +55,10 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 栏目列表装配 | `apps/<id>/src/lib/pages/sectionSources.ts` + 行业配置 `sections` | 指南/技能一句指针 |
 | 组织/站点事实 | `apps/<id>/content/config/organization.json` / `site.json` | 适配层 `organization.ts` / `site.ts`；`site.ts` 只导出 `SITE` 与 `CATALOG_PAGE_SIZE` |
 | 内容计数 | 无 owner，来自目录/`collections` | 只写名称/“见目录”，不写数字 |
-| 对比表 | 设计 §5.1 + 脚本 §1.1/§4 | 各文档一句“对应单元格渲染 `—`” |
+| 对比表 | 设计 §5.1 + 脚本 §4 | 各文档一句“对应单元格渲染 `—`” |
 | 新语言 | `.claude/skills/add-locale/SKILL.md` | 指南 §4 索引；architecture 一句指针 |
 | 目录树 | 设计 §3 | README 5 行顶层树 |
-| schema/必填译文 | `apps/<id>/src/content.config.ts` + `REQUIRED_TRANSLATION` | 设计 §5.1 字段表；技能模板标“结构示例” |
+| schema/必填译文 | `packages/content/schema.ts`（集合字段）+ `apps/<id>/content/config/vertical.json` 的 `schema.requiredTranslation`（必填译文）；`apps/<id>/src/content.config.ts` 为注入薄壳 | 设计 §5.1 字段表；技能模板标“结构示例” |
 | 校验规则 | `packages/tooling/*.mjs` | 指南 §8 校验关表；设计 §8.4 职责表 |
 | 部署/D1/询盘运行/占位 | `ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md` | deploy-ops 检查表；README 与技能指针 |
 | 图片规格 | 设计 §7.5 + 脚本 §6 | 指南/技能一句“四属性 + 路径规则” |
@@ -77,7 +77,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 |---|---|---|
 | 代码/配置与文档副本冲突 | 代码/配置是 owner，文档错 | 改文档副本为指针或正确值 |
 | 两个 owner 互相冲突 | 无法自动判定 | 列出两边证据问用户，不擅自选边 |
-| 技能已预登记的技术债（如 `add-locale` 的测试硬编码） | 代码侧潜伏债，非文档错 | 按技能要求修代码，或留到技能触发时修，并在报告注明 |
+| `check-doc-sync` 第 5 项报硬编码语言判断（`'zh-CN'` / `locale === 'zh'` / 内联译文回落）且不在白名单 | 代码侧问题，非文档错 | 按 `validate-fix` 改代码（改用 `LOCALE_META` 或视图函数）；有理由的视觉分支才扩展白名单 |
 | 数字计数、依赖版本等无 owner 事实 | 两边都可能写死 | 删除数字，改成指向 owner 的指针 |
 
 机械对账结果以 `npm run check:docs` 为准；脚本只报漂移，不替人做判定。
@@ -89,9 +89,8 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 1. 先列范围与顺序：事实清单（命令/计数/版本/配置/多语言债）→ owner → 镜像文件 → 分批 → 验证计划，写入前确认。
 2. 跑 `npm run check:docs` 拿到漂移清单，按上面的「冲突判定」逐条定性。
 3. 只改 owner 层与镜像；每个文件写完立即回读，确认表格/代码块/引用完整。
-4. 选型 HTML 的竞品实测与结论属冻结证据，不改写；描述当前实现的事实无论位于哪节都参与对齐。品牌/ICP/D1 占位属上线闸门，不算漂移。
-5. 收尾报告必须含 5 行模板与 `Docs:` 行，并附 `check:docs` 结果。
-6. 超范围项拆成单次变更清单交用户选，不静默扩围。
+4. 收尾报告必须含 5 行模板与 `Docs:` 行，并附 `check:docs` 结果。
+5. 超范围项拆成单次变更清单交用户选，不静默扩围。
 
 ## 步骤
 1. 判断范围与信息：默认单次变更；全量去重走专项流程；信息不足时一次性问 3–5 项（变更类型 / 涉及文件 / 是否已提交 / 目标文档 / 是否全量），不挤牙膏、不假设、不把“顺手整理”当成全量授权。
@@ -106,7 +105,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 
 | 变更 | 必须检查的文档 | 颗粒度 |
 |---|---|---|
-| 集合/字段/必填译文 | 设计 §5.1 字段表 + `content.config.ts`；`templates/` 对应模板同步；指南 §4 一句 | 取舍 + 指针 + 模板 |
+| 集合/字段/必填译文 | 设计 §5.1 字段表 + `packages/content/schema.ts` / `vertical.json` 的 `requiredTranslation`；`templates/` 对应模板同步；指南 §4 一句 | 取舍 + 指针 + 模板 |
 | 静态页/条目/path/seo/nav | 指南 §5/§7、`page-entry`/`nav-footer` | 步骤 |
 | 版式/Body/详情 kind | 设计 §3/§4、`layout-body`；指南 §3/§5 指向 | 取舍 + 步骤 |
 | 新增语言 | `add-locale`；指南 §4 索引；architecture 一句 | 索引 + 指针 |
@@ -121,7 +120,6 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 纯重构/格式 | 通常无；报告 `Docs: no change — 原因` | 无 |
 | 文档修正 | 目标文档 + 入站引用 + 章节号 | 按目标层 |
 | 重命名/移动/删除 | 目标文档 + 入站链接 / `§` 引用 + CLAUDE.md 索引 | 全量检查 |
-| 选型 HTML 的竞品数据与结论 | 结论与竞品数据冻结；实现事实按代码/配置 owner 对齐，不复制整段 | 冻结证据 + 对齐 |
 | 其他/无法分类 | 不猜；列 2–3 个候选 owner + 需读事实源，问一次 | 先确认 |
 
 ## 不变量
@@ -146,7 +144,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
   - 用“文档没问题”代替 `Docs:` 行。
 
 ## 模板
-固定报告（领域专用部分，通用 5 行与 `Docs:` 见 `.claude/rules/ai-collaboration.md` rule 7）：
+固定报告（领域专用部分，通用 5 行与 `Docs:` 见 `.claude/rules/ai-collaboration.md` 规则 6）：
 ```text
 变更分类：
 Owner：
@@ -155,12 +153,12 @@ Owner：
 验证：
 ```
 
-**正例**：改 `packages/tests/vitest.config.ts` → 更新 `CLAUDE.md` 测试行、指南 §8 指针、ops README §2 指针；镜像已 grep；报告 5 行 + Docs；`Docs: updated — ...`。
+**正例**：改 `packages/tests/vitest.config.ts` → 更新 `CLAUDE.md` 测试行（如有）与指南 §8 指针；镜像已 grep；报告 5 行 + Docs；`Docs: updated — ...`。
 
 **反例**：只改 `README.md`，漏掉指南 §8 / CLAUDE.md；错在未查 owner 与镜像；应先按矩阵列出全部检查点再落盘。
 
 ## 验证
-- **必跑**：`npm run check:docs`——机械对账硬编码计数/版本、`trailingSlash` 一致性、命令表镜像、多语言债；退出码 1 即先修再交。脚本已挂进 build-guard 的 `astro:build:start`，直接 `astro build` 也绕不过。
+- **必跑**：`npm run check:docs`——机械对账硬编码计数/版本、`trailingSlash` 一致性、命令表镜像、多语言债；退出码 1 即先修再交。`check-doc-sync` 已挂进 build-guard 的 `astro:build:start`，直接 `astro build` 也绕不过；`check-skills` 只在 `npm run check:docs` / `check:skills` 执行，不随构建运行。
 - docs-only：`git diff --check`；相对链接目标存在；`§` 引用可解析。
 - grep 扫描：组件数/用例数/集合数等硬编码计数、过期字数/宽度示例、“空列”描述应为零（校验器的原始报错引用除外）；SEO 数值不应出现（数值长度门槛已移除）；质量门字符串只允许指南 §8。
 - code/config：`npm run validate && npm run check && npm run test`；涉及命令/路由/部署时加 `npm run build`。

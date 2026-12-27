@@ -16,7 +16,7 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 
 ## 事实源
 - 内容体检：`packages/tooling/validate-content.mjs`（错误 exit 1，警告不阻断）。
-- 构建守卫：`packages/tooling/build-guard.mjs`（`astro:build:start` 跑内容体检，`astro:build:done` 跑链接检查）。
+- 构建守卫：`packages/tooling/build-guard.mjs`（`astro:build:start` 跑域名/占位与询盘构建变量守卫、内容体检、文档对账；`astro:build:done` 补分语言 404、写 301 并跑链接检查与样式完整性检查）。
 - 链接检查：`packages/tooling/check-links.mjs`（`PENDING_ROUTES`、`SINGLE_LOCALE_ROUTES`）。
 - 型号旧路径 301：`packages/tooling/model-redirects.mjs`、`packages/tooling/check-redirects.mjs`。
 - 命令：`package.json` 的 `validate`、`check`、`test`、`build`、`check-links`、`check:redirects`、`check:css`、`check:docs`。
@@ -44,7 +44,7 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 | `型号 id ... 与品类 id 冲突` / `型号 id 不是合法 slug` | `content-model`（model id 是全局 URL 段，不能与品类同名） |
 | 旧型号 URL `/products/<category>/<model>/` 404 / 301 缺失 | 查 `packages/tooling/model-redirects.mjs` 与 `build-guard` 的 `dist/_redirects`；不要手工改 dist |
 | `category / replacement / recommended / config 引用 ... 不存在` | 对应 `content-*` |
-| `image ... 在 apps/<id>/public/ 下不存在` | `content-model` / `content-category` |
+| `图片 ... 在 public/ 下不存在` | `content-model` / `content-category` |
 | `孤儿图片` / `未用资料`（public/ 下未被引用） | 挂到内容条目或删除多余文件；仅告警不阻断，对照 `templates/README.md` 的资源约定 |
 | `指南 ... 缺少 updated 字段` | `content-resources`（补 frontmatter 的 updated 真实日期，影响 lastmod） |
 | 部署前 smoke `noindex 站点不应输出 canonical/hreflang/JSON-LD/og:url` 或唯一 h1/hreflang 缺失 | `seo-copy` / `deploy-ops`：核对 `SEO.astro` 的 noindex 分支、`routing.ts` 的 alternatePaths 与 `site.json` 的 noindex 一致 |
@@ -78,7 +78,7 @@ description: "解读并修复 npm run validate、build、check-links、check:doc
 ## 模板
 复验命令见指南 §2.2；涉及产物链接时加 `npm run build` / `npm run check-links`。
 
-报告格式（领域专用部分，通用 5 行与 `Docs:` 见 `.claude/rules/ai-collaboration.md` rule 7）：
+报告格式（领域专用部分，通用 5 行与 `Docs:` 见 `.claude/rules/ai-collaboration.md` 规则 6）：
 ```text
 命令：npm run validate
 第一条错误：<原文>

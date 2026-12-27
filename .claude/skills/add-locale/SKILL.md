@@ -16,8 +16,8 @@ description: "新增语言（第三种及以后）并完成全站接入：routin
 
 ## 事实源
 - 语言与路径：`packages/core/src/routing.ts` 的 `LOCALES`、`LOCALE_PREFIX`、`LOCALE_LABELS`、`LOCALE_META`。
-- UI 字典：`apps/<id>/src/i18n/ui.ts` 的 `Dict`、`UI: Record<Locale, Dict>`。
-- 内容 schema：`apps/<id>/src/content.config.ts`（语言枚举来自 `LOCALES`）。
+- UI 字典：文案值在 `apps/<id>/content/dict/{common,domain}.json`，`apps/<id>/src/i18n/ui.ts` 是合并出口（`Dict`、`UI: Record<Locale, Dict>`、`t(locale)`）。
+- 内容 schema：`apps/<id>/src/content.config.ts` 为薄壳（schema 在 `packages/content/schema.ts`，语言枚举来自 `LOCALES`）。
 - 页面条目：`apps/<id>/content/pages/*.json` 的 `seo`、`heading`、`crumb`、`nav.label`、`fallbackLabel`。
 - 组织信息：`apps/<id>/content/config/organization.json` 的 `locales`。
 - 部署规则：`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
@@ -34,19 +34,19 @@ description: "新增语言（第三种及以后）并完成全站接入：routin
 用户答齐再写；缺项不猜。
 
 1. `packages/core/src/routing.ts`：`LOCALES` 加语言；补 `LOCALE_PREFIX`、`LOCALE_LABELS`、`LOCALE_META`（都是 `Record<Locale,…>`，漏加编译失败）。
-2. `apps/<id>/content/dict/domain.json` / `common.json`：补整份 `Dict` 翻译；键集合与数组长度必须与 en/zh 一致。
+2. `apps/<id>/content/dict/domain.json` / `common.json`：补整份 `Dict` 翻译；键集合与数组长度必须与既有语言一致。
 3. 内容译文：
    - categories / models / applications / cases：每个已发布条目的 `locales.<lang>` 补齐 `REQUIRED_TRANSLATION` 字段；
    - guides / faqs：建 `<lang>/<slug>.md`，与默认语言同 slug 一一对应；
    - downloads：按需补 `locales.<lang>.title`；
    - about：单例条目补 `locales.<lang>` 的 `responseValue` / `responseLabel` / 三段 `sections`（必填，缺译会阻断构建）。
-4. 页面条目：给 `apps/<id>/content/pages/*.json` 每个条目的 `seo` 补新语言；`heading`、`crumb`、`nav.label`、`fallbackLabel` 若存在也会被 `Record<Locale,…>` 强制补齐。
+4. 页面条目：给 `apps/<id>/content/pages/*.json` 每个条目的 `seo` 补新语言；`heading`、`crumb`、`nav.label`、`fallbackLabel` 若存在也必须补齐（`pageSchema` 按 `LOCALES` 生成的必填语言键会在加载期校验）。
 5. `apps/<id>/content/config/organization.json`：按需补 `locales.<lang>` 的描述与地址；不补则按字段回落英文。
 6. 部署规则：`apps/<id>/public/_headers` 补 2 条 `no-store`；`apps/<id>/public/_redirects` 补 2 条直访 301。路径为 `<prefix>/404.html` 与 `<prefix>/404/index.html`。
 7. 测试与页脚：
    - `packages/tests/routing.test.ts` 已按 `LOCALE_META[locale].htmlLang` 生成 `alternatePaths`，仅核对新语言不破坏断言；
    - `packages/tests/dict.test.ts` 按 `LOCALES` 枚举并派生断言，新增语言自动纳入，确认新增字典键完整即可；
-   - `packages/tests/nav.test.ts` 按需补新语言断言；
+   - `packages/tests/nav.test.ts`、`packages/tests/sectionSources.test.ts`、`packages/tests/visual/templates.spec.ts` 含显式 `en`/`zh` 断言，新增语言后按需扩展；`check-doc-sync` 第 5 项会扫描白名单外的 `'zh-CN'` 与 `locale === 'zh'`；
    - 地址分隔符与冒号分别读 `LOCALE_META[locale].addressSeparator` / `.colon`（Footer、QuoteBody、CatalogTable、CategoryBody），新语言只需在 `LOCALE_META` 补这两个字段，不再改组件。
 8. 全量验证：`npm run validate && npm run lint && npm run test:all && npm run build`；再跑 `npm run check-links`。
 
@@ -56,7 +56,7 @@ description: "新增语言（第三种及以后）并完成全站接入：routin
 - 不允许整块缺译后静默回落；缺译由 validator 判错。
 - `_headers` / `_redirects` 的 2+2 条规则不会编译检查，漏了只会在部署后表现为 404 缓存或 200 直访。
 - `check-links` 要求每个路由在每种语言下都有配对页面；缺内容会导致构建失败。
-- 新增语言后，测试里的语言断言、`ui.ts` 的数组长度必须同步；页脚格式由 `LOCALE_META` 自动驱动，无需改组件。
+- 新增语言后，测试里的显式语言断言、字典 JSON 中的数组长度必须同步；页脚格式由 `LOCALE_META` 自动驱动，无需改组件。
 - 常见失败：
   - 编译报错 `Property 'ja' is missing in type ...`：routing 或 UI 的 Record 漏项。
   - `缺少日语版本，应新建 apps/<id>/content/data/guides/ja/xxx.md`

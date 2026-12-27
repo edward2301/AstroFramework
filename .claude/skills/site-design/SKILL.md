@@ -8,7 +8,7 @@ description: "多 app 视觉改版与版式工作流：全宽流式容器、扁�
 > 2. 这是结构性改版：先确认用户已选定方向与范围（哪些页面 / 是否并行），不再逐页重问。
 > 3. 并行时严格按 lane 文件所有权施工；共享文件只在 Wave 0 由主代理写。
 > 4. 每次写入后立即回读，确认 `<style>` 块数量、联合类型与路由分支完整。
-> 5. 版式/CSS 修复走「修复协议」（见下）：修模式不修实例，全站扫双端双语言。
+> 5. 版式/CSS 修复走「修复协议」（见下）：修模式不修实例，全站扫双端全语言。
 
 # 站点视觉与版式契约（按 app 落地）
 
@@ -41,7 +41,7 @@ description: "多 app 视觉改版与版式工作流：全宽流式容器、扁�
 
 ## 四页配方（当前实现参考）
 
-> 两 app 均继承同一套信息架构，但 Body、视觉与部分交互已各自演化；以下是改版时的结构参考，**不是跨 app 不可变的像素规范**。动手前读目标 app 的对应 Body/tokens，用当前实现为准。
+> 各 app 均继承同一套信息架构，但 Body、视觉与部分交互已各自演化；以下是改版时的结构参考，**不是跨 app 不可变的像素规范**。动手前读目标 app 的对应 Body/tokens，用当前实现为准。
 
 ### Home
 Hero（品牌/主张 + 事实列表）→ 品类网格（图上文下，`CategoryCard`）→ 按工况选型（`ConditionCard`：配图 + 维度名 + 覆盖型号数 + 档位数；入口可在标题右侧）→ `CtaBand`。Hero 的背景、纹理、字体与断点以当前 app 的 `HomeBody.astro` + tokens 为准。
@@ -64,7 +64,7 @@ Hero（品牌/主张 + 事实列表）→ 品类网格（图上文下，`Categor
 应用/案例/指南/问答详情、栏目页、询价页与 404 的 Body 组件均已实现；以下只列版式结构，新增或调整版式去 `layout-body`。
 
 - 详情页：全宽 `.container` + `DetailLayout`（正文 `minmax(0,1fr)` + 侧栏相关栏，≤1024 堆叠）；`PageHeader` 标题与正文同宽；型号链接用 `ModelLinkList`。不要把详情页正文无故压进窄容器，造成大屏两侧空白。
-- 栏目页（`SectionBody`）：顶线 + 指标；条目卡/列表按当前 app 的 `SectionBody` 约定；无装饰序号；纯文案页使用 `textOnly` 时不套列表空态（beauty 已用此模式）。
+- 栏目页（`SectionBody`）：顶线 + 指标；条目卡/列表按当前 app 的 `SectionBody` 约定；无装饰序号；纯文案页在目标 app 的 `SectionBody` 支持 `textOnly` 时使用该模式（beauty 已用此模式），不套列表空态。
 - 询价页：表单 + aside 侧栏的结构按当前 app 实现；表单 JS / 字段名不得改。
 - 404：大号 mono 代码 + 动作区。
 
@@ -86,8 +86,8 @@ Hero（品牌/主张 + 事实列表）→ 品类网格（图上文下，`Categor
 反复返工的教训都来自「只修被标记的那一处」。任何版式 / CSS 修复按此执行：
 
 1. **先定性**：空带 = 多层边距叠加；双细线 = 页头下边线 + 首块自带分隔线；错位 = order/列宽；文案语言 = locale 链路。
-2. **修模式，不修实例**：同类模式全站扫——`npm run build` 后 `npm run check:layout 1600` 与 `npm run check:layout 390`（dist 全扫，含 /404/ 与 /zh/404/，绝不排除任何页面类）。
-3. **双语言 + 双端**：zh/en × 桌面 1600 + 移动 390，四个组合都要过；视觉断点按当前 app tokens。
+2. **修模式，不修实例**：同类模式全扫——`npm run build` 后 `npm run check:layout -- 1600` 与 `npm run check:layout -- 390`（dist 全扫，含各语言 404，绝不排除任何页面类）。
+3. **全语言 + 双端**：`LOCALES` × 桌面 1600 + 移动 390，各组合都要过；视觉断点按当前 app tokens。
 4. **改完必须视觉抽查**：对被修页面截图确认，不能只凭构建绿灯宣布完成。
 5. **知识回写**：新坑追加进下方踩坑清单与 ui-component 的「常见失败」。
 
@@ -108,7 +108,7 @@ Hero（品牌/主张 + 事实列表）→ 品类网格（图上文下，`Categor
 - **布局体检硬门（版式/CSS 改动必跑）**：`npm run build` 后按 `docs/上手指南.md` §2.2 跑 `check:layout` 的 1600 / 390 两个视口；检测项与阈值见 `packages/tooling/check-layout.mjs`，退出码非 0 先修再交。
 - `npm run test`、`npm run validate`、`npm run check`、`npm run build`。
 - 开发态看当前 app 的断点（桌面/平板/移动），en + zh 四页；`scrollWidth === clientWidth`。
-- 产物：旧型号 URL 不在 HTML；sitemap 只有扁平型号 URL；canonical / og:url / Product JSON-LD / BreadcrumbList 末项为扁平路径；三条 hreflang 仍在。
+- 产物：旧型号 URL 不在 HTML；sitemap 只有扁平型号 URL；canonical / og:url / Product JSON-LD / BreadcrumbList 末项为扁平路径；全部语言 + `x-default` 的 hreflang 仍在。
 - 目录页：无 JS 全行可见 + pill 可跳；有 JS 筛选/搜索/计数/空态/`?category=` 正常；加载更多按钮可键盘触发、焦点不丢、加载不自动滚动。
 - 移动端：无横向溢出；目录表按当前 app 断点卡片化、对比表有「左右滑动」提示；按钮/筛选 pill/输入框/型号 chip/页眉 logo/语言切换/卡片入口链接/表格内链接/页脚栏目链接 ≥44px。
 - CSS/JS 产物体积按 `npm run check:budget -- --strict`（阈值 owner 为 `packages/tooling/check-budget.mjs`，不在技能写死数字）。

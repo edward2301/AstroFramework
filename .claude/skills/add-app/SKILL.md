@@ -11,7 +11,7 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 # 新增独立项目（app）
 
 ## 目标与边界
-- 负责把新的独立 app 接入框架：在 `apps/<id>/` 建全套文件（`apps/<id>/src/**` 页面代码、`content/**` 内容、`functions/`、静态资产、四个根配置），使其能独立 `build:all` / `deploy`。
+- 负责把新的独立 app 接入框架：在 `apps/<id>/` 建全套文件（`apps/<id>/src/**` 页面代码、`content/**` 内容、`functions/`、静态资产、四个根配置 `package.json` / `tsconfig.json` / `astro.config.mjs` / `wrangler.toml`），使其能独立 `build:all` / `deploy`。
 - **app 完全自治**：页面代码（路由 / Body / 组件 / 布局 / lib / data / i18n / 样式）都在各 app 自己的 `apps/<id>/src/**`，各 app 之间互不约束、不共享设计。共享底座只有 `packages/core`（纯逻辑）、`packages/tooling`（构建/校验脚本）、`packages/content/schema.ts`（内容 schema 工厂）。
 - **不修改共享底座**：集合清单、SEO 输出链路、校验机制、路由与语言分发沿用 `packages/*`。若要改这些，属框架变更，判定归 `framework-arch`。
 
@@ -34,7 +34,7 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 **执行：**
 1. **建起点**：复制一个现有 app 的 `apps/<id>/src/**` + `functions/**` + `apps/<id>/public/{_headers,_redirects,favicon.svg}` 到 `apps/<id>/`，作为可自由设计的起点；之后按目标业务独立演化，不要求与来源 app 一致。同时复制一个现有 app 的 `apps/<id>/.claude/settings.json` 到新 app，把 `permissions.deny` 里 `apps/<对方>/**` 的对方 app 名改为**除新 app 外所有已登记 app**（按 `appIds()` 逐个写 `Edit(**/apps/<其它>/**)`；`Edit` 规则已覆盖 Edit/Write/NotebookEdit，不写其它工具变体）；其余 deny 目录、`hooks`、`skillOverrides` 原样保留。
 2. **建内容**：复制最小必需 `content/**`（config / dict / pages / data/about stub），按目标业务录入——品牌（`content/config/site.json` / `organization.json`）、行业与内容（`add-industry` / `content-*`）、SEO 文案（`seo-copy`）；示例结构见顶层 `templates/`。
-3. **改身份**：`package.json` 的 name、`wrangler.toml` 的 name / database_name / database_id（全 0 占位由 `deploy-ops` 回填）、`astro.config.mjs` 的 `site` 与 `contentGuard({ app })`、`apps/<id>/src/content.config.ts` 与 `apps/<id>/src/data/config/load.ts` 的 app id 注释。
+3. **改身份**：`package.json` 的 name、`wrangler.toml` 的 name / database_name / database_id（全 0 占位由 `deploy-ops` 回填）、`astro.config.mjs` 的 `site` 与 `contentGuard({ app })`、`apps/<id>/src/content.config.ts` 中 `__APP_ID__` 占位注释。
 4. **登记一处**：在 `packages/core/src/app-registry.ts` 追加 `AppDef`（GitHub Actions 只有一个 `checks` job，无需调整矩阵；`appIds()` 自动包含新 app）。新 app 从起点复制的 SEO 输出、`_headers` / `_redirects`、询盘入口等单点链路文件须与其他 app 保持一致（`packages/tests/app-shared-contract.test.ts` 守卫）。
 5. **同步 lockfile**：`npm install --package-lock-only`，再用 `npm ci --dry-run` 确认。漏掉这步本地测试仍会过，但 Cloudflare Pages 的 `npm ci` 会因 lockfile 缺 workspace 失败。
 6. 上 Cloudflare 建独立 Pages 项目（Root=`apps/<id>/`、install/build/watch paths 见事实源），Secrets 按 app 配置。
@@ -58,7 +58,7 @@ npm run validate:all
 npm run check:all
 npm run build:all               # 产出多棵互不交叉的 dist
 ```
-退出标准：wrangler `[vars]` 无 Secret 同名键（check #9）；新 app 与既有 app 均全绿、各自 `dist` 无交叉；新 app 的 `.claude/settings.json` 已生成、deny 的「其它 app」清单完整、`skillOverrides` 的管理员技能清单与既有 app 一致（`npm run test` 的 `app-settings-guard` 以既有 app 的 settings 为准做一致性校验，新增后应同步扩展该测试或人工核对）。
+退出标准：wrangler `[vars]` 无 Secret 同名键（check #9）；新 app 与既有 app 均全绿、各自 `dist` 无交叉；新 app 的 `.claude/settings.json` 已生成、deny 的「其它 app」清单完整、`skillOverrides` 的管理员技能清单与既有 app 一致（`packages/tests/app-settings-guard.test.ts` 当前写死既有 app，新增后应同步扩展该测试或人工核对）。
 
 ## 移交
 - 换该 app 的行业 → `add-industry`

@@ -12,8 +12,8 @@ description: "新增或切换行业垂直站：复制行业 preset、填配置�
 
 ## 目标与边界
 - 负责把框架切换到另一个垂直行业（如工业品 → 机器人）：新增一份行业 JSON preset、填领域配置与内容、改 `apps/<id>/src/data/config/load.ts` 的 import 指向新 JSON。
-- **不修改框架代码**：集合清单、页面版式（见 `content.config.ts` / `apps/<id>/src/lib/pages/routes.ts`）、SEO 输出链路、校验机制、路由/语言分发都固定不动。
-- **前置条件（零代码改动的边界）**：仅当新行业**完全沿用**现有页面 id（`home`/`products`/`applications`/`caseStudies`/`guides`/`faq`/…）与集合清单（见 `content.config.ts`）时才能只改配置与内容。若新行业要增删页面或集合，必须先走**框架变更**（改 `apps/<id>/src/lib/content/*` 集合名、`render.ts` 的 `pageDef(...)`、`nav.ts` 的 key 分支、`validate-content.mjs` 的集合名），不在本技能范围内——判定归 `framework-arch`。
+- **不修改框架代码**：集合清单（`content.config.ts` / `packages/content/schema.ts`）、页面 id 与版式清单（`apps/<id>/src/data/pages/index.ts` / `schema.ts`、`apps/<id>/src/lib/pages/routes.ts`）、SEO 输出链路、校验机制、路由/语言分发都固定不动。
+- **前置条件（零代码改动的边界）**：仅当新行业**完全沿用**现有页面 id（`home`/`products`/`applications`/`caseStudies`/`guides`/`faq`/…）与集合清单（见 `content.config.ts`）时才能只改配置与内容。若新行业要增删页面或集合，必须先走**框架变更**（改 `apps/<id>/src/lib/content/*` 集合名、`render.ts` 的 `switch (input.kind)` 分发、`editorial-assembly.ts` 的 `pageDef(...)`、`nav.ts` 的 key 分支、`validate-content.mjs` 的集合名），不在本技能范围内——判定归 `framework-arch`。
 - 不负责单条内容的日常录入（去对应 `content-*`），不负责页面 SEO 文案打磨（去 `seo-copy`），不负责新增页面版式（去 `layout-body`）。
 
 ## 事实源
@@ -22,14 +22,14 @@ description: "新增或切换行业垂直站：复制行业 preset、填配置�
 - 激活点：`apps/<id>/src/data/config/load.ts` 的静态 import（指向 `config/vertical.json`）；`apps/<id>/src/data/industry.config.ts` 是运行时唯一出口（每个 app = 一个独立行业实例，无需注册表）。
 - 领域字典：`apps/<id>/content/dict/domain.json`（模板字符串），`domain.ts` 只保留类型；通用段 `common.json` 跨行业一致，不改。
 - 内容集合：`apps/<id>/content/data/**`、`apps/<id>/content/pages/*.json`、`apps/<id>/content/config/organization.json`、`apps/<id>/content/config/site.json`。
-- 图片：`apps/<id>/public/images/**`（新行业配图由运营自行生成，路径写进配置）。
+- 图片：`apps/<id>/public/images/**`（新行业配图由运营提供，路径写进配置）。
 - 部署：`apps/<id>/astro.config.mjs` 的 `site`、`apps/<id>/wrangler.toml`、`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
 
 ## 步骤
 
 **动手前一次性确认：**
 1) 新行业 id（小写短横线）与是否有官方中文名？
-2) 是否完全沿用现有集合与版式清单（见 `content.config.ts` / `apps/<id>/src/lib/pages/routes.ts`）？（不沿用 = 框架变更，本技能不接）
+2) 是否完全沿用现有集合与版式清单（见 `content.config.ts` 与 `apps/<id>/src/data/pages/schema.ts` / `apps/<id>/src/lib/pages/routes.ts`）？（不沿用 = 框架变更，本技能不接）
 3) 决定性参数条数、对比表列区间、三个枚举取值，以及哪个取值表示停售（`discontinuedValue`）？
 4) 工况/筛选维度有哪些？每维的 specs 参数 id、分桶规则、桶名、配图？
 5) 栏目清单是否与现有页面条目一致？关键词分工（页面负责/禁用的词）？
@@ -60,7 +60,7 @@ npm run validate
 npm run check
 npm run test
 npm run build
-npm run check:layout 1600 && npm run check:layout 390
+npm run check:layout -- 1600 && npm run check:layout -- 390
 npm run check:redirects
 npm run check:docs          # 含 skill 自检、计数/版本/命令表/硬编码语言债
 ```

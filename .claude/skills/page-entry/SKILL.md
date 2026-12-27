@@ -13,7 +13,7 @@ description: "新增、修改或删除静态页与两段式栏目条目（path�
 - 不新增版式（去 `layout-body`），不调整已有导航顺序（去 `nav-footer`）。
 
 ## 事实源
-- 契约：`apps/<id>/src/data/pages/schema.ts` 的 zod `pageSchema`（`PageDef` 唯一 owner），`contract.ts` 保留 `crumbLabel()` 等类型转发。
+- 契约：`apps/<id>/src/data/pages/schema.ts` 的 zod `pageSchema`（`PageDef` 唯一 owner），`contract.ts` 仅转发 `PageDef` 类型并提供 `crumbLabel()`。
 - 汇总：`apps/<id>/src/data/pages/index.ts`（显式静态 import JSON + `safeParse` + `PAGES`）。
 - 装配：`apps/<id>/src/lib/pages/static.ts` 的 `switch (def.layout)`；栏目列表走 `apps/<id>/src/lib/pages/sectionSources.ts` + 行业配置 `sections`。
 - 路由常量：`apps/<id>/src/data/routes.ts`。
@@ -24,12 +24,12 @@ description: "新增、修改或删除静态页与两段式栏目条目（path�
 1. 选 layout：`home`、`products`、`quote`、`section`、`notFound`。栏目页（含关于页）用 `section` 并写 `content.heading/intro/current`；原 about 版式已移除。
 2. 新建 `apps/<id>/content/pages/<name>.json`（纯数据，无 import、无包装函数）；形状由 `pageSchema` 的 `safeParse` 在加载期校验。
 3. `path` 必须小写、以 `/` 开头结尾；去尾斜杠后不得与现有条目重复。
-4. `seo` 必须写全 `Locale` 的 `title` 与 `description`；按 `seo-copy` 的规则自检。
+4. `seo` 必须写全 `LOCALES` 每种语言的 `title` 与 `description`；按 `seo-copy` 的规则自检。
 5. 需要进导航才写 `nav`（`main` 主导航、`footer` 页脚某栏，`order` 写占位值）；导航顺序调整与 order 冲突消解交 `nav-footer`。
 6. 在 `apps/<id>/src/data/pages/index.ts` 加一行 `import xRaw from '../../../content/pages/<name>.json' with { type: 'json' }` 与 `PAGES` 中一项 `x: load(xRaw, 'x')`。
 7. 若栏目要列某个集合，在行业配置 `apps/<id>/content/config/vertical.json` 的 `sections` 按 `path` 登记一段（collection / fields / href / metrics）；未登记会在构建期报错。`static.ts` 不改。
 8. 仅当其他代码需要链接到新页面时，才在 `apps/<id>/src/data/routes.ts` 的 `ROUTES` 加 key（`ROUTES` key 归本技能；`detailPath` 归 site-design 决策、layout-body 接线，不要在此改 `detailPath`）。
-9. 跑 `npm run validate` 与 `npm run check`；开发态看两个语言 URL、导航、页脚与面包屑。
+9. 跑 `npm run validate` 与 `npm run check`；开发态看各语言 URL、导航、页脚与面包屑。
 
 ## 不变量
 - `path` 必须匹配 `^/$|^/[a-z0-9-]+(/[a-z0-9-]+)*/$`，去尾斜杠后唯一。
@@ -55,7 +55,7 @@ description: "新增、修改或删除静态页与两段式栏目条目（path�
 - `npm run test`：`packages/tests/nav.test.ts` 通过；新增导航项时同步预期。
 - 开发态检查 `/new-section/` 与 `/zh/new-section/`、Header/Footer 落点、面包屑。
 - 若接了集合列表，确认列表非空或空状态正常。
-- 写后回读 entry，确认 seo/content 两种语言都完整。
+- 写后回读 entry，确认 seo/content 各语言都完整。
 
 ## 移交
 - 新版式或 Body：`layout-body`。

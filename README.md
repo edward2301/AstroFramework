@@ -45,7 +45,7 @@ Node 版本以 `.nvmrc` 为准（`package.json` 的 `engines` 同步约束）；
 
 | 命令 | 作用 |
 |---|---|
-| `npm run dev` / `npm run build` | 开发服务器 / 构建（check + 内容体检 + 链接检查） |
+| `npm run dev` / `npm run build` | 开发服务器 / 构建（`check` → 构建守卫 → 产物检查） |
 | `npm run check` / `npm run test` | 类型检查 / 单测 |
 | `npm run validate` / `npm run check:docs` | 内容体检 / 文档对账 + skill 自检 |
 | `npm run check:architecture` | 架构边界守卫 |

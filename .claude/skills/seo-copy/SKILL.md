@@ -39,7 +39,7 @@ description: "撰写或返修 seoTitle、seoDescription 与页面级 meta 文案
 - 后缀：`apps/<id>/src/lib/seo/branding.ts` 的 `applyTitleSuffix()`；站点名与分隔符在 `apps/<id>/content/config/site.json`。
 - 组装：`apps/<id>/src/lib/seo/meta.ts` 的 `buildMeta()`（补后缀、修剪空白；**空标题/空描述抛错**，**不校验数值长度**）。
 - 机械质检：`apps/<id>/src/lib/seo/copy.ts` 的 `findTitleIssues()` / `findDescriptionIssues()` / `hasPlaceholder()`。
-- 构建期校验：`packages/tooling/validate-content.mjs` 第 1 节与第 1.1 节检查空值、全站重复与质量规则，不设数值长度门槛。
+- 构建期校验：`packages/tooling/validate-content.mjs` 第 1 节（含译文与页面级文案）检查空值、全站重复与质量规则，不设数值长度门槛。
 - 关键词分工：`apps/<id>/content/config/vertical.json` 的 `seo.keywordOwnership`——写标题前先查本页 `owns` / `forbidden`；脚本只做字面兜底（默认告警），语义判断在本技能。
 
 ## 步骤
@@ -47,13 +47,13 @@ description: "撰写或返修 seoTitle、seoDescription 与页面级 meta 文案
 2. 标题只写本体，不写品牌后缀；后缀由 `applyTitleSuffix()` 单点拼接。
 3. 标题/描述不设数值长度门槛；以信息完整、独特、与页面可见内容一致为准，不要为凑字数加虚词。
 4. 描述写出本页差异点，不复制其他条目。
-5. 标题查全站唯一性：内容条目 + 译文标题 + 全部页面条目的 seo 共用一个表；页面条目的 draft 也会参与。
+5. 标题查全站唯一性：已发布内容条目 + 其译文标题 + 全部页面条目（含 draft）的 seo 共用一个表。
 6. 过 `copy.ts` 的机械质检：
    - 标题不得以 `— quick` / `— 快速解答` 等填充桩结尾；
    - 不得以破折号或省略号结尾；
    - 不得有相邻段重复或前段尾部重复；
    - 描述不得有重复句；
-   - 占位词只告警，不是错误，但发布前应清理。
+   - 占位词默认只告警，`REQUIRE_REAL_CONTENT=1` 时升级为错误，发布前应清理。
 7. 描述不需要全站唯一，但不要把同一句复制到多条；每条应写出该页的差异点。
 8. 改完交回所属技能落盘（或直接改目标字段），再跑 `npm run validate`；页面级文案改动跑 `npm run build` 触发 `buildMeta()`。
 

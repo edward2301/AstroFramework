@@ -44,7 +44,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 | 改什么 | 触发词 | 去 |
 |---|---|---|
 | 全站架构、数据流、装配、脚手架原则、skill 分工、硬编码偏离 | 架构 / 脚手架 / 可配置 / 该去哪个 skill / 硬编码 | **本 skill** |
-| 新增独立项目（app）：app-registry 登记、wrangler.toml、内容树、域名、Root | 新增项目 / 新增 app / 新开一个站 / 多项目并存 | `add-app` |
+| 新增独立项目（app）：app-registry 登记、wrangler.toml、内容树、域名、Root directory | 新增项目 / 新增 app / 新开一个站 / 多项目并存 | `add-app` |
 | 新增/切换行业垂直站（preset、配置、激活点）——只改一个 app 部署什么 | 新增行业 / 换行业 / 换垂直 / 多行业框架 / 换皮 | `add-industry` |
 | 视觉、版式、宽度、四页配方、型号 URL、产品目录 | 改版 / 风格不对 / 两边空白 / 全宽 / 型号层级 | `site-design` |
 | 新页面版式、Body 组件、页面结构、带筛选的列表页 | 新版式 / 加 Body / 改页面结构 / layout | `layout-body` |
@@ -76,7 +76,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 
 本 skill 负责「skill 分工」层的维护——**修正其他 skill 的「移交」章节**、补全决策树、修正偏离记录：
 
-- 可补各 skill 移交表缺失的下家（如 `site-design` 缺的 `seo-copy`/`page-entry`/`nav-footer`）。
+- 可补各 skill 移交表缺失的下家，保持移交表与决策树一致。
 - 可修正各 skill frontmatter 触发词与「去 X」转介，保持决策树与各 skill 自述一致。
 - 硬编码偏离记录集中在本 skill 的「可配置原则」与下游 skill 的「常见失败」；识别到新偏离时，判定归属后回写。
 - 边界：`CLAUDE.md` 索引与 `docs/` 同步归 `doc-sync`，本 skill 只改 skill 内文件与 `rules/architecture.md` 的指针。
@@ -88,7 +88,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 - `HomeBody.astro` 品类简介 80 字截断——展示层约束，非内容泄漏，不修。
 - `QuoteBody.astro` 表单 7 字段与 `CatalogTable` / `SectionBody` 的列数——版式结构，与内联脚本/CSS 列宽绑定，配置化无内容收益，不修。
 - 列数 4/5/3、区块顺序属版式契约；`CatalogTable` 的参数速览条数已接线到 `schema.model.keyParamCount`（唯一例外）。
-- **集合清单与页面 id 硬编码**：`apps/<id>/src/lib/content/*` 的集合名（见 `content.config.ts`）、`render.ts` 的 `pageDef('applications'/'caseStudies'/'guides'/'faq')`、`nav.ts` 的 `key === 'products'/'applications'/'contact'`、`validate-content.mjs` 的集合名——都属**架构边界**，不配置化。换行业时只有 IA（页面 id / 集合清单）完全沿用才零代码改动；若新行业要增删页面或集合，先按框架变更处理（改这些硬编码 + 装配/校验），再走 `add-industry`。这是「内容与结构分离」的边界，不是泄漏。
+- **集合清单与页面 id 硬编码**：`apps/<id>/src/lib/content/*` 的集合名（见 `content.config.ts`）、`render.ts` 的 `switch (input.kind)` 分发、`editorial-assembly.ts` 的 `pageDef('applications'/'caseStudies'/'guides'/'faq')`、`nav.ts` 的 `key === 'products'/'applications'/'contact'`、`validate-content.mjs` 的集合名——都属**架构边界**，不配置化。换行业时只有 IA（页面 id / 集合清单）完全沿用才零代码改动；若新行业要增删页面或集合，先按框架变更处理（改这些硬编码 + 装配/校验），再走 `add-industry`。这是「内容与结构分离」的边界，不是泄漏。
 
 ## 移交
 
