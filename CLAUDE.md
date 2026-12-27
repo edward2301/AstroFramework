@@ -14,11 +14,11 @@ Node 版本以 `.nvmrc` 为准，`.node-version` 与 `package.json` 的 `engines
 | `npm run dev` / `npm run build` | 本地开发 / 构建（串起 check + validate + 链接检查） |
 | `npm run check` / `npm run test` / `npm run test:all` | 类型检查 / Vitest 单测（默认 app / 全 app） |
 | `npm run validate` / `npm run check:docs` | 内容体检 / 文档对账 + skill 自检 |
-| `npm run check:architecture` | 架构边界守卫（本地手动质量门） |
+| `npm run check:architecture` | 架构边界守卫（本地 / CI 质量门） |
 | `npm run check:redirects` / `npm run check:layout` | 301 校验 / 全站布局体检（本地手动质量门） |
 | `npm run deploy` | 本地构建并直传（Git 集成为主，仅备用） |
 
-完整命令表与“什么时候用”见 `docs/上手指南.md` §2.2（owner）；质量门与执行时机见 §8。构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过。部署、D1、询盘运行见 `ops/deploy/cloudflare/{README,d1,inquiry}.md`；`CI=true` 仅拒绝占位域名，`REQUIRE_REAL_DOMAIN=1` 同时拒绝占位域名与占位内容。
+完整命令表与“什么时候用”见 `docs/上手指南.md` §2.2（owner）；质量门与执行时机见 §8。`.github/workflows/ci.yml` 是单 job `checks`：push `main` / PR 自动跑类型检查、单测、文档对账、架构守卫与 lint，不负责部署（仍走 Cloudflare Pages Git 集成）。构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过。部署、D1、询盘运行见 `ops/deploy/cloudflare/{README,d1,inquiry}.md`；`CI=true` 仅拒绝占位域名，`REQUIRE_REAL_DOMAIN=1` 同时拒绝占位域名与占位内容。
 
 运营在 `apps/<id>/` 目录内启动 Claude Code 时，Claude Code 按启动目录加载项目设置，各自 app 的 `.claude/settings.json` 会把「脚手架/对方 app 不可写、管理员技能隐藏（清单见 `skillOverrides`）、整仓可读」作为护栏生效；从仓库根启动的管理员不受此限。操作见 `docs/上手指南.md` §2.2.1，设计归属见 `docs/开发框架设计.md` §9.4。
 

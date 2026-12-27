@@ -4,7 +4,7 @@ cluster: "params"
 relatedModels: ["a1","b1"]
 relatedFaqs: []
 draft: false
-image: "/images/faqs/ip-rating.webp"
+image: "/images/faqs/volume-and-pack-size.webp"
 seoTitle: "What does the volume on a product sheet mean? — beauty ordering guide"
 seoDescription: "What does the volume on a product sheet mean? A practical answer for buyers comparing beauty formats, pack sizes and documented formulations."
 ---

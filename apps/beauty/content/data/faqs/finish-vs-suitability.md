@@ -4,7 +4,7 @@ cluster: "params"
 relatedModels: []
 relatedFaqs: []
 draft: false
-image: "/images/faqs/accuracy-fs-vs-reading.webp"
+image: "/images/faqs/finish-vs-suitability.webp"
 seoTitle: "What is the difference between finish and suitability? — beauty ordering guide"
 seoDescription: "What is the difference between finish and suitability? A practical answer for buyers comparing beauty formats, pack sizes and documented formulations."
 ---

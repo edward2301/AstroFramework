@@ -4,7 +4,7 @@ cluster: "install"
 relatedModels: []
 relatedFaqs: []
 draft: false
-image: "/images/faqs/mounting-torque.webp"
+image: "/images/faqs/cap-sealing-for-shipping.webp"
 seoTitle: "How should a pump cap be sealed for shipping? — beauty ordering guide"
 seoDescription: "How should a pump cap be sealed for shipping? A practical answer for buyers comparing beauty formats, pack sizes and documented formulations."
 ---

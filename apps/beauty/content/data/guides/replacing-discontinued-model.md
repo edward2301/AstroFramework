@@ -3,7 +3,7 @@ title: "Replacing a discontinued beauty model"
 tldr: "A discontinued shade or format does not force a full range redesign if pack size, finish and ingredient class still match."
 updated: "2026-09-15"
 draft: false
-image: "/images/guides/replacement-path.webp"
+image: "/images/guides/replacing-discontinued-model.webp"
 relatedModels: []
 relatedApplications: []
 seoTitle: "Replacing a discontinued beauty model — practical checklist"

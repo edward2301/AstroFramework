@@ -3,7 +3,7 @@ title: "Understanding ingredient lists in product sheets"
 tldr: "The headline claim is not the full formula. The ingredient order and concentration notes decide whether a product suits the intended market."
 updated: "2026-09-15"
 draft: false
-image: "/images/guides/reading-a-datasheet.webp"
+image: "/images/guides/reading-product-sheets.webp"
 relatedModels: ["a3","a5"]
 relatedApplications: []
 seoTitle: "Understanding ingredient lists in product sheets — practical checklist"

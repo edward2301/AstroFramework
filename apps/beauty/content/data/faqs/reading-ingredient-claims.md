@@ -4,7 +4,7 @@ cluster: "selection"
 relatedModels: ["a3","a5"]
 relatedFaqs: []
 draft: false
-image: "/images/faqs/accuracy-vs-overrange.webp"
+image: "/images/faqs/reading-ingredient-claims.webp"
 seoTitle: "How do I read an ingredient claim on a label? — beauty ordering guide"
 seoDescription: "How do I read an ingredient claim on a label? A practical answer for buyers comparing beauty formats, pack sizes and documented formulations."
 ---

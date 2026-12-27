@@ -6,7 +6,7 @@ draft: false
 image: "/images/guides/spare-parts-shortlist.webp"
 
 relatedModels: ["a2","c1"]
-relatedApplications: ["vibration"]
+relatedApplications: ["vibration","long-life"]
 seoTitle: "Building a spare parts list that survives an emergency"
 seoDescription: "Building a spare parts list that survives an emergency: which four fields to record next to each code, and why a replacement rule beats a judgement call."
 ---

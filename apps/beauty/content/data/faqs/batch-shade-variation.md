@@ -4,7 +4,7 @@ cluster: "troubleshoot"
 relatedModels: []
 relatedFaqs: []
 draft: false
-image: "/images/faqs/zero-drift.webp"
+image: "/images/faqs/batch-shade-variation.webp"
 seoTitle: "Why do batches have slightly different shades? — beauty ordering guide"
 seoDescription: "Why do batches have slightly different shades? A practical answer for buyers comparing beauty formats, pack sizes and documented formulations."
 ---

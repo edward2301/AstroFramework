@@ -6,7 +6,7 @@ draft: false
 image: "/images/guides/install-checklist.webp"
 
 relatedModels: ["b1","c1"]
-relatedApplications: ["humid-outdoor"]
+relatedApplications: ["humid-outdoor","panel-mount"]
 seoTitle: "Installation checklist for humid locations — field guide"
 seoDescription: "Installation checklist for humid locations: the field checks that matter, the order to do them, and what to record afterwards."
 ---

@@ -3,7 +3,7 @@ title: "How to read a beauty product specification"
 tldr: "A specification lists format, pack size, suitability, finish and ingredient in a fixed order. Reading it left to right avoids most assortment mistakes."
 updated: "2026-09-15"
 draft: false
-image: "/images/guides/selection-notes.webp"
+image: "/images/guides/reading-product-specs.webp"
 relatedModels: ["a1","a2"]
 relatedApplications: ["clean-process"]
 seoTitle: "How to read a beauty product specification — practical checklist"

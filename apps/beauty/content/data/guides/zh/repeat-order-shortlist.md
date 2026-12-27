@@ -3,7 +3,7 @@ title: "建立复购型号清单"
 tldr: "建立复购型号清单：按形态、规格、适用对象、妆效与成分的顺序核对，能避免大多数选型错误。"
 updated: "2026-09-15"
 draft: false
-image: "/images/guides/spare-parts-shortlist.webp"
+image: "/images/guides/repeat-order-shortlist.webp"
 seoTitle: "建立复购型号清单：五项参数核对顺序"
 seoDescription: "建立复购型号清单的说明：按形态、规格、适用对象、妆效与核心成分逐项核对，再确认型号清单与标签宣称，适合经销商与自有品牌团队使用。"
 ---

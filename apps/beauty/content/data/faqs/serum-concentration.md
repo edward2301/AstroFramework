@@ -4,7 +4,7 @@ cluster: "selection"
 relatedModels: ["a1","a3"]
 relatedFaqs: []
 draft: false
-image: "/images/faqs/range-selection.webp"
+image: "/images/faqs/serum-concentration.webp"
 seoTitle: "How do I choose a serum concentration? — beauty ordering guide"
 seoDescription: "How do I choose a serum concentration? A practical answer for buyers comparing beauty formats, pack sizes and documented formulations."
 ---

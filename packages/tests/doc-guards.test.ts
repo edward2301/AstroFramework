@@ -25,6 +25,8 @@ describe('文档对账守卫（doc-guards）', () => {
     expect(findStaleDocPhrases('布局：BaseLayout（唯一骨架）').map((h) => h.line)).toEqual([1]);
     expect(findStaleDocPhrases('原 CI 矩阵已移除（历史说明）')).toEqual([]);
     expect(findStaleDocPhrases('check:all（文档对账 / 架构 / Lint）').length).toBe(1);
+    expect(findStaleDocPhrases('CI 配置见 `.github/workflows/ci.yml`')).toEqual([]);
+    expect(findStaleDocPhrases('新增 `.github/workflows/release.yml`').length).toBe(1);
   });
 
   it('文档路径检查：展开 apps/<id>、跳过占位/通配/代码块，并报告缺失路径', () => {

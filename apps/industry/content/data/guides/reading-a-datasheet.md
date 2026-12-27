@@ -6,7 +6,7 @@ draft: false
 image: "/images/guides/reading-a-datasheet.webp"
 
 relatedModels: ["a1","b1"]
-relatedApplications: ["constant-duty"]
+relatedApplications: ["constant-duty","clean-process"]
 seoTitle: "How to read a datasheet without missing the fine print"
 seoDescription: "How to read a datasheet without missing the fine print: which figures carry conditions, how range differs from over-range, and the two values that decide fit but sit outside the headline table."
 ---

@@ -37,7 +37,7 @@ B2B 多行业出口品牌站脚手架（当前实例：工业品 `industry`、�
 
 - 产物托管在 Cloudflare Pages：缓存头、404 直访与旧链接 301 由各 app 的 `public/_headers` / `public/_redirects` 随产物发布；询盘数据存每个 app 自己的 D1，静态页面不连库。
 - 线上凭证走 Cloudflare Pages Secrets（键集合见 `packages/inquiry/runtime-config.json`，用途与轮换见 `ops/deploy/cloudflare/inquiry.md`）；生产 Secret 缺失时询盘 API fail-closed 返回 503。运行期 Secrets 不写 `wrangler.toml` 的 `[vars]` 同名键。
-- 生产发布走 **Git 集成**：推送到 `main` 后 Cloudflare 自动 build + deploy；GitHub Actions CI 已移除，推送前按 `docs/上手指南.md` §8 在本地执行工程检查（分支保护允许直推，仍禁止强推与删除分支）；发布前按 `docs/production-acceptance.md` 完成验收。
+- 生产发布走 **Git 集成**：推送到 `main` 后 Cloudflare 自动 build + deploy；`.github/workflows/ci.yml` 为单 job `checks`（push `main` / PR 自动跑类型检查、单测、文档对账、架构守卫、lint，不负责部署）；推送前仍按 `docs/上手指南.md` §8 在本地执行工程检查（分支保护允许直推，仍禁止强推与删除分支）；发布前按 `docs/production-acceptance.md` 完成验收。
 
 ## 环境与命令
 
@@ -62,6 +62,7 @@ apps/<id>/                            app（src / content / public / functions /
 packages/core|tooling|tests|content|inquiry  跨 app 共享底座
 ops/deploy/cloudflare/                Pages 部署 / D1 / 询盘运维手册
 docs/                                 上手、设计、验收、指标、无障碍与 ADR
+.github/workflows/ci.yml              单 job 工程质量门（不部署）
 CLAUDE.md                             AI 入口（项目记忆）
 .claude/                              rules/（规则）· skills/（技能）
 templates/                            内容录入模板

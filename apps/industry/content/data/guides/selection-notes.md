@@ -6,7 +6,7 @@ draft: false
 image: "/images/guides/selection-notes.webp"
 
 relatedModels: ["a1","a2"]
-relatedApplications: ["constant-duty"]
+relatedApplications: ["constant-duty","cross-category"]
 seoTitle: "How to read a model code before you order — field guide"
 seoDescription: "How to read a model code before you order: how the code is structured, which segment decides fit, and the ordering mistakes it prevents."
 ---

@@ -3,9 +3,9 @@ title: "Building a repeat-order shortlist"
 tldr: "A short list of model codes with volume and ingredient notes makes repeat orders faster and reduces mix-ups between similar formats."
 updated: "2026-09-15"
 draft: false
-image: "/images/guides/spare-parts-shortlist.webp"
+image: "/images/guides/repeat-order-shortlist.webp"
 relatedModels: ["b1","b2"]
-relatedApplications: ["long-life"]
+relatedApplications: ["long-life","cross-category"]
 seoTitle: "Building a repeat-order shortlist — practical checklist"
 seoDescription: "Building a repeat-order shortlist: how to compare formats, pack sizes and ingredients before confirming an order. A checklist for distributors and private-label teams."
 ---

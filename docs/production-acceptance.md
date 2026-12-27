@@ -4,12 +4,12 @@
 
 ## 0. 发布入口
 
-- [ ] 推送前在本地跑工程检查：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；涉及布局与结构契约时另跑 `npm run check:layout -- --app <id> 1600` / `390` 与 `npm run test:visual`。GitHub Actions 工作流已移除（2026-12-25），这些检查不再由 CI 自动阻断。
+- [ ] 推送前在本地跑工程检查：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；涉及布局与结构契约时另跑 `npm run check:layout -- --app <id> 1600` / `390` 与 `npm run test:visual`。`.github/workflows/ci.yml` 会在 push `main` / PR 上自动跑上述检查（单 job `checks`），但部署仍由 Pages Git 集成触发；是否阻断合并/直推由 GitHub 分支保护配置决定。
 - [ ] 需要生产 Secrets 核验时运行 `npm run check:secrets -- --app <id>`；需要严格构建时运行 `REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>` 与 `SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`。
-- [ ] 推送 / 合并后核对 Cloudflare Pages 部署的 commit SHA 与预期发布 SHA 一致。
+- [ ] 推送 / 合并后核对 Cloudflare Pages 部署的 commit SHA 与预期发布 SHA 一致，并确认该 commit 的 `checks` 状态为通过。
 - [ ] 完成下方人工验收；本地检查与 Pages 构建守卫只是工程门禁，不代表可上线。
 
-> **分支保护现状（2026-12-25 核验）**：GitHub Actions CI 工作流与旧的必需状态检查（`global-checks` / `checks (industry)` / `checks (beauty)`）已移除，`main` 当前无 required status checks；已取消「Require a pull request before merging」，允许直接 push `main`（推送前按本节在本地跑工程检查）；仍保留 `enforce_admins=true`、禁止强推与删除分支。若以后新增必需检查或要求 PR，需在 GitHub 仓库 Settings → Branches 配置。
+> **分支保护现状**：2026-12-25 曾移除全部 Actions 工作流与旧必需检查；2026-12-27 恢复单 job `checks` 工作流（`.github/workflows/ci.yml`）。`main` 当前仍无 required status checks、允许直接 push（推送前跑本地检查；CI 在 push 后运行，**不会阻止** Pages 自动部署）；如要让 CI 成为合并闸门，需在 GitHub 仓库 Settings → Branches 启用「Require a pull request before merging」并把 `checks` 设为必需检查。仍保留 `enforce_admins=true`、禁止强推与删除分支。
 
 ## 1. 域名、页面与 SEO
 
@@ -35,7 +35,7 @@
 - [ ] 移动端真机提交与字段错误提示可读（本地 390px 视口与 Playwright 已覆盖自动化部分）。
 - [ ] 无障碍人工读屏/对比度走查按 [a11y-checklist.md](a11y-checklist.md) SOP 完成并留记录。
 - [ ] 隐私政策、consent 策略、GSC/分析、线索漏斗目标由业务/法务确认并记录。
-- [ ] D1 备份恢复演练含数据行；RPO/RTO 目标由业务确认后写入 `ops/deploy/cloudflare/d1.md`。
+- [ ] D1 备份恢复演练含数据行；询盘保留策略以 `ops/deploy/cloudflare/d1.md` §6.1 为准（当前不设保留期、不做自动清理），RPO/RTO 暂不设目标。
 - [ ] 运营确认 `MAIL_TO` 与发信域名 onboarding 状态；长期使用不过期的专用 Email Sending Token，泄露或进入会话后立即轮换。
 
 ## 4. 已记录的最新验证（2026-12-25）

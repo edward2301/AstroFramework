@@ -3,7 +3,7 @@ title: "Patch-test checklist for new formulations"
 tldr: "A short patch-test protocol helps retail teams and distributors document how a new formula was checked before launch."
 updated: "2026-09-15"
 draft: false
-image: "/images/guides/install-checklist.webp"
+image: "/images/guides/patch-test-checklist.webp"
 relatedModels: ["a5"]
 relatedApplications: ["clean-process"]
 seoTitle: "Patch-test checklist for new formulations — practical checklist"

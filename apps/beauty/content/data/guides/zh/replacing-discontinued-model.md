@@ -3,7 +3,7 @@ title: "下架 Beauty 型号的替代路径"
 tldr: "下架 Beauty 型号的替代路径：按形态、规格、适用对象、妆效与成分的顺序核对，能避免大多数选型错误。"
 updated: "2026-09-15"
 draft: false
-image: "/images/guides/replacement-path.webp"
+image: "/images/guides/replacing-discontinued-model.webp"
 seoTitle: "下架 Beauty 型号的替代路径：五项参数核对顺序"
 seoDescription: "下架 Beauty 型号的替代路径的说明：按形态、规格、适用对象、妆效与核心成分逐项核对，再确认型号清单与标签宣称，适合经销商与自有品牌团队使用。"
 ---

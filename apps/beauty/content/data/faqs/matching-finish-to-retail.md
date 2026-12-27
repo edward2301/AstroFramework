@@ -4,7 +4,7 @@ cluster: "selection"
 relatedModels: ["d1"]
 relatedFaqs: []
 draft: false
-image: "/images/faqs/output-matching.webp"
+image: "/images/faqs/matching-finish-to-retail.webp"
 seoTitle: "How do I match a finish to a retail programme? — beauty ordering guide"
 seoDescription: "How do I match a finish to a retail programme? A practical answer for buyers comparing beauty formats, pack sizes and documented formulations."
 ---
