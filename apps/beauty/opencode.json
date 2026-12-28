@@ -19,6 +19,7 @@
     { "action": "edit", "resource": "**/ops/**", "effect": "deny" },
     { "action": "edit", "resource": "**/templates/**", "effect": "deny" },
     { "action": "edit", "resource": "**/.vscode/**", "effect": "deny" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "skill", "resource": "add-app", "effect": "deny" },
     { "action": "skill", "resource": "add-industry", "effect": "deny" },
     { "action": "skill", "resource": "add-locale", "effect": "deny" },

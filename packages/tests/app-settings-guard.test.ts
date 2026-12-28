@@ -19,6 +19,7 @@ const apps = [beauty, industry];
 const rules = (s: OpenCodeConfig) => s.permissions ?? [];
 const editRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'edit');
 const skillRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'skill');
+const externalRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'external_directory');
 
 /** OpenCode 权限通配：整串匹配，`*` 匹配任意字符（含 `/`），`?` 匹配单字符。 */
 function matchesRule(resource: string, pattern: string): boolean {
@@ -57,15 +58,27 @@ describe('OpenCode 护栏配置一致性', () => {
     expect(norm(beauty)).toEqual(norm(industry));
   });
 
-  it('所有规则均为合法 OpenCode 权限形态（action edit/skill + effect deny）', () => {
+  it('所有规则均为合法 OpenCode 权限形态', () => {
     for (const s of apps) {
       expect(Array.isArray(s.permissions)).toBe(true);
       for (const rule of rules(s)) {
-        expect(['edit', 'skill']).toContain(rule.action);
-        expect(rule.effect).toBe('deny');
+        expect(['edit', 'skill', 'external_directory']).toContain(rule.action);
+        if (rule.action === 'external_directory') {
+          expect(rule.effect).toBe('ask');
+        } else {
+          expect(rule.effect).toBe('deny');
+        }
         expect(typeof rule.resource).toBe('string');
         expect(rule.resource.length).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it('仓库外目录访问需审批', () => {
+    for (const s of apps) {
+      expect(externalRules(s)).toEqual([
+        { action: 'external_directory', resource: '*', effect: 'ask' },
+      ]);
     }
   });
 
