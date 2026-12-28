@@ -20,6 +20,20 @@ const rules = (s: OpenCodeConfig) => s.permissions ?? [];
 const editRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'edit');
 const skillRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'skill');
 
+/** OpenCode 权限通配：整串匹配，`*` 匹配任意字符（含 `/`），`?` 匹配单字符。 */
+function matchesRule(resource: string, pattern: string): boolean {
+  const source = pattern
+    .replace(/\\/g, '/')
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '.*')
+    .replace(/\?/g, '.');
+  return new RegExp(`^${source}$`).test(resource.replace(/\\/g, '/'));
+}
+
+function editDenied(config: OpenCodeConfig, resource: string): boolean {
+  return editRules(config).some((rule) => matchesRule(resource, rule.resource));
+}
+
 const ADMIN_SKILLS = [
   'add-app', 'add-industry', 'add-locale', 'framework-arch',
   'deploy-ops', 'doc-sync', 'validate-fix',
@@ -34,7 +48,12 @@ describe('OpenCode 护栏配置一致性', () => {
 
   it('两份 app 配置除「对方 app」路径外完全一致', () => {
     const norm = (s: OpenCodeConfig) =>
-      rules(s).map((r) => ({ ...r, resource: r.resource.replace(/apps\/(beauty|industry)/g, 'apps/<OTHER>') }));
+      rules(s).map((r) => ({
+        ...r,
+        resource: r.resource
+          .replace(/\*\*\/apps\/(beauty|industry)/g, '**/apps/<OTHER>')
+          .replace(/\.\.\/(beauty|industry)/g, '../<OTHER>'),
+      }));
     expect(norm(beauty)).toEqual(norm(industry));
   });
 
@@ -52,9 +71,13 @@ describe('OpenCode 护栏配置一致性', () => {
 
   it('beauty 挡 industry、industry 挡 beauty，且不挡自己 app', () => {
     expect(editRules(beauty).some((r) => r.resource === '**/apps/industry/**')).toBe(true);
+    expect(editRules(beauty).some((r) => r.resource === '../industry/**')).toBe(true);
     expect(editRules(beauty).some((r) => r.resource.includes('apps/beauty'))).toBe(false);
+    expect(editRules(beauty).some((r) => r.resource.includes('../beauty'))).toBe(false);
     expect(editRules(industry).some((r) => r.resource === '**/apps/beauty/**')).toBe(true);
+    expect(editRules(industry).some((r) => r.resource === '../beauty/**')).toBe(true);
     expect(editRules(industry).some((r) => r.resource.includes('apps/industry'))).toBe(false);
+    expect(editRules(industry).some((r) => r.resource.includes('../industry'))).toBe(false);
   });
 
   it('覆盖共享底座、根目录类与自身 OpenCode 配置', () => {
@@ -66,6 +89,33 @@ describe('OpenCode 护栏配置一致性', () => {
       }
       for (const file of files) {
         expect(editRules(s).some((r) => r.resource === `**/${file}`), `缺少文件 ${file}`).toBe(true);
+      }
+    }
+  });
+
+  it('edit deny 能命中当前 Location 的相对资源路径', () => {
+    const cases = [
+      { name: 'beauty', config: beauty, otherApp: '../industry' },
+      { name: 'industry', config: industry, otherApp: '../beauty' },
+    ];
+    for (const { name, config, otherApp } of cases) {
+      const denied = [
+        'opencode.json',
+        'opencode.jsonc',
+        'AGENTS.md',
+        '.opencode/plugins/x.js',
+        '.claude/skills/x/SKILL.md',
+        `${otherApp}/src/x.ts`,
+        '../../packages/core/x.ts',
+        '../../opencode.json',
+        '../../.opencode/rules/architecture.md',
+        '../../docs/x.md',
+      ];
+      for (const resource of denied) {
+        expect(editDenied(config, resource), `${name} 未拒绝 ${resource}`).toBe(true);
+      }
+      for (const resource of ['src/index.astro', 'src/styles/tokens.css', 'content/index.json']) {
+        expect(editDenied(config, resource), `${name} 误拒绝自己 app 的 ${resource}`).toBe(false);
       }
     }
   });
