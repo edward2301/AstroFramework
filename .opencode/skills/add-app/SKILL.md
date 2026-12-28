@@ -21,7 +21,7 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 - 每 app 配置：`apps/<id>/wrangler.toml`（`pages_build_output_dir = "dist"`；D1 只有一份，不设独立 staging / preview 库；本地用 `--local` 隔离，Pages 预览与生产共用同一远程绑定；运行期 Secrets 只走 Pages Secrets + `.dev.vars`，**不得有 `[vars]` 同名键**，见 `check-doc-sync` 的 Secrets 绑定卫生检查）、`apps/<id>/astro.config.mjs`（`site` 域名唯一来源；静态 import `./src/lib/seo/lastmod.ts` 与 `./src/data/industry.config.ts`）、`apps/<id>/src/data/config/load.ts`（静态 import 该 app 行业 JSON，禁止按 host/env 选）。
 - 每 app 内容：`apps/<id>/content/{data,pages,config,dict}`（schema 复用 `packages/content/schema.ts` 的 `createSchema(..., { contentRoot })`）。
 - 每 app Functions 与路由规则：`apps/<id>/functions/`、`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
-- 每 app 运营护栏：`apps/<id>/opencode.json`（整仓可读、脚手架/其它 app/自身 OpenCode 配置不可写、7 个管理员技能隐藏；edit/skill deny 清单与根插件配合）。边界规则的事实源在 `docs/开发框架设计.md` §9.4，操作见 `docs/上手指南.md` §2.2.1；新增 app 必须生成这份文件，否则运营在该目录启动 OpenCode 时只剩根插件兜底且管理员技能不会隐藏。插件的 app 清单来自 `app-registry`，无需改插件。
+- 每 app 运营护栏：`apps/<id>/opencode.json`（整仓可读、脚手架/其它 app/自身 OpenCode 配置不可写、仓库外目录访问需审批、7 个管理员技能隐藏；edit/skill deny 与 external_directory ask 清单和根插件配合）。边界规则的事实源在 `docs/开发框架设计.md` §9.4，操作见 `docs/上手指南.md` §2.2.1；新增 app 必须生成这份文件，否则运营在该目录启动 OpenCode 时只剩根插件兜底且管理员技能不会隐藏。插件的 app 清单来自 `app-registry`，无需改插件。
 - 部署约定：Root directory = `apps/<id>/`；install 在仓库根跑（唯一 lockfile 在根）。多个 Pages 项目共用同一 Git 仓库时，Build watch paths 的 include 为自身 `apps/<id>/*` + `packages/*` + 根级 `package.json` / `package-lock.json` / `.nvmrc` / `.node-version`，exclude 为另一个 app 的 `apps/<id>/*`；`*` 可跨目录匹配，不用 `**`。每仓库最多 5 个 Pages 项目。详见 `ops/deploy/cloudflare/README.md`。
 
 ## 步骤
@@ -32,7 +32,7 @@ description: "新增独立项目（app）：手工在 apps/<id>/ 建独立站（
 3. 确认 `app-registry` 中 `pagesProject` / `distDir` / `wranglerConfig` 不与既有 app 冲突。
 
 **执行：**
-1. **建起点**：复制一个现有 app 的 `apps/<id>/src/**` + `functions/**` + `apps/<id>/public/{_headers,_redirects,favicon.svg}` 到 `apps/<id>/`，作为可自由设计的起点；之后按目标业务独立演化，不要求与来源 app 一致。同时复制一个现有 app 的 `apps/<id>/opencode.json` 到新 app，把 `permissions` 里 `apps/<对方>/**` 的对方 app 名改为**除新 app 外所有已登记 app**（按 `appIds()` 逐个写 `**/apps/<其它>/**`，均为 `action: "edit"`、`effect: "deny"`）；其余 edit deny（`packages`、`.opencode`、旧协作层目录、`opencode.json`、`opencode.jsonc`、`AGENTS.md`、`.github`、`docs`、`ops`、`templates`、`.vscode`）与 7 个 `action: "skill"` deny 原样保留。根 `.opencode/plugins/guard-scaffold-write.js` 与 `packages/tooling/shared/guard-scaffold-write.mjs` 自动从 `app-registry` 取 app 清单，无需改脚本。
+1. **建起点**：复制一个现有 app 的 `apps/<id>/src/**` + `functions/**` + `apps/<id>/public/{_headers,_redirects,favicon.svg}` 到 `apps/<id>/`，作为可自由设计的起点；之后按目标业务独立演化，不要求与来源 app 一致。同时复制一个现有 app 的 `apps/<id>/opencode.json` 到新 app：把对方 app 规则改为**除新 app 外所有已登记 app**（按 `appIds()` 逐个写 `**/apps/<其它>/**` 与 `../<其它>/**`，均为 `action: "edit"`、`effect: "deny"`）；保留自身配置的 Location 相对规则（`opencode.json`、`opencode.jsonc`、`AGENTS.md`、`.opencode/**` 等）与 `**/...` 根相对/绝对兜底；保留其余 edit deny（`packages`、`.github`、`docs`、`ops`、`templates`、`.vscode`）、`external_directory: ask` 与 7 个 `action: "skill"` deny。根 `.opencode/plugins/guard-scaffold-write.js` 与 `packages/tooling/shared/guard-scaffold-write.mjs` 自动从 `app-registry` 取 app 清单，无需改脚本。
 2. **建内容**：复制最小必需 `content/**`（config / dict / pages / data/about stub），按目标业务录入——品牌（`content/config/site.json` / `organization.json`）、行业与内容（`add-industry` / `content-*`）、SEO 文案（`seo-copy`）；示例结构见顶层 `templates/`。
 3. **改身份**：`package.json` 的 name、`wrangler.toml` 的 name / database_name / database_id（全 0 占位由 `deploy-ops` 回填）、`astro.config.mjs` 的 `site` 与 `contentGuard({ app })`、`apps/<id>/src/content.config.ts` 中 `__APP_ID__` 占位注释。
 4. **登记一处**：在 `packages/core/src/app-registry.ts` 追加 `AppDef`（GitHub Actions 只有一个 `checks` job，无需调整矩阵；`appIds()` 自动包含新 app）。新 app 从起点复制的 SEO 输出、`_headers` / `_redirects`、询盘入口等单点链路文件须与其他 app 保持一致（`packages/tests/app-shared-contract.test.ts` 守卫）。
@@ -58,7 +58,7 @@ npm run validate:all
 npm run check:all
 npm run build:all               # 产出多棵互不交叉的 dist
 ```
-退出标准：wrangler `[vars]` 无 Secret 同名键（check #9）；新 app 与既有 app 均全绿、各自 `dist` 无交叉；新 app 的 `opencode.json` 已生成、edit deny 的「其它 app」清单完整、7 个 `skill` deny 与既有 app 一致（`packages/tests/app-settings-guard.test.ts` 当前写死既有 app，新增后应同步扩展该测试或人工核对）。
+退出标准：wrangler `[vars]` 无 Secret 同名键（check #9）；新 app 与既有 app 均全绿、各自 `dist` 无交叉；新 app 的 `opencode.json` 已生成、edit deny 的「其它 app」清单完整（含 `**/apps/<其它>/**` 与 `../<其它>/**`）、自身配置相对规则与 `external_directory: ask` 完整、7 个 `skill` deny 与既有 app 一致（`packages/tests/app-settings-guard.test.ts` 当前写死既有 app，新增后应同步扩展该测试或人工核对）。
 
 ## 移交
 - 换该 app 的行业 → `add-industry`
