@@ -23,7 +23,6 @@ B2B 多行业出口品牌站脚手架（当前实例：工业品 `industry`、�
 |---|---|
 | [docs/上手指南.md](docs/上手指南.md) | 命令、改哪里、内容/页面步骤、新增 App、校验、排错 |
 | [docs/开发框架设计.md](docs/开发框架设计.md) | 分层、模块、多 app、共享边界与准入、内容/i18n/SEO/配置约束 |
-| [docs/framework-upgrade.md](docs/framework-upgrade.md) | 统一版本规则、升级步骤与回滚 |
 | [CHANGELOG.md](CHANGELOG.md) | 框架版本变更记录 |
 | [ops/deploy/cloudflare/README.md](ops/deploy/cloudflare/README.md) | Pages 项目、域名、构建、部署、回滚、smoke、路由规则、上线占位 |
 | [ops/deploy/cloudflare/d1.md](ops/deploy/cloudflare/d1.md) | D1 绑定、迁移、查询、备份恢复、保留期、结构核对 |

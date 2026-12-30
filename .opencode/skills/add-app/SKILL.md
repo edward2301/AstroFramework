@@ -47,7 +47,7 @@ description: "新增独立项目（app）：用生成器在 apps/<id>/ 建独立
 - `pagesProject` / `distDir` / `wranglerConfig` 全仓唯一；新增 workspace 后 `package-lock.json` 必须同步，`npm ci --dry-run` 通过才算完成。
 - 共享契约文件（`apps/<id>/functions/api/inquiry.ts`、`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`、SEO 组件与 `lib/seo/*`）由生成器从参考 App 复制，新增后由 `packages/tests/app-shared-contract.test.ts` 自动纳入一致性检查；不要手工另写一份。
 - 不移动既有 `apps/<id>/content/**` 用户资产；跨 app 迁移另立变更并逐路径确认。
-- 机器模板不得包含真实域名、D1 ID、邮箱、Turnstile Secret 或品牌；版本升级见 `docs/framework-upgrade.md`。
+- 机器模板不得包含真实域名、D1 ID、邮箱、Turnstile Secret 或品牌。
 
 ## 验证
 ```sh

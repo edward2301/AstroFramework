@@ -1,7 +1,7 @@
 # Changelog
 
 本仓采用单仓库统一版本：根 `package.json`、所有 `apps/*` 与 `packages/*` 的 workspace 版本保持一致，
-由 `npm run check:version` 校验。版本号规则见 `docs/framework-upgrade.md`。
+由 `npm run check:version` 校验；版本号按破坏性变更 MAJOR、兼容新增 MINOR、修复 PATCH 递增。
 
 ## [0.0.1] - 2026-12-30
 
