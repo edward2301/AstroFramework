@@ -1,0 +1,33 @@
+{
+  "path": "/products/",
+  "layout": "products",
+  "nav": {
+    "main": {
+      "order": 10,
+      "label": {
+        "en": "Products",
+        "zh": "产品中心"
+      },
+      "dynamic": "categories"
+    },
+    "footer": {
+      "column": "products",
+      "order": 10,
+      "dynamic": "categories",
+      "fallbackLabel": {
+        "en": "All products",
+        "zh": "全部产品"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Beauty Product Catalog and Model Range",
+      "description": "Browse the full range of standard-model beauty products — skincare, haircare, body care, fragrance and colour — with format, volume and ingredient details."
+    },
+    "zh": {
+      "title": "产品总览 — Beauty 品类、标准型号与参数对比表",
+      "description": "按品类浏览全部在售 Beauty 型号，页面提供五行关键参数对比与采购信息，可直接进入型号页查看完整资料，无需反复询价即可完成初筛。"
+    }
+  }
+}

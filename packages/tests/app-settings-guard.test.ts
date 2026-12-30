@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { APPS } from '@astro-framework/core/app-registry';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -13,9 +14,8 @@ function read(rel: string): OpenCodeConfig {
 }
 
 const root = read('opencode.json');
-const beauty = read('apps/beauty/opencode.json');
-const industry = read('apps/industry/opencode.json');
-const apps = [beauty, industry];
+const appConfigs = new Map(APPS.map((app) => [app.id, read(`${app.dir}/opencode.json`)]));
+const configs = [...appConfigs.values()];
 const rules = (s: OpenCodeConfig) => s.permissions ?? [];
 const editRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'edit');
 const skillRules = (s: OpenCodeConfig) => rules(s).filter((r) => r.action === 'skill');
@@ -47,19 +47,21 @@ describe('OpenCode 护栏配置一致性', () => {
     expect(rules(root)).toEqual([]);
   });
 
-  it('两份 app 配置除「对方 app」路径外完全一致', () => {
+  it('所有 app 配置除「其它 app」路径外完全一致', () => {
+    const ids = APPS.map((a) => a.id).sort((a, b) => b.length - a.length);
+    const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const otherApps = new RegExp(`(\\*\\*/apps/|\\.\\./)(${ids.map(escape).join('|')})`, 'g');
     const norm = (s: OpenCodeConfig) =>
       rules(s).map((r) => ({
         ...r,
-        resource: r.resource
-          .replace(/\*\*\/apps\/(beauty|industry)/g, '**/apps/<OTHER>')
-          .replace(/\.\.\/(beauty|industry)/g, '../<OTHER>'),
+        resource: r.resource.replace(otherApps, '$1<OTHER>'),
       }));
-    expect(norm(beauty)).toEqual(norm(industry));
+    const [first, ...rest] = configs;
+    for (const current of rest) expect(norm(current)).toEqual(norm(first));
   });
 
   it('所有规则均为合法 OpenCode 权限形态', () => {
-    for (const s of apps) {
+    for (const s of configs) {
       expect(Array.isArray(s.permissions)).toBe(true);
       for (const rule of rules(s)) {
         expect(['edit', 'skill', 'external_directory']).toContain(rule.action);
@@ -75,28 +77,33 @@ describe('OpenCode 护栏配置一致性', () => {
   });
 
   it('仓库外目录访问需审批', () => {
-    for (const s of apps) {
+    for (const s of configs) {
       expect(externalRules(s)).toEqual([
         { action: 'external_directory', resource: '*', effect: 'ask' },
       ]);
     }
   });
 
-  it('beauty 挡 industry、industry 挡 beauty，且不挡自己 app', () => {
-    expect(editRules(beauty).some((r) => r.resource === '**/apps/industry/**')).toBe(true);
-    expect(editRules(beauty).some((r) => r.resource === '../industry/**')).toBe(true);
-    expect(editRules(beauty).some((r) => r.resource.includes('apps/beauty'))).toBe(false);
-    expect(editRules(beauty).some((r) => r.resource.includes('../beauty'))).toBe(false);
-    expect(editRules(industry).some((r) => r.resource === '**/apps/beauty/**')).toBe(true);
-    expect(editRules(industry).some((r) => r.resource === '../beauty/**')).toBe(true);
-    expect(editRules(industry).some((r) => r.resource.includes('apps/industry'))).toBe(false);
-    expect(editRules(industry).some((r) => r.resource.includes('../industry'))).toBe(false);
+  it('每个 app 拒绝编辑所有其它 app，且不拒绝自己 app', () => {
+    for (const app of APPS) {
+      const config = appConfigs.get(app.id)!;
+      const edit = editRules(config);
+      for (const other of APPS) {
+        if (other.id === app.id) {
+          expect(edit.some((r) => r.resource.includes(`**/apps/${app.id}`)), `${app.id} 误拒绝自己`).toBe(false);
+          expect(edit.some((r) => r.resource.includes(`../${app.id}`)), `${app.id} 误拒绝自己`).toBe(false);
+        } else {
+          expect(edit.some((r) => r.resource === `**/apps/${other.id}/**`), `${app.id} 未拒绝 ${other.id}`).toBe(true);
+          expect(edit.some((r) => r.resource === `../${other.id}/**`), `${app.id} 未拒绝 ../${other.id}`).toBe(true);
+        }
+      }
+    }
   });
 
   it('覆盖共享底座、根目录类与自身 OpenCode 配置', () => {
     const dirs = ['packages', '.opencode', '.claude', '.github', 'docs', 'ops', 'templates', '.vscode'];
     const files = ['opencode.json', 'opencode.jsonc', 'AGENTS.md'];
-    for (const s of apps) {
+    for (const s of configs) {
       for (const dir of dirs) {
         expect(editRules(s).some((r) => r.resource === `**/${dir}/**`), `缺少目录 ${dir}`).toBe(true);
       }
@@ -107,11 +114,11 @@ describe('OpenCode 护栏配置一致性', () => {
   });
 
   it('edit deny 能命中当前 Location 的相对资源路径', () => {
-    const cases = [
-      { name: 'beauty', config: beauty, otherApp: '../industry' },
-      { name: 'industry', config: industry, otherApp: '../beauty' },
-    ];
-    for (const { name, config, otherApp } of cases) {
+    for (const app of APPS) {
+      const config = appConfigs.get(app.id)!;
+      const other = APPS.find((a) => a.id !== app.id);
+      if (!other) continue;
+      const otherApp = `../${other.id}`;
       const denied = [
         'opencode.json',
         'opencode.jsonc',
@@ -125,10 +132,10 @@ describe('OpenCode 护栏配置一致性', () => {
         '../../docs/x.md',
       ];
       for (const resource of denied) {
-        expect(editDenied(config, resource), `${name} 未拒绝 ${resource}`).toBe(true);
+        expect(editDenied(config, resource), `${app.id} 未拒绝 ${resource}`).toBe(true);
       }
       for (const resource of ['src/index.astro', 'src/styles/tokens.css', 'content/index.json']) {
-        expect(editDenied(config, resource), `${name} 误拒绝自己 app 的 ${resource}`).toBe(false);
+        expect(editDenied(config, resource), `${app.id} 误拒绝自己 app 的 ${resource}`).toBe(false);
       }
     }
   });
@@ -138,7 +145,7 @@ describe('OpenCode 护栏配置一致性', () => {
     const real = new Set(readdirSync(skillsDir, { withFileTypes: true })
       .filter((e) => e.isDirectory() && existsSync(path.join(skillsDir, e.name, 'SKILL.md')))
       .map((e) => e.name));
-    for (const s of apps) {
+    for (const s of configs) {
       const names = skillRules(s).map((r) => r.resource).sort();
       expect(names).toEqual([...ADMIN_SKILLS].sort());
       for (const k of names) {
@@ -159,13 +166,14 @@ describe('OpenCode 护栏配置一致性', () => {
   it('旧 Claude Code 协作层不再存在', () => {
     expect(existsSync(path.join(REPO_ROOT, '.claude'))).toBe(false);
     expect(existsSync(path.join(REPO_ROOT, 'CLAUDE.md'))).toBe(false);
-    expect(existsSync(path.join(REPO_ROOT, 'apps/beauty/.claude'))).toBe(false);
-    expect(existsSync(path.join(REPO_ROOT, 'apps/industry/.claude'))).toBe(false);
+    for (const d of APPS.map((a) => a.dir)) {
+      expect(existsSync(path.join(REPO_ROOT, d, '.claude'))).toBe(false);
+    }
     expect(existsSync(path.join(REPO_ROOT, 'packages/tooling/hooks/guard-scaffold-write.mjs'))).toBe(false);
   });
 
   it('app 内不存在 docs/ops/templates/.vscode 目录（deny 不误拦自己 app）', () => {
-    for (const d of ['apps/beauty', 'apps/industry']) {
+    for (const d of APPS.map((a) => a.dir)) {
       for (const name of ['docs', 'ops', 'templates', '.vscode']) {
         expect(existsSync(path.join(REPO_ROOT, d, name)), `${d}/${name} 存在会使 deny 误拦自己 app`).toBe(false);
       }

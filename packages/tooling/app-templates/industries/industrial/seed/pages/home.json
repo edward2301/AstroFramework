@@ -1,0 +1,14 @@
+{
+  "path": "/",
+  "layout": "home",
+  "seo": {
+    "en": {
+      "title": "Industrial Components for OEM and Distributor Programs",
+      "description": "Standard-model pressure transmitters, flow meters and industrial components with full specifications, dimensional drawings, datasheets and replacement guidance, sourced by OEM and distributor partners worldwide."
+    },
+    "zh": {
+      "title": "工业标准件选型 — 压力变送器、流量计等品类型号目录",
+      "description": "压力变送器、流量计等品类的完整型号目录，含技术规格、安装尺寸、替代型号与可下载资料，面向 OEM 与经销商采购选型。可按品类、量程、接口与防护等级快速筛选。"
+    }
+  }
+}

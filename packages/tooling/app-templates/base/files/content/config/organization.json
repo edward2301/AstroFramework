@@ -1,0 +1,45 @@
+{
+  "name": "__APP_NAME__ Co., Ltd.",
+  "legalName": "__APP_NAME__ Co., Ltd.",
+  "logo": "/logo.png",
+  "foundingDate": "2020",
+  "certifications": [
+    "Sample certification"
+  ],
+  "qualityFacts": [
+    "Replace with your real quality statement",
+    "Replace with your inspection process",
+    "Replace with your document control policy"
+  ],
+  "description": "Replace with a short description of __APP_NAME__ and the products it supplies.",
+  "address": {
+    "street": "1 Sample Road",
+    "city": "Sample City",
+    "region": "Sample Region",
+    "postalCode": "000000",
+    "country": "CN"
+  },
+  "contactPoint": {
+    "telephone": "+00-000-0000",
+    "contactType": "sales",
+    "email": "__CONTACT_EMAIL__"
+  },
+  "sameAs": [],
+  "locales": {
+    "zh": {
+      "description": "请替换为 __APP_NAME__ 的公司简介与产品说明。",
+      "qualityFacts": [
+        "请替换为真实质量声明",
+        "请替换为真实检验流程",
+        "请替换为真实文件管理方式"
+      ],
+      "address": {
+        "street": "示例路 1 号",
+        "city": "示例市",
+        "region": "示例省",
+        "postalCode": "000000",
+        "country": "CN"
+      }
+    }
+  }
+}

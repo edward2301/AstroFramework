@@ -1,0 +1,6 @@
+{
+  "id": "industrial",
+  "name": "Industrial",
+  "version": 1,
+  "verticalConfig": "vertical.json"
+}

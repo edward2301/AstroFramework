@@ -1,0 +1,36 @@
+{
+  "path": "/resources/downloads/",
+  "layout": "section",
+  "nav": {
+    "footer": {
+      "column": "resources",
+      "order": 30,
+      "label": {
+        "en": "Downloads",
+        "zh": "资料下载"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Beauty Downloads — Product Sheets and Certificates",
+      "description": "Download product sheets, use guides and compliance certificates for every model, with version numbers and release dates for audit purposes."
+    },
+    "zh": {
+      "title": "资料下载 — 产品资料、使用指南与证书",
+      "description": "下载各型号产品资料、使用指南与合规证书，附版本号与发布日期，便于归档与审核；PDF 格式，历史版本可向来信索取。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "Downloads",
+      "intro": "Product sheets, use guides and compliance certificates for every standard model, with version numbers and controlled release dates.",
+      "current": "If you need a signed certificate or historical version, contact us with the model code."
+    },
+    "zh": {
+      "heading": "资料下载",
+      "intro": "各标准型号的产品资料、使用指南与合规证书，附版本号与发布日期。",
+      "current": "如需签署版证书或历史版本，请提供型号编码联系我们。"
+    }
+  }
+}

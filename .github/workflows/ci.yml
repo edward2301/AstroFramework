@@ -1,6 +1,6 @@
 name: CI
 
-# 单 job 工程质量门：push / PR 自动跑现有检查命令（不矩阵、不发布、不替代 Pages Git 集成部署）。
+# 并行两 job 工程质量门：checks 与 build（push / PR 自动跑；不发布、不替代 Pages Git 集成部署）。
 # 部署仍由 Cloudflare Pages 在 push main 后自动构建完成；本 workflow 是否阻断合并由仓库分支保护决定。
 on:
   push:
@@ -29,8 +29,26 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run check:all
+      - run: npm run check:app-config
+      - run: npm run check:version
+      - run: npm run validate:all
       - run: npm run test:all
       - run: npm run check:docs
       - run: npm run check:architecture
       - run: npm run lint
+      - run: npm run check:new-app
+      - run: npm run check:all
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:all

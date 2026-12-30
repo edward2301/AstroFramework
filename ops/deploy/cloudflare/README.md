@@ -28,7 +28,7 @@
 
 ### Pages 项目与 Git 集成
 
-生产发版走 **Git 集成**：本地检查通过后 push / 合并到 `main`（分支保护允许直推，仍禁止强推与删除分支），由 Cloudflare 云端 build + deploy；本地 `npm run deploy` 仅在无 Git 集成时备用。仓库根的 `.github/workflows/ci.yml` 是单 job `checks` 工程质量门（push `main` / PR 自动跑类型检查、单测、文档对账、架构守卫、lint），不负责部署；直接推 `main` 时 CI 与 Pages 构建并行，CI 结果不会阻断本次 Pages 部署，要阻断合并需在 GitHub 启用 PR 要求并把 `checks` 设为必需检查。
+生产发版走 **Git 集成**：本地检查通过后 push / 合并到 `main`（分支保护允许直推，仍禁止强推与删除分支），由 Cloudflare 云端 build + deploy；本地 `npm run deploy` 仅在无 Git 集成时备用。仓库根的 `.github/workflows/ci.yml` 是并行 `checks`（App 配置、统一版本、内容体检、单测、文档对账、架构守卫、lint、新 App 验收与类型检查）与 `build`（`build:all`）两 job 工程质量门，不负责部署；直接推 `main` 时 CI 与 Pages 构建并行，CI 结果不会阻断本次 Pages 部署，要阻断合并需在 GitHub 启用 PR 要求并把 `checks` / `build` 设为必需检查。
 
 每个 app 一个 Pages 项目：
 
@@ -53,9 +53,9 @@ Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置�
 
 **发布步骤**：
 
-1. 本地工程检查通过：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；必要时加 `npm run check:layout` / `npm run check:budget -- --strict` / `npm run test:visual`。`.github/workflows/ci.yml` 在 push `main` / PR 后自动重跑其中的类型检查、单测、文档对账、架构守卫与 lint（build / layout / budget / visual 仍按需本地执行）。
+1. 本地工程检查通过：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；必要时加 `npm run check:layout` / `npm run check:budget -- --strict` / `npm run test:visual`。`.github/workflows/ci.yml` 在 push `main` / PR 后自动重跑 `checks`（App 配置、统一版本、内容体检、单测、文档对账、架构守卫、lint、新 App 验收与类型检查）与 `build`（`build:all`）；layout / budget / visual 仍按需本地执行。
 2. 按 `docs/production-acceptance.md` 完成人工验收。
-3. push / 合并到 `main`，由 Cloudflare Pages Git 集成自动部署；核对部署 commit SHA 与预期发布 SHA 一致，并确认该 commit 的 `checks` 状态通过。
+3. push / 合并到 `main`，由 Cloudflare Pages Git 集成自动部署；核对部署 commit SHA 与预期发布 SHA 一致，并确认该 commit 的 `checks` 与 `build` 状态均通过。
 
 本地备用路径：`npm run deploy -- --app <id>`（构建后 `wrangler pages deploy`）；不替代 Git 集成。
 

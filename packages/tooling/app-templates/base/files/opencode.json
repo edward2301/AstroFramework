@@ -1,0 +1,30 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "**/packages/**", "effect": "deny" },
+    __OTHER_APP_RULES__
+    { "action": "edit", "resource": ".opencode/**", "effect": "deny" },
+    { "action": "edit", "resource": "**/.opencode/**", "effect": "deny" },
+    { "action": "edit", "resource": ".claude/**", "effect": "deny" },
+    { "action": "edit", "resource": "**/.claude/**", "effect": "deny" },
+    { "action": "edit", "resource": "opencode.json", "effect": "deny" },
+    { "action": "edit", "resource": "**/opencode.json", "effect": "deny" },
+    { "action": "edit", "resource": "opencode.jsonc", "effect": "deny" },
+    { "action": "edit", "resource": "**/opencode.jsonc", "effect": "deny" },
+    { "action": "edit", "resource": "AGENTS.md", "effect": "deny" },
+    { "action": "edit", "resource": "**/AGENTS.md", "effect": "deny" },
+    { "action": "edit", "resource": "**/.github/**", "effect": "deny" },
+    { "action": "edit", "resource": "**/docs/**", "effect": "deny" },
+    { "action": "edit", "resource": "**/ops/**", "effect": "deny" },
+    { "action": "edit", "resource": "**/templates/**", "effect": "deny" },
+    { "action": "edit", "resource": "**/.vscode/**", "effect": "deny" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "skill", "resource": "add-app", "effect": "deny" },
+    { "action": "skill", "resource": "add-industry", "effect": "deny" },
+    { "action": "skill", "resource": "add-locale", "effect": "deny" },
+    { "action": "skill", "resource": "framework-arch", "effect": "deny" },
+    { "action": "skill", "resource": "deploy-ops", "effect": "deny" },
+    { "action": "skill", "resource": "doc-sync", "effect": "deny" },
+    { "action": "skill", "resource": "validate-fix", "effect": "deny" }
+  ]
+}

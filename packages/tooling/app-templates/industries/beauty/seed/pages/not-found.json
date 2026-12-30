@@ -1,0 +1,14 @@
+{
+  "path": "/404/",
+  "layout": "notFound",
+  "seo": {
+    "en": {
+      "title": "Page not found — Browse Beauty Products",
+      "description": "The page you requested could not be found. Browse beauty products by category, or contact our sales team for help with model selection."
+    },
+    "zh": {
+      "title": "页面不存在 — 浏览 Beauty 产品品类",
+      "description": "该地址可能已变更，或型号已下线。你可以按品类浏览全部在售 Beauty 型号，或直接联系我们确认替代方案与供货情况。"
+    }
+  }
+}

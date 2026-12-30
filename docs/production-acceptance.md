@@ -4,12 +4,12 @@
 
 ## 0. 发布入口
 
-- [ ] 推送前在本地跑工程检查：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；涉及布局与结构契约时另跑 `npm run check:layout -- --app <id> 1600` / `390` 与 `npm run test:visual`。`.github/workflows/ci.yml` 会在 push `main` / PR 上自动跑上述检查（单 job `checks`），但部署仍由 Pages Git 集成触发；是否阻断合并/直推由 GitHub 分支保护配置决定。
+- [ ] 推送前在本地跑工程检查：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；涉及布局与结构契约时另跑 `npm run check:layout -- --app <id> 1600` / `390` 与 `npm run test:visual`。`.github/workflows/ci.yml` 会在 push `main` / PR 上并行运行 `checks`（App 配置、统一版本、内容体检、单测、文档对账、架构守卫、lint、新 App 验收与类型检查）与 `build`（`build:all`）；布局/视觉检查、Secrets 核验与严格构建仍需本地或手动执行。部署仍由 Pages Git 集成触发；是否阻断合并/直推由 GitHub 分支保护配置决定。
 - [ ] 需要生产 Secrets 核验时运行 `npm run check:secrets -- --app <id>`；需要严格构建时运行 `REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>` 与 `SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`。
-- [ ] 推送 / 合并后核对 Cloudflare Pages 部署的 commit SHA 与预期发布 SHA 一致，并确认该 commit 的 `checks` 状态为通过。
+- [ ] 推送 / 合并后核对 Cloudflare Pages 部署的 commit SHA 与预期发布 SHA 一致，并确认该 commit 的 `checks` 与 `build` 状态均为通过。
 - [ ] 完成下方人工验收；本地检查与 Pages 构建守卫只是工程门禁，不代表可上线。
 
-> **分支保护现状**：2026-12-25 曾移除全部 Actions 工作流与旧必需检查；2026-12-27 恢复单 job `checks` 工作流（`.github/workflows/ci.yml`）。`main` 当前仍无 required status checks、允许直接 push（推送前跑本地检查；CI 在 push 后运行，**不会阻止** Pages 自动部署）；如要让 CI 成为合并闸门，需在 GitHub 仓库 Settings → Branches 启用「Require a pull request before merging」并把 `checks` 设为必需检查。仍保留 `enforce_admins=true`、禁止强推与删除分支。
+> **分支保护现状**：2026-12-25 曾移除全部 Actions 工作流与旧必需检查；2026-12-27 恢复 `.github/workflows/ci.yml`，现为并行 `checks` 与 `build` 两 job。`main` 当前仍无 required status checks、允许直接 push（推送前跑本地检查；CI 在 push 后运行，**不会阻止** Pages 自动部署）；如要让 CI 成为合并闸门，需在 GitHub 仓库 Settings → Branches 启用「Require a pull request before merging」并把 `checks` / `build` 设为必需检查。仍保留 `enforce_admins=true`、禁止强推与删除分支。
 
 ## 1. 域名、页面与 SEO
 

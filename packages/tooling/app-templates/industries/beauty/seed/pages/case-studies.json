@@ -1,0 +1,43 @@
+{
+  "path": "/case-studies/",
+  "layout": "section",
+  "nav": {
+    "main": {
+      "order": 30,
+      "label": {
+        "en": "Case Studies",
+        "zh": "应用案例"
+      }
+    },
+    "footer": {
+      "column": "company",
+      "order": 20,
+      "label": {
+        "en": "Case Studies",
+        "zh": "应用案例"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Beauty Case Studies — Range Rollouts",
+      "description": "Deployment notes from beauty range rollouts: what the customer needed, which models were selected and how the finished range performed."
+    },
+    "zh": {
+      "title": "应用案例 — Beauty 系列上线与交付记录",
+      "description": "记录客户对 Beauty 系列的真实需求、最终型号配置与上市后的表现，为经销商与自有品牌团队提供可对照的选型依据。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "Case Studies",
+      "intro": "Deployment notes from beauty range rollouts: the customer requirement, the selected models and the result after launch.",
+      "current": "Each note lists the configuration and measured result so you can compare similar programmes."
+    },
+    "zh": {
+      "heading": "应用案例",
+      "intro": "Beauty 系列上线记录：客户需求、选定型号以及上市后的结果。",
+      "current": "每篇记录都列出配置与结果，便于对照类似项目。"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "path": "/applications/",
+  "layout": "section",
+  "nav": {
+    "main": {
+      "order": 20,
+      "label": {
+        "en": "Applications",
+        "zh": "应用方向"
+      }
+    },
+    "footer": {
+      "column": "applications",
+      "order": 10,
+      "dynamic": "applications"
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Beauty Applications — Match Formulas to Use Cases",
+      "description": "Browse beauty products by use case: daily skincare, colour-treated hair, humid climates and retail sets. Each direction lists recommended models and ingredient checks."
+    },
+    "zh": {
+      "title": "应用方向 — 按使用场景匹配 Beauty 产品",
+      "description": "按日常护肤、染色发质、湿热环境与零售套装等场景浏览 Beauty 产品，每个方向列出推荐型号与成分核对要点。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "Application Directions",
+      "intro": "Beauty products grouped by use case: skincare routines, colour-treated hair, humid climates and retail sets. Each direction lists recommended models and the checks that matter before ordering.",
+      "current": "Send us the use case and channel requirements and we will confirm a shortlist of suitable models."
+    },
+    "zh": {
+      "heading": "应用方向",
+      "intro": "按使用场景组织的 Beauty 产品方向：日常护肤、染色发质、湿热环境与零售套装。每个方向列出推荐型号与下单前需要核对的要点。",
+      "current": "把使用场景与渠道要求发给我们，我们会回复一份合适的型号短名单。"
+    }
+  }
+}

@@ -36,7 +36,7 @@
 
 - 新增 `app-registry.ts` / `app-context.mjs` / `run.mjs` 与 `add-app` skill；`check-skills.mjs` 按目录枚举 skill（不再维护手写清单）。
 - tooling（build-guard、validate-content、check-*、model-redirects、deprecations）与大部分测试需去 `apps/industry` 硬编码、改走 `getAppContext()`。
-- 根脚本经 `run.mjs` 保持默认 `industry`，并新增 `*:all`（遍历 `appIds()`）；工程检查由单 job GitHub Actions `checks`（`.github/workflows/ci.yml`，2026-12-27 恢复；push / PR 自动执行 `check:all` 仅类型检查，另有 `check:docs` / `check:architecture` / `lint` / `test:all`）与推送前本地命令共同执行。
+- 根脚本经 `run.mjs` 保持默认 `industry`，并新增 `*:all`（遍历 `appIds()`）；工程检查由 GitHub Actions `.github/workflows/ci.yml` 并行 `checks` / `build` 两 job（2026-12-27 恢复、2026-12-30 拆为两 job；push / PR 自动执行配置/版本/内容体检/单测/文档/架构/lint/新 App 验收/类型检查与 `build:all`）与推送前本地命令共同执行。
 - 部署：每 app 一份 `apps/<id>/wrangler.toml`、Root=app 目录、install 在仓库根跑（依赖与唯一 lockfile 在根）。两个 Pages 项目共用同一 Git 仓库，需用 Build watch paths 区分触发：每项目 include 自身 `apps/<id>/*` + `packages/*` + 根级 `package.json` / `package-lock.json` / `.nvmrc` / `.node-version`，exclude 另一个 app 目录；官方通配符 `*` 已跨目录匹配，不用 `**`。于是 app 内改动只发对应站，共享底座 / 根依赖改动两站都发，纯文档改动都不发。每仓库最多 5 个 Pages 项目；空推送、3000+ 文件变更或 20+ commit 会绕过路径过滤。
 - 文档 / 规则 / skill 需同步更新「唯一 Astro 应用」「一套代码 = 一个独立站」等措辞。
 

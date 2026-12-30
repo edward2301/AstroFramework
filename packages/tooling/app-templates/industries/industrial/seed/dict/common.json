@@ -1,0 +1,72 @@
+{
+  "en": {
+    "nav": {
+      "products": "Products",
+      "quote": "Request a Quote"
+    },
+    "header": {
+      "menu": "Menu",
+      "skipToContent": "Skip to content",
+      "mainNavAria": "Main navigation",
+      "mobileNavAria": "Mobile navigation",
+      "switchAria": "Switch to {target}"
+    },
+    "notFound": {
+      "h1": "This page does not exist",
+      "lead": "The address may have changed, or the model may have been retired. The product range and quote form are still one click away.",
+      "backHome": "Back to homepage",
+      "browseProducts": "Browse products",
+      "requestQuote": "Request a quote"
+    },
+    "footer": {
+      "rights": "All rights reserved.",
+      "columns": {
+        "products": "Products",
+        "applications": "Applications",
+        "resources": "Resources",
+        "company": "Company",
+        "contact": "Contact"
+      }
+    },
+    "breadcrumb": {
+      "aria": "Breadcrumb",
+      "home": "Home",
+      "products": "Products"
+    }
+  },
+  "zh": {
+    "nav": {
+      "products": "产品中心",
+      "quote": "获取报价"
+    },
+    "header": {
+      "menu": "菜单",
+      "skipToContent": "跳到正文",
+      "mainNavAria": "主导航",
+      "mobileNavAria": "移动端导航",
+      "switchAria": "切换到 {target}"
+    },
+    "notFound": {
+      "h1": "页面不存在",
+      "lead": "该地址可能已变更，或型号已下线。产品目录与询价入口仍可一键到达。",
+      "backHome": "返回首页",
+      "browseProducts": "浏览产品",
+      "requestQuote": "获取报价"
+    },
+    "footer": {
+      "rights": "保留所有权利。",
+      "columns": {
+        "products": "产品中心",
+        "applications": "应用方向",
+        "resources": "技术资源",
+        "company": "公司",
+        "contact": "联系"
+      }
+    },
+    "breadcrumb": {
+      "aria": "面包屑",
+      "home": "首页",
+      "products": "产品中心"
+    }
+  }
+}

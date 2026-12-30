@@ -1,0 +1,14 @@
+{
+  "name": "@astro-framework/__APP_ID__",
+  "version": "__VERSION__",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "npm run check && astro build",
+    "preview": "astro preview",
+    "deploy": "npm run build && wrangler pages deploy",
+    "astro": "astro"
+  }
+}

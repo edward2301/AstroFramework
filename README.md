@@ -11,7 +11,7 @@ B2B 多行业出口品牌站脚手架（当前实例：工业品 `industry`、�
 **一个 app = 一个独立站**：自带页面代码、内容树、D1、域名；共享底座只有 `packages/*`。
 
 - 每个 app（`apps/*`）= 一个 Cloudflare Pages 项目 = 一份 `wrangler.toml` = 一份内容树 = 一份 D1 = 一个域名；每 app 只有一份 D1，不设独立 staging / preview 库。页面代码（路由 / Body / 组件 / 布局 / lib / data / i18n / 样式）都在自己的 `apps/<id>/src/**`。
-- 共享底座仅 `packages/core`、`packages/tooling`、`packages/content`、`packages/inquiry` 与 `packages/tests`。新增 app 走 `add-app` 技能。
+- 共享底座仅 `packages/core`、`packages/tooling`、`packages/content`、`packages/inquiry` 与 `packages/tests`。新增 app 用 `npm run add-app` 生成（见 `docs/上手指南.md` §11 与 `.opencode/skills/add-app/SKILL.md`）。
 - 改动业务事实只进对应 app 的 `content/**`；框架契约（集合、页面 id、字段名、SEO/i18n 输出链路）才动共享底座，按 `framework-arch` 判定。
 - 一次部署只产出一个 app（一个 `INDUSTRY` + 一套语言 + 一个 origin）；app 清单与路径事实源是 `packages/core/src/app-registry.ts`。
 
@@ -21,8 +21,10 @@ B2B 多行业出口品牌站脚手架（当前实例：工业品 `industry`、�
 
 | 文档 | 看什么 |
 |---|---|
-| [docs/上手指南.md](docs/上手指南.md) | 命令、改哪里、内容/页面步骤、校验、排错 |
+| [docs/上手指南.md](docs/上手指南.md) | 命令、改哪里、内容/页面步骤、新增 App、校验、排错 |
 | [docs/开发框架设计.md](docs/开发框架设计.md) | 分层、模块、多 app、共享边界与准入、内容/i18n/SEO/配置约束 |
+| [docs/framework-upgrade.md](docs/framework-upgrade.md) | 统一版本规则、升级步骤与回滚 |
+| [CHANGELOG.md](CHANGELOG.md) | 框架版本变更记录 |
 | [ops/deploy/cloudflare/README.md](ops/deploy/cloudflare/README.md) | Pages 项目、域名、构建、部署、回滚、smoke、路由规则、上线占位 |
 | [ops/deploy/cloudflare/d1.md](ops/deploy/cloudflare/d1.md) | D1 绑定、迁移、查询、备份恢复、保留期、结构核对 |
 | [ops/deploy/cloudflare/inquiry.md](ops/deploy/cloudflare/inquiry.md) | Secrets、Turnstile、Email Sending、限流与反垃圾 |
@@ -33,11 +35,9 @@ B2B 多行业出口品牌站脚手架（当前实例：工业品 `industry`、�
 | [docs/adr/](docs/adr/) | 架构决策记录（决策理由；当前操作/约束以设计与运维文档为准） |
 | [templates/README.md](templates/README.md) | 内容模板用法 |
 
-## 部署与 Secrets
+## 部署与质量门
 
-- 产物托管在 Cloudflare Pages：缓存头、404 直访与旧链接 301 由各 app 的 `public/_headers` / `public/_redirects` 随产物发布；询盘数据存每个 app 自己的 D1，静态页面不连库。
-- 线上凭证走 Cloudflare Pages Secrets（键集合见 `packages/inquiry/runtime-config.json`，用途与轮换见 `ops/deploy/cloudflare/inquiry.md`）；生产 Secret 缺失时询盘 API fail-closed 返回 503。运行期 Secrets 不写 `wrangler.toml` 的 `[vars]` 同名键。
-- 生产发布走 **Git 集成**：推送到 `main` 后 Cloudflare 自动 build + deploy；`.github/workflows/ci.yml` 为单 job `checks`（push `main` / PR 自动跑类型检查、单测、文档对账、架构守卫、lint，不负责部署）；推送前仍按 `docs/上手指南.md` §8 在本地执行工程检查（分支保护允许直推，仍禁止强推与删除分支）；发布前按 `docs/production-acceptance.md` 完成验收。
+生产发布走 Cloudflare Pages Git 集成（push 到 `main` 自动 build + deploy）；D1、Secrets、域名、回滚与上线占位见 [ops/deploy/cloudflare/README.md](ops/deploy/cloudflare/README.md)。Push/PR 的 CI（`.github/workflows/ci.yml`）为并行 `checks` 与 `build` 两 job，不负责部署；执行项与本地校验见 [docs/上手指南.md](docs/上手指南.md) §8。AI 协作边界与护栏见 [AGENTS.md](AGENTS.md)。
 
 ## 环境与命令
 
@@ -48,12 +48,14 @@ Node 版本以 `.nvmrc` 为准（`package.json` 的 `engines` 同步约束）；
 | `npm run dev` / `npm run build` | 开发服务器 / 构建（`check` → 构建守卫 → 产物检查） |
 | `npm run check` / `npm run test` | 类型检查 / 单测 |
 | `npm run validate` / `npm run check:docs` | 内容体检 / 文档对账 + skill 自检 |
+| `npm run check:app-config` / `npm run check:version` | App 配置一致性 / 统一版本检查 |
 | `npm run check:architecture` | 架构边界守卫 |
+| `npm run add-app` / `npm run content:import` | 新增 App 生成器 / 内容批量导入 |
 | `npm run check:redirects` / `npm run check:layout` | 301 / 全站布局体检 |
 | `npm run check:secrets` | 生产 Secrets 名称核验 |
 | `npm run deploy` | 构建并上传（无 Git 集成时备用） |
 
-完整命令与多 app 用法见 `docs/上手指南.md` §2.2，质量门见 §8；构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过。域名与占位守卫见 `ops/deploy/cloudflare/README.md`。
+完整命令与多 app 用法见 [docs/上手指南.md](docs/上手指南.md) §2.2，质量门见 §8；构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过。域名与占位守卫见 `ops/deploy/cloudflare/README.md`。
 
 ## 目录
 
@@ -62,11 +64,12 @@ apps/<id>/                            app（src / content / public / functions /
 packages/core|tooling|tests|content|inquiry  跨 app 共享底座
 ops/deploy/cloudflare/                Pages 部署 / D1 / 询盘运维手册
 docs/                                 上手、设计、验收、指标、无障碍与 ADR
-.github/workflows/ci.yml              单 job 工程质量门（不部署）
+.github/workflows/ci.yml              双 job 工程质量门 checks + build（不部署）
 AGENTS.md                             AI 入口（项目记忆）
 opencode.json                         根 OpenCode 配置（instructions 加载规则）
 .opencode/                            rules/（规则）· skills/（技能）· plugins/（app 会话护栏）
-templates/                            内容录入模板
+packages/tooling/app-templates/       add-app 机器模板（行业配置 + 基础配置）
+templates/                            运营内容录入模板（非脚手架模板）
 ```
 
 ## 录入内容

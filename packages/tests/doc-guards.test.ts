@@ -25,6 +25,8 @@ describe('文档对账守卫（doc-guards）', () => {
   it('过期短语命中与历史说明豁免', () => {
     expect(findStaleDocPhrases('布局：BaseLayout（唯一骨架）').map((h) => h.line)).toEqual([1]);
     expect(findStaleDocPhrases('原 CI 矩阵已移除（历史说明）')).toEqual([]);
+    expect(findStaleDocPhrases('CI 为单 job checks').length).toBe(1);
+    expect(findStaleDocPhrases('原单 job 已移除（历史说明）')).toEqual([]);
     expect(findStaleDocPhrases('check:all（文档对账 / 架构 / Lint）').length).toBe(1);
     expect(findStaleDocPhrases('CI 配置见 `.github/workflows/ci.yml`')).toEqual([]);
     expect(findStaleDocPhrases('新增 `.github/workflows/release.yml`').length).toBe(1);

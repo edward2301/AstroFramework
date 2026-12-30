@@ -1,0 +1,45 @@
+{
+  "draft": false,
+  "responseValue": "1",
+  "responseLabel": "working day reply",
+  "sections": [
+    {
+      "t": "Documented formulations",
+      "d": "Every model carries a product sheet, ingredient list and batch inspection record. Specifications are version-controlled so procurement can audit what was quoted against what was shipped.",
+      "image": "/images/pages/about-production.webp",
+      "hrefPage": "downloads"
+    },
+    {
+      "t": "Quality and compliance",
+      "d": "Production follows documented work instructions with incoming and outgoing inspection on every batch. Compliance documents and certificates are issued per model and shared on request.",
+      "image": "/images/pages/about-documents.webp",
+      "hrefPage": "certifications"
+    },
+    {
+      "t": "Response commitments",
+      "d": "Quote requests are answered within one working day with unit price, lead time and suitable alternatives. After-sales questions are handled by the same team that managed the order.",
+      "image": "/images/pages/about-inspection.webp",
+      "hrefPage": "quote"
+    }
+  ],
+  "locales": {
+    "zh": {
+      "responseValue": "1",
+      "responseLabel": "个工作日回复",
+      "sections": [
+        {
+          "t": "可追溯的配方文件",
+          "d": "每个型号都提供产品资料、成分表与批次检验记录。规格受版本管理，采购可核对报价与交付是否一致。"
+        },
+        {
+          "t": "质量与合规",
+          "d": "生产按受控作业指导执行，每批次执行来料与出厂检验。合规文件和证书按型号出具，可按需提供。"
+        },
+        {
+          "t": "响应承诺",
+          "d": "询价在一个工作日内回复单价、供货周期与可选替代方案。售后问题由接待订单的同一团队跟进。"
+        }
+      ]
+    }
+  }
+}

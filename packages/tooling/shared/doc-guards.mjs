@@ -25,8 +25,9 @@ export function missingGuideCommands(guideOwnerText, packageScripts) {
  */
 export const STALE_DOC_PATTERNS = [
   { re: /唯一布局|唯一骨架/, msg: '布局描述已过期（现为 BaseLayout + PageShell，见 开发框架设计 §2/§3）' },
-  { re: /CI 矩阵/, msg: '现为单 job checks 工作流，不使用 CI 矩阵' },
-  { re: /\.github\/workflows\/(?!ci\.yml(?:\b|$))/, msg: '只保留单 job CI 工作流 .github/workflows/ci.yml；其他 workflow 已移除，提及历史时注明「已移除」' },
+  { re: /CI 矩阵/, msg: '现为单 workflow（ci.yml）并行 checks/build 两 job，不使用 CI 矩阵' },
+  { re: /单\s*job/, msg: '现为 .github/workflows/ci.yml 并行 checks / build 两 job，不使用单 job' },
+  { re: /\.github\/workflows\/(?!ci\.yml(?:\b|$))/, msg: '只保留 CI 工作流 .github/workflows/ci.yml（并行 checks/build 两 job）；其他 workflow 已移除，提及历史时注明「已移除」' },
   { re: /doc-sync-checks/, msg: 'workflow 解析辅助 doc-sync-checks 已删除' },
   { re: /check:all[^\n]{0,20}(文档对账|架构|Lint)/, msg: 'check:all 仅表示各 app 的 astro check；文档对账/架构/Lint 是独立命令' },
   { re: /entries\/<id>\.json/, msg: '页面条目已迁到 content/pages/*.json' },

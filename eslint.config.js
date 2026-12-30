@@ -29,6 +29,7 @@ export default [
       '**/.astro/**',
       '**/.validate-config-*/**',
       '**/test-results/**',
+      'packages/tooling/app-templates/**',
     ],
   },
   ...eslintPluginAstro.configs['flat/recommended'],

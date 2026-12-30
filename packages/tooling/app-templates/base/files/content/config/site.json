@@ -1,0 +1,9 @@
+{
+  "name": "__APP_NAME__",
+  "shortName": "__APP_NAME__",
+  "titleSuffix": "__APP_NAME__",
+  "titleSuffixSeparator": " | ",
+  "ogImage": "/og-default.webp",
+  "icp": "",
+  "noindex": true
+}

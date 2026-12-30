@@ -1,0 +1,20 @@
+# Cloudflare Pages 项目配置（__APP_ID__ app 的唯一事实源）。
+#
+# Pages Git 集成的 Root directory = `apps/__APP_ID__/`，从本目录读本文件拿 bindings 与产物目录。
+# D1 database_id 为全零占位，上线前按 ops/deploy/cloudflare/README.md 与 d1.md 创建 D1 并回填。
+name = "__PAGES_PROJECT__"
+
+# Astro 产物目录，相对本 app 根目录（Root=apps/__APP_ID__/）。
+pages_build_output_dir = "dist"
+
+compatibility_date = "2025-01-01"
+
+# Pages Functions 运行期 bindings 留档；实际构建域名以 Pages Dashboard / SITE_URL 为准。
+[vars]
+SITE_URL = "__SITE_URL__"
+
+# 询盘 Pages Function 写入的 D1。上线前替换为独立数据库的真实 database_id。
+[[d1_databases]]
+binding = "DB"
+database_name = "__APP_ID__"
+database_id = "00000000-0000-0000-0000-000000000000"

@@ -1,0 +1,43 @@
+{
+  "path": "/resources/guides/",
+  "layout": "section",
+  "nav": {
+    "main": {
+      "order": 40,
+      "label": {
+        "en": "Technical Guides",
+        "zh": "技术指南"
+      }
+    },
+    "footer": {
+      "column": "resources",
+      "order": 10,
+      "label": {
+        "en": "Technical Guides",
+        "zh": "技术指南"
+      }
+    }
+  },
+  "seo": {
+    "en": {
+      "title": "Beauty Guides — Selection and Ingredients",
+      "description": "Guides covering beauty product selection, ingredient lists, patch testing and range planning, written to support distributor and private-label decisions."
+    },
+    "zh": {
+      "title": "技术指南 — Beauty 选型、成分与护理要点",
+      "description": "面向采购与销售的 Beauty 文章，覆盖选型方法、成分表阅读、斑贴测试与系列规划，帮助在询价前形成初步判断。"
+    }
+  },
+  "content": {
+    "en": {
+      "heading": "Technical Guides",
+      "intro": "Guides on beauty product selection, ingredient lists, patch testing and range planning for distributor and private-label teams.",
+      "current": "Start with the model-code guide, then use the ingredient and patch-test notes before confirming a range."
+    },
+    "zh": {
+      "heading": "技术指南",
+      "intro": "面向经销商与自有品牌团队的 Beauty 指南，覆盖选型、成分表、斑贴测试与系列规划。",
+      "current": "先读型号编码指南，再结合成分与斑贴测试说明确认系列。"
+    }
+  }
+}

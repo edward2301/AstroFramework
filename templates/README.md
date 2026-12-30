@@ -2,6 +2,8 @@
 
 给运营填写 `apps/<id>/content/data/**` 内容用的带注释模板。每个集合一份，字段逐条注释，照着填不会漏。这里是业务数据示例的唯一 owner；各 app 的 `content/data/**` 只放自身业务数据，不放通用种子数据。
 
+> 本目录仅用于人工填写内容，**不是** `add-app` 的 App 脚手架模板。生成新 App 用的机器模板（行业配置 + 基础配置）在 `packages/tooling/app-templates/`，说明见 `packages/tooling/app-templates/README.md`。
+
 ## 怎么用
 
 1. 复制对应模板到目标位置（路径见下表）；
