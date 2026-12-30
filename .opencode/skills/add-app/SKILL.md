@@ -21,7 +21,7 @@ description: "新增独立项目（app）：用生成器在 apps/<id>/ 建独立
 - 生成器实现：`packages/tooling/add-app.mjs`；参数：`--id`（必需）、`--name`（必需）、`--template`（必需，模板目录名）、`--from`（页面代码来源 App，默认取 app-registry 的 `default: true` App）、`--domain`（默认 `https://<pages-project>.pages.dev`）、`--pages-project`（默认等于 `id`）、`--dry-run`。
 - 每 app 配置：`apps/<id>/wrangler.toml`（`pages_build_output_dir = "dist"`；D1 只有一份 `DB`，不设独立 staging / preview 库；`database_id` 生成时为全零占位，上线前回填；运行期 Secrets 只走 Pages Secrets + `.dev.vars`，**不得有 `[vars]` 同名键**）、`apps/<id>/astro.config.mjs`（`site` 域名唯一来源）、`apps/<id>/src/content.config.ts`（引用共享 Schema，内容根指向本 app 的 `content/`）。
 - 每 app 内容与资产：`apps/<id>/content/{config,dict,pages,data}`；公开资产在 `apps/<id>/public/`（生成器只放共享 `_headers` / `_redirects` / favicon，真实 logo / og 图 / 页面图片由运营补齐）。
-- 每 app 运营护栏：`apps/<id>/opencode.json` 由生成器按当前 `APPS` 自动生成，拒绝编辑所有其它 App、共享底座与自身 OpenCode 配置，保留 `external_directory: ask` 与 7 个管理员技能 `skill` deny；边界规则 owner 见 `docs/开发框架设计.md` §9.4，操作见 `docs/上手指南.md` §2.2.1。生成器同时给既有 App 追加拒绝新 App 的规则。根插件自动从注册表取 app 清单，无需改脚本。
+- 每 app 运营护栏：`apps/<id>/opencode.json` 由生成器按当前 `APPS` 自动生成，拒绝编辑所有其它 App、共享底座与自身配置，保留 `external_directory: ask` 与 7 个管理员技能 `skill` deny；边界规则 owner 见 `docs/开发框架设计.md` §9.4，操作见 `docs/上手指南.md` §2.2.1。生成器同时给既有 App 追加拒绝新 App 的规则。根插件自动从注册表取 app 清单，无需改脚本。
 - 部署约定：Root directory = `apps/<id>/`；install 在仓库根跑（唯一 lockfile 在根）。Pages 项目、Build watch paths（include 自身 `apps/<id>/*` + `packages/*` + 根配置，exclude 其它 app；`*` 可跨目录匹配，不用 `**`）、D1、Secrets 与域名绑定按 `ops/deploy/cloudflare/README.md` 执行；每仓库最多 5 个 Pages 项目。
 
 ## 步骤

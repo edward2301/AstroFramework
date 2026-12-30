@@ -64,8 +64,8 @@ packages/core|tooling|tests|content|inquiry  跨 app 共享底座
 ops/deploy/cloudflare/                Pages 部署 / D1 / 询盘运维手册
 docs/                                 上手、设计、验收、指标、无障碍与 ADR
 .github/workflows/ci.yml              双 job 工程质量门 checks + build（不部署）
-AGENTS.md                             AI 入口（项目记忆）
-opencode.json                         根 OpenCode 配置（instructions 加载规则）
+AGENTS.md                             AI 入口（边界、命令与索引）
+opencode.json                         根配置（instructions 加载规则）
 .opencode/                            rules/（规则）· skills/（技能）· plugins/（app 会话护栏）
 packages/tooling/app-templates/       add-app 机器模板（行业配置 + 基础配置）
 templates/                            运营内容录入模板（非脚手架模板）

@@ -31,7 +31,7 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 设计/取舍 | `docs/开发框架设计.md` | 为什么、约束、边界；schema/代码只放摘要并指向源码 |
 | 架构决策 | `docs/adr/` | 决策理由冻结在 ADR；当前操作与约束以设计/运维文档为准 |
 | 运维手册 | `ops/deploy/cloudflare/{README,d1,inquiry}.md` | 可复制命令、部署/烟测/占位、D1、Secrets/Turnstile/邮件/限流 |
-| Agent 入口 | `AGENTS.md` | 一段架构、命令表、规则与技能索引 |
+| Agent 入口 | `AGENTS.md` | 边界、命令表、规则与技能索引 |
 | 约束卡 | `.opencode/rules/*.md` | 只写必须遵守的约束，不写步骤 |
 | 流程卡 | `.opencode/skills/*/SKILL.md` | 触发、步骤、不变量、模板、验证、移交 |
 | 局部原因 | 源码文件头/JSDoc | 只解释本文件“为什么”，不复述跨文件流程 |
@@ -162,7 +162,7 @@ Owner：
 - docs-only：`git diff --check`；相对链接目标存在；`§` 引用可解析。
 - grep 扫描：组件数/用例数/集合数等硬编码计数、过期字数/宽度示例、“空列”描述应为零（校验器的原始报错引用除外）；SEO 数值不应出现（数值长度门槛已移除）；质量门字符串只允许指南 §8。
 - code/config：`npm run validate && npm run check && npm run test`；涉及命令/路由/部署时加 `npm run build`。
-- 新技能：在 OpenCode 会话的 skill 列表确认可见（文件位于 `.opencode/skills/`），并确认 `AGENTS.md` 技能索引已列出（`npm run check:skills` 会校验）。
+- 新技能：在会话的 skill 列表确认可见（文件位于 `.opencode/skills/`），并确认 `AGENTS.md` 技能索引已列出（`npm run check:skills` 会校验）。
 - 写后回读每个被改文档，确认表格、代码块与引用没有断裂。
 - 输出前自检：owner 对？镜像全？`§` 可解析？报告 5 行 + Docs 齐？
 
