@@ -29,7 +29,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 
 | 主题 | 唯一事实源 |
 |---|---|
-| 数据流、内容集合、i18n、校验脚本、关键修改点 | `.opencode/rules/architecture.md` |
+| 数据流、内容集合、i18n 与校验硬约束 | `.opencode/rules/architecture.md`（只读速查镜像）；「改哪里」完整速查表见 `docs/上手指南.md` §5 |
 | SEO 约束（单一出口、域名、URL 形态、sitemap、noindex） | `.opencode/rules/seo.md` |
 | AI 协作规则（最小改动、用户资产、写后必验） | `.opencode/rules/ai-collaboration.md` |
 | 视觉/版式/IA/四页配方/lane 所有权 | `site-design` skill |
@@ -65,12 +65,7 @@ description: "全站架构与脚手架总管：判定「改什么 → 去哪个 
 
 ## 受约束但不执行
 
-以下主题由本 skill（连同 `.opencode/rules/`）定契约，但**执行归下游 skill**，本 skill 不越权：
-
-- **SEO**：契约在 `.opencode/rules/seo.md`；文案由 `seo-copy` 执行。
-- **i18n**：契约在 `.opencode/rules/architecture.md`；接入由 `add-locale` 执行。
-- **导航**：结构由 `nav-footer` 执行。
-- **部署**：由 `deploy-ops` 执行。
+本 skill 定架构裁决与契约索引（见上方契约索引表），具体改动按上方「技能决策树」转交对应下游 skill 执行，本 skill 不越权代改视觉、文案、内容或部署文件。
 
 ## 知识回写与修正权
 

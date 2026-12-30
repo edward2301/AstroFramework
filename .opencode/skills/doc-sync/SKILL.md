@@ -13,40 +13,48 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 # 文档同步（doc-sync）
 
 ## 目标与边界
-- 负责每次变更后的文档归属判断、颗粒度选择、镜像同步与验证。
-- 目标用户：本仓 AI agent；适用场景：代码/内容/配置/规则/技能变更后的文档同步。
-- 一次只处理一个逻辑变更；先分类，再决定改哪一层。
-- 不写内容条目（去 `content-*`）、不写 SEO 文案（去 `seo-copy`）、不执行部署（去 `deploy-ops`）。
-- 默认只处理单次变更，不主动扩展为全仓重构；只保证本次变更涉及的事实一致。
-- 用户明确要求「全量去重 / 全仓对齐」时，按专项任务处理：先列范围、owner、镜像清单、验证计划与分批顺序，确认后执行；需求不明确时先问，不主动扩围。
-- 用户说「顺便 / 就这一次 / 大概说说」时，不扩围：拆成单次变更清单让用户选一项，超范围部分交对应技能或单独确认。
+- 负责变更后的文档归属判断、颗粒度选择、镜像收敛、关联链接维护与验证。
+- 一次只处理一个逻辑变更；先分类，再决定改哪一层。用户明确要求「全量去重 / 全仓对齐」时走下方专项流程。
+- 不写内容条目（去 `content-*`）、不写 SEO 文案（去 `seo-copy`）、不执行部署（去 `deploy-ops`）；用户随口说「顺便 / 就这一次」时不扩围，拆成单次变更清单让用户选。
 
 ## 事实源
-文档分层与颗粒度：
+文档分层与颗粒度（两类对象分开处理，业务正文**不**按文档规则指针化）：
 
 | 层 | 文件 | 颗粒度 |
 |---|---|---|
-| 索引/总览 | `README.md` | 一屏定位、命令、目录、部署入口；不写逐步操作 |
-| 上手/操作 | `docs/上手指南.md` | 步骤、改哪里、报错→修法；不写设计论证 |
-| 设计/取舍 | `docs/开发框架设计.md` | 为什么、约束、边界；schema/代码只放摘要并指向源码 |
-| 架构决策 | `docs/adr/` | 决策理由冻结在 ADR；当前操作与约束以设计/运维文档为准 |
-| 运维手册 | `ops/deploy/cloudflare/{README,d1,inquiry}.md` | 可复制命令、部署/烟测/占位、D1、Secrets/Turnstile/邮件/限流 |
-| Agent 入口 | `AGENTS.md` | 边界、命令表、规则与技能索引 |
-| 约束卡 | `.opencode/rules/*.md` | 只写必须遵守的约束，不写步骤 |
-| 流程卡 | `.opencode/skills/*/SKILL.md` | 触发、步骤、不变量、模板、验证、移交 |
+| 索引/总览 | `README.md` | 一屏定位、精选命令菜单、精简顶层目录块、部署入口、文档地图；不写逐步操作 |
+| AI 入口 | `AGENTS.md` | 每次会话必知边界、精选命令表、技能与规则索引；机制细节只给指针 |
+| 上手/操作 | `docs/上手指南.md` | 步骤、改哪里、报错→修法、质量门表；不写设计论证与机制实现长段 |
+| 设计/取舍 | `docs/开发框架设计.md` | 为什么、约束、边界与取舍；目录树 owner；schema 只放摘要表并指向源码 |
+| 运维手册 | `ops/deploy/cloudflare/{README,d1,inquiry}.md` | 可复制命令与运维事实 owner：部署/回滚/smoke/占位、D1、Secrets/Turnstile/邮件/限流 |
+| 发布验收清单 | `docs/production-acceptance.md` | 发布前可勾选验收动作与人工确认项（§0–§3）；不抄命令表/CI 清单，历史实测归 git 历史 |
+| 运营指标 | `docs/运营与指标.md` | 指标口径、日期化基线快照（owner 合法记录）、趋势、实验与内容节奏 |
+| 无障碍清单 | `docs/a11y-checklist.md` | 无障碍检查项、走查 SOP 与记录模板；自动化门禁只放指针 |
+| 架构决策 | `docs/adr/*.md` | 保留原决策日期与理由脉络；当前落地状态同步事实但只写一句结论 + 指向 owner，当前约束以设计/运维文档为准 |
+| 评估记录 | `docs/源码深度复评.md` | 保留原评估基线 commit 与评分溯源；工程事实口径同步当前并指向 owner，不抄当前命令/CI 长清单 |
+| 版本记录与规则 | `CHANGELOG.md` | 版本变更记录 + 文首统一版本与 SemVer 规则；保留 `## [版本]` 标题格式 |
+| 运营模板说明 | `templates/README.md` | 运营内容填写模板用法、标记与文件对应；声明模板是业务示例 owner |
+| 机器模板说明 | `packages/tooling/app-templates/README.md` 及 `industries/*/README.md` | 父 README 写结构、代码来源、公共维护与补齐清单并链接子 README；行业子 README 只写本模板差异并指回父级 |
+| 约束卡 | `.opencode/rules/*.md` | 只写必须遵守的约束（always-on），不写论证段落或操作步骤长表 |
+| 流程卡 | `.opencode/skills/*/SKILL.md` | frontmatter 触发、事实源指针、本流程步骤、本流程不变量（不重复成串）、模板、验证、移交 |
+| 业务 Markdown 正文 | `apps/<id>/content/data/guides/` 与 `apps/<id>/content/data/faqs/` 下 `.md`（含 `<lang>/` 子目录） | 独立成篇的业务内容，颗粒度由 schema、`guides.ts`/`faqs.ts` 回落逻辑、`content-resources` 与 `templates/` 定义；SEO 归 `seo-copy` |
 | 局部原因 | 源码文件头/JSDoc | 只解释本文件“为什么”，不复述跨文件流程 |
 
-> 术语：取舍=为什么/边界；步骤=可执行顺序；指针=文件+章节；短回声=一句安全警告或 ≤6 行菜单。
+> 术语：取舍=为什么/边界；步骤=可执行顺序；指针=文件+章节；短回声=一句安全警告或简短菜单。
+> 表内简称：`指南` = `docs/上手指南.md`，`设计` = `docs/开发框架设计.md`，`ops README` = `ops/deploy/cloudflare/README.md`，`脚本` = 行内指明的 `packages/tooling/*.mjs`。
 
 单一事实源与允许的短回声：
 
 | 事实 | 唯一 owner | 允许的短回声 |
 |---|---|---|
-| 命令/脚本 | `package.json` → `scripts` | README/AGENTS.md 6 行菜单；指南 §2.2 完整表；ops README §2 部署序列 |
-| 质量门 | 指南 §8 | 其他文档一句指针 |
+| 命令/脚本 | `package.json` → `scripts` | README/AGENTS 精选命令菜单；指南 §2.2 完整表；ops README §2 发布序列 |
+| 质量门与软告警/严格模式索引 | 指南 §8（实现细则为 `packages/tooling/*.mjs` 头部） | 其他文档一句指针，不重抄软告警长清单 |
+| CI 执行项与分支保护 | `.github/workflows/ci.yml`（执行项）+ ops README §1（分支保护/合并阻断说明） | 指南 §8 GitHub Actions 一行摘要；其他文档只写“CI 不部署、是否阻断合并看分支保护” |
+| 护栏机制/权限实现/启发式局限 | 设计 §9.4（配置事实源为各 app `opencode.json` 与 `packages/tooling/app-templates/base/files/opencode.json`） | 指南 §2.2.1 只写运营操作步骤；AGENTS 写安全边界与禁提权 |
 | Node/npm | `.nvmrc` / `.node-version` / `package.json` 的 `engines` | 只写“以 `.nvmrc` / `engines` 为准”，不写数字 |
 | 测试池 | `packages/tests/vitest.config.ts` | 指南 §8 一句指针 |
-| SEO 长度规则 | 无 owner：数值长度门槛已移除 | 指南/设计/技能只写「质量规则见 `packages/tooling/validate-content.mjs`」，不写数值区间 |
+| SEO 长度规则 | `packages/tooling/validate-content.mjs`（无数值长度门槛）；写法约束归 `.opencode/rules/seo.md` 与 `seo-copy` | 只写「质量规则见 `packages/tooling/validate-content.mjs`」，不写数值区间 |
+| 统一版本与 SemVer 规则 | `CHANGELOG.md` 文首（`npm run check:version` 校验一致性） | 一句指向 `CHANGELOG.md` 文首 |
 | 行业配置结构 | `packages/core/src/config-schema.ts`（zod 唯一 owner） | `industry-types.ts` 仅转发；设计 §5.1 一句指针 |
 | 行业配置值/激活点 | `apps/<id>/content/config/vertical.json` + `apps/<id>/src/data/config/load.ts` 的静态 import | `industry.config.ts` 为运行时出口（每 app 一个行业，无注册表）；指南 §10 一句指针 |
 | 字典值 | `apps/<id>/content/dict/domain.json` / `common.json` | `dict/*.ts` 仅为类型与合成出口 |
@@ -55,17 +63,20 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 | 栏目列表装配 | `apps/<id>/src/lib/pages/sectionSources.ts` + 行业配置 `sections` | 指南/技能一句指针 |
 | 组织/站点事实 | `apps/<id>/content/config/organization.json` / `site.json` | 适配层 `organization.ts` / `site.ts`；`site.ts` 只导出 `SITE` 与 `CATALOG_PAGE_SIZE` |
 | 内容计数 | 无 owner，来自目录/`collections` | 只写名称/“见目录”，不写数字 |
-| 对比表 | 设计 §5.1 + 脚本 §4 | 各文档一句“对应单元格渲染 `—`” |
+| 对比表 | 设计 §5.1 + `packages/tooling/validate-content.mjs` §4 | 各文档一句“对应单元格渲染 `—`” |
 | 新语言 | `.opencode/skills/add-locale/SKILL.md` | 指南 §4 索引；architecture 一句指针 |
-| 目录树 | 设计 §3 | README 5 行顶层树 |
+| 目录树 | 设计 §3 | README 精简顶层目录块 |
 | schema/必填译文 | `packages/content/schema.ts`（集合字段）+ `apps/<id>/content/config/vertical.json` 的 `schema.requiredTranslation`（必填译文）；`apps/<id>/src/content.config.ts` 为注入薄壳 | 设计 §5.1 字段表；技能模板标“结构示例” |
-| 校验规则 | `packages/tooling/*.mjs` | 指南 §8 校验关表；设计 §8.4 职责表 |
-| 部署/D1/询盘运行/占位 | `ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md` | deploy-ops 检查表；README 与技能指针 |
-| 图片规格 | 设计 §7.5 + 脚本 §6 | 指南/技能一句“四属性 + 路径规则” |
-| 设计令牌 | `tokens.css` / `global.css` | 设计 §8.2 分组；ui-component 指针 |
-| skill 分工与决策树 / 硬编码偏离 | `.opencode/skills/framework-arch/SKILL.md`（维护权） | `.opencode/rules/architecture.md` 为只读速查镜像；AGENTS.md 索引一句指针；设计 §8 脚手架原则指针 |
+| guides/faqs 正文结构与关系回落 | `apps/<id>/src/lib/content/guides.ts` 与 `faqs.ts`（回落代码）+ `packages/content/schema.ts`；步骤/模板归 `content-resources` 与 `templates/guides.md`、`templates/faqs.md` | 关系只在默认语言文件写，非默认语言留空触发回落；`image` 语言无关需双语各写同一路径 |
+| 校验规则 | `packages/tooling/*.mjs` 头部与实现 | 指南 §8 校验关表；设计 §8.4 只写取舍原因 |
+| 部署/D1/询盘运行/占位 | `ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md` | deploy-ops 只留安全红线与指针；README 一句链接 |
+| 图片资产规格 | 设计 §7.5 + `packages/tooling/validate-content.mjs` §6；渲染 CSS 模式归 `ui-component` | 技能一句“四属性 + 路径规则” |
+| 设计令牌与组件样式契约 | `apps/<id>/src/styles/tokens.css` / `global.css`（值）+ `ui-component`（实现模式） | 设计 §8.2 契约摘要；`site-design`/`layout-body` 写页面级指针 |
+| skill 分工与决策树 / 硬编码偏离 | `.opencode/skills/framework-arch/SKILL.md`（维护权） | `.opencode/rules/architecture.md` 为只读速查镜像；AGENTS 索引一句指针；设计脚手架原则处给指针 |
 | 运营填写模板 | `templates/`（各集合模板 + `vertical.json` + `README.md`，清单见 `templates/README.md`） | 指南 §6–§7 一句指针；content skill 只指向模板，不复制字段表 |
-| 运营指标口径/基线/趋势 | `docs/运营与指标.md`（四合一：指标+性能预算+实验+内容节奏） | 指南一句指针；四合一后按本文 `§` 引用，不另建副本 |
+| App 机器模板 | `packages/tooling/app-templates/`（说明见 `packages/tooling/app-templates/README.md`） | 指南 §11 与 `add-app` 一句指针，区分于 `templates/` |
+| 运营指标口径/基线/趋势 | `docs/运营与指标.md` | 指南一句指针；按本文 `§` 引用，不另建副本 |
+| 无障碍检查项与走查 SOP | `docs/a11y-checklist.md` | 指南/验收清单一句指针 |
 
 > 分工：owner 表按“事实”查唯一来源；变更矩阵按“变更类型”查应检查的文档。
 
@@ -86,34 +97,35 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 
 触发：用户说「检查对齐 / 全量去重 / 全仓对齐 / doc-sync 没生效」。默认单次变更不走本节。
 
-1. 先列范围与顺序：事实清单（命令/计数/版本/配置/多语言债）→ owner → 镜像文件 → 分批 → 验证计划，写入前确认。
-2. 跑 `npm run check:docs` 拿到漂移清单，按上面的「冲突判定」逐条定性。
-3. 只改 owner 层与镜像；每个文件写完立即回读，确认表格/代码块/引用完整。
-4. 收尾报告必须含 5 行模板与 `Docs:` 行，并附 `check:docs` 结果。
+1. 先列范围、目标层 owner、镜像清单、分批顺序与验证计划，写入前确认；区分正式文档与业务 Markdown 两条轨道。
+2. 跑 `npm run check:docs` 并按 owner 表逐条定性；非 owner 副本中的独有事实先迁入 owner，再缩成一句指针 + 链接。
+3. 只改 owner 层与镜像；同步修跨文件链接、ADR/局部 README 可达性与相互引用，避免 A 指 B、B 又指 A 且两边都无完整事实的空转循环。
+4. 每批写后立即回读并跑 `npm run check:docs`，收尾按规则 6 报告并附 `check:docs` 结果。
 5. 超范围项拆成单次变更清单交用户选，不静默扩围。
 
 ## 步骤
-1. 判断范围与信息：默认单次变更；全量去重走专项流程；信息不足时一次性问 3–5 项（变更类型 / 涉及文件 / 是否已提交 / 目标文档 / 是否全量），不挤牙膏、不假设、不把“顺手整理”当成全量授权。
+1. 判断范围与信息：默认单次变更；信息不足时一次性问清变更类型、涉及文件、是否已提交、目标文档与是否全量，不假设、不把“顺手整理”当成全量授权。
 2. 分类变更：内容、页面/路由、版式、语言、命令、校验、UI、部署、依赖、技能/规则、纯重构。
-3. 按下方矩阵找 owner；只改 owner 层对应颗粒度的内容。
-4. `rg` 搜索镜像事实（命令、质量门、计数、阈值、测试池、新语言清单），要么全部更新，要么把副本改成指向 owner 的一句话；改校验规则时，逐项核对指南 §8 与设计 §8.4 的职责表是否覆盖新增检查项。
-5. 用 `grep -n '^## \|^### '` 核对被引用的 `§` 章节确实存在，且指向正确。
-6. 验证：先跑 `npm run check:docs`；docs-only 再跑 `git diff --check` 与引用检查；code/config 跑质量门；涉及命令/路由/部署时再跑 `npm run build`。
+3. 按变更矩阵找 owner；只改 owner 层对应颗粒度的内容，非 owner 只留允许的短回声。
+4. 用 `rg` 搜索镜像事实（命令、质量门、计数、阈值、测试池、新语言清单），同步更新 owner 并把副本缩为一句指针；改校验规则时核对指南 §8 是否覆盖新增检查项（设计 §8.4 只补取舍原因）。
+5. 核对所有被引用的 `§` 章节标题真实存在（注意本仓标题格式多为 `## 8. 校验关`），并检查跨文档链接双向可达。
+6. 验证：跑 `npm run check:docs`；docs-only 加 `git diff --check` 与链接/§ 核对；code/config 跑质量门；涉及内容正文/路由/部署时按影响跑 `npm run validate:all`、`npm run test` 与 `npm run build` 或 `npm run build:all`。
 7. 在最终报告中写 `Docs:` 行；没有文档影响也要写理由。
 
 ### 变更类型 → 文档矩阵
 
 | 变更 | 必须检查的文档 | 颗粒度 |
 |---|---|---|
-| 集合/字段/必填译文 | 设计 §5.1 字段表 + `packages/content/schema.ts` / `vertical.json` 的 `requiredTranslation`；`templates/` 对应模板同步；指南 §4 一句 | 取舍 + 指针 + 模板 |
+| 集合/字段/必填译文 | `packages/content/schema.ts` / `vertical.json` 的 `requiredTranslation`（owner）+ 设计 §5.1 摘要表 + `templates/` 对应模板；指南 §4 一句 | 取舍 + 指针 + 模板 |
+| guides/faqs 正文颗粒度/关系回落 | `guides.ts`/`faqs.ts`（代码事实）+ `content-resources` 与 `templates/guides.md`、`templates/faqs.md`（步骤/模板 owner）；`doc-sync` 归属表 | 结构规范 + 指针 |
 | 静态页/条目/path/seo/nav | 指南 §5/§7、`page-entry`/`nav-footer` | 步骤 |
 | 版式/Body/详情 kind | 设计 §3/§4、`layout-body`；指南 §3/§5 指向 | 取舍 + 步骤 |
 | 新增语言 | `add-locale`；指南 §4 索引；architecture 一句 | 索引 + 指针 |
-| 命令/构建步骤/质量门 | 指南 §2.2（命令）与 §8（质量门）；README/AGENTS.md 6 行菜单；设计 §8.4 原因；ops README §2 序列 | owner + 短回声 |
-| 校验规则/脚本节号 | `packages/tooling/*.mjs`；指南 §8；设计 §8.4 职责表；`validate-fix` 报错表 | owner + 索引 |
-| UI token/组件/断点 | `tokens.css`/`global.css`；`ui-component`；设计 §8.2 分组；指南 §5 | 取舍 + 步骤 |
-| 部署/Cloudflare/D1 | 部署 README；README 部署节；各 app 的 `apps/<id>/wrangler.toml`；`_headers`/`_redirects` | 运维命令 |
-| app 注册表 / app 模型 | `@astro-framework/core/app-registry`；设计 §1.2；`add-app` skill；`appIds()` = 已登记 app 清单 | owner + 指针 |
+| 命令/构建步骤/质量门 | 指南 §2.2（命令）与 §8（质量门）；README/AGENTS 精选命令菜单；设计 §8.4 原因；ops README §2 序列 | owner + 短回声 |
+| 校验规则/脚本节号 | `packages/tooling/*.mjs`；指南 §8；设计 §8.4 原因说明；`validate-fix` 报错表 | owner + 索引 |
+| UI token/组件/断点 | `tokens.css`/`global.css`；`ui-component`；设计 §8.2 摘要；指南 §5 | 取舍 + 步骤 |
+| 部署/Cloudflare/D1 | 部署 README；README 部署节；各 app 的 `apps/<id>/wrangler.toml`；`apps/<id>/public/_headers` 与 `apps/<id>/public/_redirects` | 运维命令 |
+| app 注册表 / app 模型 | `packages/core/src/app-registry.ts`；设计 §1.2；`add-app` skill；`appIds()` = 已登记 app 清单 | owner + 指针 |
 | 依赖/Node/Vitest | `package.json`/`engines`、`packages/tests/vitest.config.ts`；文档只写文件指针 | 指针，不写值 |
 | 新技能/规则 | 新 `SKILL.md` / `.opencode/rules/*.md`、AGENTS.md 索引（skill 移交章节归 `framework-arch`） | 流程 + 索引 |
 | 架构决策/决策树/硬编码偏离 | `framework-arch` + 对应 skill 移交 | 路由 + 指针 |
@@ -124,47 +136,28 @@ description: "每次代码、内容、配置、命令、规则、技能或目录
 
 ## 不变量
 - 规则强度：**必须** = 阻断交付；**严禁** = 不得出现；**建议** = 优先但不阻断。
-- **必须**：同一事实只有一个 owner；其他文档只放指针或一句安全警告，不复制整表/数值/代码。
-- **严禁**：写死数字计数；写 SEO 数值阈值（阈值已移除，数值长度不设门槛）；复制可执行代码。
-- **必须**：代码/配置 owner 优先；文档无法确认时标 `待确认` 并列出需读源文件，不编造。
+- **必须**：同一事实只有一个 owner；其他文档只放指针或一句安全警告，不复制整表/数值/代码。代码/配置 owner 优先，文档无法确认时标 `待确认` 并列出需读源文件，不编造。
+- **严禁**：写死数字计数；写 SEO 数值门槛；在流程卡复制可执行代码；把设计取舍写进指南、把操作步骤写进约束卡或索引页。
 - **必须**：对比表不匹配说“对应单元格渲染 `—`”，不说“空列”；引用校验器原始报错时保留原文。
-- **必须**：README 不写逐步操作；指南不写设计论证；设计文档不复制完整 schema/脚本。
-- **必须**：`§` 引用能对应到真实标题；改章节号时同步所有引用。
+- **必须**：跨文件 `§` 引用必须带 Markdown 链接或完整反引号路径（如 `[上手指南](上手指南.md) §8` 或 `` `docs/上手指南.md` §8 ``），禁止裸写易误读成本文的“质量门见 §8”；同一文件内部引用写“本文 §x”或“见 §x”（本文确有该节），改章节号时同步全部入站引用。
 - **必须**：新增/修改技能或规则时，更新 `AGENTS.md` 的技能/规则索引。
-- **必须**：文档修正不得改变代码行为；涉及 `apps/<id>/public/`、`apps/<id>/content/**` 时先确认。
-- **必须**：超范围请求礼貌拒答 + 指回对应技能或单独确认；不静默代做。
-- **必须**：错误前提先给风险/反例，再按事实源判断；不迎合。
+- **必须**：文档修正不得改变代码行为；涉及 `apps/<id>/public/`、`apps/<id>/content/**` 内容资产改动时先确认路径与范围。
+- **必须**：超范围请求礼貌拒答并指回对应技能或单独确认；错误前提先给风险/反例，再按事实源判断，不迎合。
 - **建议**：收尾只给一个具体下一步；多轮只报增量，不重复已交付内容。
-- 常见失败：
-  - 只改 README，漏掉指南/设计/部署里的同一事实。
-  - 把设计取舍写进上手指南，导致两套解释。
-  - 写死组件数/用例数/集合数，或把 Node 版本复制到多处，或写 SEO 数值阈值。
-  - 引用 `§5.6` 但章节已改名。
-  - 无法归类的变更硬套已有类别，导致改错文档。
-  - 用“文档没问题”代替 `Docs:` 行。
+- 常见失败：只改 README 漏掉指南/设计/运维 owner；把独有事实删丢而不是先迁入 owner；副本改成指向空处的循环指针；引用已改名的 `§`；报告漏写 `Docs:`。
 
 ## 模板
-固定报告（领域专用部分，通用 5 行与 `Docs:` 见 `.opencode/rules/ai-collaboration.md` 规则 6）：
-```text
-变更分类：
-Owner：
-已改文档：
-已查镜像：
-验证：
-```
+最终报告固定使用 `.opencode/rules/ai-collaboration.md` 规则 6 的 5 行格式（`改动` / `检查` / `验证` / `遗留` / `Docs:`），本技能不另设第二套报告模板。
 
-**正例**：改 `packages/tests/vitest.config.ts` → 更新 `AGENTS.md` 测试行（如有）与指南 §8 指针；镜像已 grep；报告 5 行 + Docs；`Docs: updated — ...`。
-
-**反例**：只改 `README.md`，漏掉指南 §8 / AGENTS.md；错在未查 owner 与镜像；应先按矩阵列出全部检查点再落盘。
+- **正例**：改 `packages/tests/vitest.config.ts` → 更新指南 §8 测试行（如有）与镜像指针，`Docs: updated — docs/上手指南.md §8`。
+- **反例**：只改 `README.md` 漏掉指南 §8 或 AGENTS；副本没查 owner 就直接两边各改一份；只写“文档没问题”不写 `Docs:`。
 
 ## 验证
-- **必跑**：`npm run check:docs`——机械对账硬编码计数/版本、`trailingSlash` 一致性、命令表镜像、多语言债；退出码 1 即先修再交。`check-doc-sync` 已挂进 build-guard 的 `astro:build:start`，直接 `astro build` 也绕不过；`check-skills` 只在 `npm run check:docs` / `check:skills` 执行，不随构建运行。
-- docs-only：`git diff --check`；相对链接目标存在；`§` 引用可解析。
-- grep 扫描：组件数/用例数/集合数等硬编码计数、过期字数/宽度示例、“空列”描述应为零（校验器的原始报错引用除外）；SEO 数值不应出现（数值长度门槛已移除）；质量门字符串只允许指南 §8。
-- code/config：`npm run validate && npm run check && npm run test`；涉及命令/路由/部署时加 `npm run build`。
-- 新技能：在会话的 skill 列表确认可见（文件位于 `.opencode/skills/`），并确认 `AGENTS.md` 技能索引已列出（`npm run check:skills` 会校验）。
-- 写后回读每个被改文档，确认表格、代码块与引用没有断裂。
-- 输出前自检：owner 对？镜像全？`§` 可解析？报告 5 行 + Docs 齐？
+- **必跑**：`npm run check:docs`（含 `check-doc-sync.mjs` 与 `check-skills.mjs`，检查项以两脚本头部为准；退出码 1 先修再交）。`check-doc-sync` 挂在 `astro:build:start`，`check-skills` 不随构建运行，须显式跑。
+- docs-only 附加：`git diff --check`、相对链接目标存在、跨文件与本文 `§` 均可解析、无 A↔B 空转互指。
+- 内容正文/结构变更附加：`npm run validate:all`（配对、引用、图片与 SEO 检查）与 `npm run test`；涉及渲染/路由时跑 `npm run build` 或 `npm run build:all`。
+- code/config 变更附加：`npm run validate && npm run check && npm run test`，涉及命令/路由/部署时加 `npm run build`。
+- 新技能：确认 `AGENTS.md` 技能索引已含其反引号名（由 `check-skills` 校验）。
 
 ## 移交
 - 全站架构/skill 分工/硬编码偏离：`framework-arch`。

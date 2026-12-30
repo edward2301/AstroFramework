@@ -4,81 +4,61 @@ description: "发布 Cloudflare Pages、配置域名/部署、D1 运维与上线
 ---
 
 > 工作协议：通用规则见 `.opencode/rules/ai-collaboration.md`（启动时自动加载，此处不复述）；以下仅列本技能专属步骤：
-> 1. 任何外网部署、生产域名变更、远程 D1 写入前，先列出命令与影响并得到确认。
-> 2. 每次远程写入前先备份；每次部署后按清单烟测。
+> 1. 任何外网部署、生产域名变更、远程 D1 写入前，先列出命令与影响并得到用户确认。
+> 2. 每次远程写入前先备份；每次部署后按 ops 手册 smoke 清单验收。
 
 # 发布与 Cloudflare 运维
 
 ## 目标与边界
-- 负责 Cloudflare Pages 发布、预览、回滚，域名/部署配置，D1 初始化与数据读写。
-- 负责上线前占位替换检查（`organization`、`site`、logo、OG 图、ICP）。
-- 不负责修内容/构建错误（先 `validate-fix`），不负责改页面结构。
+- 负责 Cloudflare Pages 发布、回滚，域名/部署配置，D1 初始化与数据运维执行，以及上线前占位替换检查（`organization`、`site`、logo、OG、ICP）。
+- 不负责修内容/构建错误（先去 `validate-fix`），不负责改页面结构。
 
-## 事实源
-- 脚本：`package.json` 的 `build`、`deploy`、`validate`、`test`、`check-links`。
-- 域名：各 app 的 `apps/<id>/astro.config.mjs` 的 `site`（每 app 唯一来源）。
-- Pages/D1/询盘：各 app 的 `apps/<id>/wrangler.toml`、`ops/deploy/cloudflare/README.md` / `d1.md` / `inquiry.md`；app 清单见 `app-registry`。
-- 路由与缓存：`apps/<id>/public/_headers`、`apps/<id>/public/_redirects`。
-- 构建守卫：`packages/tooling/build-guard.mjs`。
-- CI：`.github/workflows/ci.yml` 在 push `main` / PR 并行运行 `checks`（App 配置、统一版本、内容体检、单测、文档对账、架构守卫、`lint`、新 App 验收与类型检查）与 `build`（`build:all`）（不跑 layout / budget / visual，不负责部署、不阻断 Pages 自动部署；除非启用 PR 要求与 required check）。推送前仍按本地质量门执行（类型检查 `npm run check:all` 或 `npm run check`，以及 `check:docs`、`check:architecture`、`lint`、`test:all`、`build`，按需 `check:layout` / `check:budget -- --strict` / `test:visual`）。合并/推送 `main` 后由 Pages Git 集成自动部署。
-- robots：`apps/<id>/src/pages/robots.txt.ts`。
-- 组织与占位：`apps/<id>/content/config/organization.json`、`apps/<id>/content/config/site.json`、`apps/<id>/public/logo.png`、`apps/<id>/public/og-default.webp`。
+## 事实源（本技能只编排流程，可复制命令与阈值归以下手册）
+- **Pages 部署、回滚、smoke、路由规则、占位清单、分支保护**：`ops/deploy/cloudflare/README.md`（§1–§5）。
+- **D1 初始化/迁移、查询、备份恢复、保留与结构核对**：`ops/deploy/cloudflare/d1.md`（§1–§7，DDL owner 为 `ops/migrations/`）。
+- **Secrets、Turnstile、Email Sending、限流**：`ops/deploy/cloudflare/inquiry.md` 与 `packages/inquiry/runtime-config.json`。
+- 配置与代码 owner：各 app `apps/<id>/wrangler.toml`、`apps/<id>/astro.config.mjs` 的 `site`、`apps/<id>/public/_headers` 与 `apps/<id>/public/_redirects`；构建守卫 `packages/tooling/build-guard.mjs`；质量门索引 `docs/上手指南.md` §8；CI 步骤 `.github/workflows/ci.yml`（人读摘要与分支保护说明见指南 §8 与 ops README §1）。
 
 ## 步骤
-1. 预检：Node 版本见 `.nvmrc`（`nvm use`）、完整 git 历史（sitemap `lastmod` 依赖）、`site` 不是占位域名（`example.com` / `localhost` / `yourdomain.com`；`CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时会直接失败；`REQUIRE_REAL_DOMAIN=1` 还会拒绝占位内容）。
-2. 质量门：按指南 §8 执行。`npm run build` 只含 check + 构建守卫，不含 Vitest，别把 test 省掉。
-3. 构建：`npm run build`；确认 `dist/` 有分语言 404、`sitemap-index.xml`、`robots.txt`。
-4. 预览：默认用本地 `npm run dev` / `npm run preview` 验收，**暂不采用 Cloudflare Pages 云端预览部署**；云端预览仅作备用且复用生产 D1（见 `ops/deploy/cloudflare/README.md` §2）。
-5. 生产：本地检查通过后推送 / 合并到 `main`（当前分支保护允许直推，仍禁止强推与删除分支），由 Pages Git 集成自动部署；发布前按 `docs/production-acceptance.md` 完成人工验收。`npm run deploy` 仅作无 Git 集成时的本地备用路径。
-6. D1：按 `ops/deploy/cloudflare/d1.md`；先 `--local` 演练，远程写入前 `d1 export` 备份，再 `--remote` 执行。每 app 只有一份 D1，不设 staging / preview 库，临时远程演练库用完即删。
-7. 烟测：按 `ops/deploy/cloudflare/README.md` §3 的 curl 清单检查 404、301、尾斜杠、正常页、分语言 404、询盘 400 与 D1 绑定。
-8. 回滚：Pages 在控制台/`wrangler pages deployment list` 回滚；D1 不会随 Pages 回滚，数据要单独恢复。
+1. **预检**：`nvm use`（Node 以 `.nvmrc` 为准）并确认 git 历史完整（逐页 `lastmod` 依赖）；核对 `site` 非占位域名、`apps/<id>/wrangler.toml` 的 `database_id` 非全零占位（占位与闸门规则见 ops README §5）。
+2. **质量门与构建**：按 `docs/上手指南.md` §8 执行本地工程检查（布局/预算/视觉按需），再跑 `npm run build -- --app <id>`；确认 `dist/` 有分语言 404 与 `robots.txt`。sitemap 产物按 `site.json` 的 `noindex` 决定（`noindex: true` 时不生成 sitemap-index.xml 属预期，见 `.opencode/rules/seo.md`）。
+3. **预览与生产**：默认本地 `npm run dev` / `npm run preview` 验收（云端预览复用生产 D1 有风险，仅按 ops README §2 备用执行）；人工验收按 `docs/production-acceptance.md`。确认后 push / 合并 `main` 走 Pages Git 集成自动部署（分支保护规则见 ops README §1）；`npm run deploy -- --app <id>` 仅无 Git 集成时备用。
+4. **D1 操作**：按 `ops/deploy/cloudflare/d1.md` 执行：先 `--local` 演练，远程写入前用 `d1 export` 备份，再 `--remote` 按迁移序列执行；一次性临时远程演练库用完即删。
+5. **Secrets / Turnstile / 邮件**：按 `ops/deploy/cloudflare/inquiry.md` §2–§4 配置并执行 §6 检查（不在本技能另写键名清单或环境变量细节）。
+6. **烟测与回滚**：部署后按 ops README §3 的 curl 清单实测并核对验收清单；需回滚时按 ops README §2 做 Pages 静态回滚、按 `d1.md` §5–§6 单独恢复数据。将本次结果记入下方执行记录模板。
 
 ## 不变量
-- 域名唯一来源是 `apps/<id>/astro.config.mjs` 的 `site`；不要在组件或内容里再写一份域名。
-- 静态页面不连 D1；动态询盘由 Pages Functions（`apps/<id>/functions/api/inquiry.ts`）经 `DB` binding 写入，运维用 Wrangler CLI 查询/迁移/备份。
-- 每 app 只有一份 D1（独立 `database_id`），不设独立 staging / preview 库；Pages 预览复用生产绑定。
-- `apps/<id>/wrangler.toml` 的 `database_id` 已回填真实 id；换库或重建后必须同步更新，全零会让 Pages Function 发布失败（`Error 8000022`）。
-- 远程 D1 写入前必须 `d1 export` 备份；`.sql` 文件不提交仓库。
-- Pages 回滚不回滚 D1；数据恢复必须单独执行。
-- `_headers`：`/_astro/*` immutable；404、sitemap、robots 用 `no-store`。`_redirects`：只写精确匹配 301，不写通配/SPA fallback。
-- `CI=true` 或 `REQUIRE_REAL_DOMAIN=1` 时占位域名必失败；这是故意的上线闸门。
-- sitemap 的逐页 `lastmod` 需要完整 git 历史；浅克隆会静默缺失。
-- 任何生产部署（含 push `main` 触发 Pages 自动部署）与远程 D1 写入都要先得到用户确认。
-- 常见失败：
-  - `[seo] apps/<id>/astro.config.mjs 未配置 site`：先配 `site`，再构建。
-  - 不存在的路径返回 200：检查 `_redirects` 是否误加通配。
-  - `/404.html` 返回 200：检查 `_redirects` 的直访 301 是否还在。
-  - 中文 404 仍是英文：检查 `<prefix>/404.html` 是否被 build-guard 复制。
-  - `apps/<id>/wrangler.toml` 的 `database_id` 仍是全零：远程 D1 命令会失败；先 `d1 create` 回填。
-  - 部署前未确认当前分支/产物：可能把未合并代码推上线。
-  - token 出现在命令历史或日志：用 Cloudflare Pages Secrets 或本地 `.dev.vars`，不写进命令行。
-  - 预览域名混入 canonical 或 sitemap：预览只用于验收，不写进内容。
-  - `_headers` / `_redirects` 不在 `dist/`：先检查构建产物再上传。
+- 域名唯一来源是 `apps/<id>/astro.config.mjs` 的 `site`；组件或内容里不另存域名副本。
+- 静态页面构建不连 D1；动态询盘经 `apps/<id>/functions/api/inquiry.ts`（Pages Functions）用 `DB` binding 写库。
+- **单 D1 边界**：每 app 只有一份生产 D1（独立 `database_id`），不设独立 staging / preview 库；Pages 预览复用生产绑定，演练只走本地 D1 或用完即删的一次性临时库。
+- 远程 D1 写入前必须 `d1 export` 备份且 `.sql` 导出文件不提交仓库；Pages 回滚不会回滚 D1，数据恢复必须单独执行。
+- 路由/缓存配置红线：不写 SPA fallback 通配 rewrite（缓存与 301 明细以 ops README §4 为准）；运行期 Secret 不写 `wrangler.toml` 同名 `[vars]`，token 不进命令行明文/日志/仓库。
+- 任何生产部署（含 push `main` 触发的 Pages 自动部署）与远程 D1 写入都必须先得到用户明确确认；未确认当前分支/产物不发布。
+- 常见失败速查：
+  - 路径返回 200 或 `/404.html` 返回 200 → 查 `_redirects` 是否误加通配或漏直访 301（见 ops README §4）；中文 404 为英文 → 查 build-guard 分语言 404 产物；
+  - 询盘报 `no such table` 或 D1 远程失败 → 先按 `d1.md` §2 迁移/回填真实 `database_id`；全零 `database_id` 发布会报 `Error 8000022`；
+  - 预览域混进 canonical/sitemap 或产物缺 `_headers`/`_redirects` → 预览不作生产域名，检查构建 `dist/` 完整再上传。
 
 ## 模板
-发布前检查清单：
-
-- [ ] 预检：Node 见 `.nvmrc`、完整 git 历史、`site` 非占位域名（`example.com` / `localhost` / `yourdomain.com`）
-- [ ] 质量门按指南 §8
-- [ ] `npm run build` 产物含分语言 404、sitemap、robots
-- [ ] 预览/生产与烟测见 `ops/deploy/cloudflare/README.md` §2–§3
-- [ ] D1 远程写入先 `d1 export`；命令见 `ops/deploy/cloudflare/d1.md`
-- [ ] Secrets / Turnstile / 邮件配置见 `ops/deploy/cloudflare/inquiry.md`
-
-**反例**：只跑 `npm run build`（不含 Vitest）就发布 → 质量门缺口；必须补 `npm run test`。
-
-
+每次运维执行后填写一份执行记录（敏感值/Token 不写入记录）：
+```text
+目标 app 与 Pages 项目：
+部署分支 / commit SHA / Pages 部署 ID（或 D1 操作窗口）：
+已确认人/确认时间：
+执行的质量门与 smoke 结果（链接或关键结论）：
+D1 备份文件名与 sha256（无 D1 变更则写「不涉及」）：
+回滚目标（上一健康 Pages 部署 ID + 对应 D1 备份）与遗留项：
+```
+**反例**：只跑 `npm run build`（其中只含类型检查与构建守卫，不含 Vitest）就直接发布 → 漏掉单测质量门，必须补跑 `npm run test` / `npm run test:all`（质量门全表见 `docs/上手指南.md` §8）。
 
 ## 验证
-- 构建成功，`dist/` 含分语言 404、sitemap-index、robots。
-- 本地 `npm run dev` / `npm run preview` 预览正常（本仓暂不采用云端预览部署）；生产 curl 清单全部符合预期。
-- D1 查询返回预期；备份文件存在且未提交。
-- 回滚路径已记录（Pages 部署列表 + D1 备份文件）。
-- 写后回读 `apps/<id>/wrangler.toml`、`_headers`、`_redirects`，确认没有被误改。
+- 上述质量门与 `npm run build` 通过，产物含分语言 404 与 `robots.txt`（sitemap 在 `noindex: true` 时不产出，按 `.opencode/rules/seo.md` 判断）。
+- 线上 smoke 按 `ops/deploy/cloudflare/README.md` §3 全部通过；涉及询盘配置时 `ops/deploy/cloudflare/inquiry.md` §6 与 E2E 验收通过。
+- D1 查询结果符合预期，备份文件存在且未进入 git 跟踪；回滚路径与备份位置已写入执行记录。
+- 写后回读改动过的 `apps/<id>/wrangler.toml`、`_headers`、`_redirects`，确认没有误改；执行记录包含回滚目标与遗留项。
 
 ## 移交
 - 构建/内容错误：`validate-fix`。
 - 新增语言：`add-locale`。
 - 页面/导航问题：`page-entry` / `nav-footer`。
-- 上线占位替换：本技能内完成（organization、site、logo、OG、ICP）。
+- 上线占位替换：本技能按 `ops/deploy/cloudflare/README.md` §5 执行并回填核对。

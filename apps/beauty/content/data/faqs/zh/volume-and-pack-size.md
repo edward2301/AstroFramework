@@ -1,10 +1,14 @@
 ---
-cluster: params
+draft: false
 question: "产品资料中的规格代表什么？"
-seoTitle: "产品资料中的规格代表什么？： Beauty 采购说明"
-seoDescription: "产品资料中的规格代表什么？：面向 Beauty 采购与经销团队的简要说明，按形态、规格、适用对象、妆效与核心成分逐项核对。"
+cluster: params
+relatedModels: []
+relatedFaqs: []
+image: "/images/faqs/volume-and-pack-size.webp"
+seoTitle: "产品资料中的规格代表什么？"
+seoDescription: "产品资料里的规格代表每瓶净含量而非使用次数：对比 30 ml 的 A1 与 200 ml 的 B1，说明比价与装箱核对方法。"
 ---
 
 产品资料中的规格是每零售单位的包装数量，决定价格带与陈列计划，不等于可使用次数。
 
-完整对比请打开相关型号页，按形态、规格、适用对象、妆效与核心成分的顺序核对。
+把 30 ml 的 A1 与 200 ml 的 B1 放在一起看就很清楚：毫升数代表每瓶净含量，不等于可用次数——精华与洗发水的单次用量逻辑完全不同。横向比价格时统一按每毫升单价核算，并另外向供应商确认外箱装箱数量。

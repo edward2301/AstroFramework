@@ -13,53 +13,45 @@ description: "新增、修改或删除静态页与两段式栏目条目（path�
 - 不新增版式（去 `layout-body`），不调整已有导航顺序（去 `nav-footer`）。
 
 ## 事实源
-- 契约：`apps/<id>/src/data/pages/schema.ts` 的 zod `pageSchema`（`PageDef` 唯一 owner），`contract.ts` 仅转发 `PageDef` 类型并提供 `crumbLabel()`。
-- 汇总：`apps/<id>/src/data/pages/index.ts`（显式静态 import JSON + `safeParse` + `PAGES`）。
-- 装配：`apps/<id>/src/lib/pages/static.ts` 的 `switch (def.layout)`；栏目列表走 `apps/<id>/src/lib/pages/sectionSources.ts` + 行业配置 `sections`。
+- 契约：`apps/<id>/src/data/pages/schema.ts` 的 zod `pageSchema`（`PageDef` 唯一 owner），`contract.ts` 仅转发类型并提供 `crumbLabel()`。
+- 汇总：`apps/<id>/src/data/pages/index.ts`（静态 import JSON + `safeParse` + `PAGES`）。
+- 装配：`apps/<id>/src/lib/pages/static.ts` 的 `switch (def.layout)`；列表走 `apps/<id>/src/lib/pages/sectionSources.ts` + 行业配置 `sections`。
 - 路由常量：`apps/<id>/src/data/routes.ts`。
 - 校验：`packages/tooling/validate-content.mjs` 第 1 节（路径/SEO/导航 order）。
-- 参照样本：`apps/<id>/content/pages/applications.json`、`resources-guides.json`。
+- 参照样本：`apps/<id>/content/pages/applications.json`、`apps/<id>/content/pages/resources-guides.json`。
 
 ## 步骤
-1. 选 layout：`home`、`products`、`quote`、`section`、`notFound`。栏目页（含关于页）用 `section` 并写 `content.heading/intro/current`；原 about 版式已移除。
-2. 新建 `apps/<id>/content/pages/<name>.json`（纯数据，无 import、无包装函数）；形状由 `pageSchema` 的 `safeParse` 在加载期校验。
-3. `path` 必须小写、以 `/` 开头结尾；去尾斜杠后不得与现有条目重复。
-4. `seo` 必须写全 `LOCALES` 每种语言的 `title` 与 `description`；按 `seo-copy` 的规则自检。
-5. 需要进导航才写 `nav`（`main` 主导航、`footer` 页脚某栏，`order` 写占位值）；导航顺序调整与 order 冲突消解交 `nav-footer`。
-6. 在 `apps/<id>/src/data/pages/index.ts` 加一行 `import xRaw from '../../../content/pages/<name>.json' with { type: 'json' }` 与 `PAGES` 中一项 `x: load(xRaw, 'x')`。
-7. 若栏目要列某个集合，在行业配置 `apps/<id>/content/config/vertical.json` 的 `sections` 按 `path` 登记一段（collection / fields / href / metrics）；未登记会在构建期报错。`static.ts` 不改。
-8. 仅当其他代码需要链接到新页面时，才在 `apps/<id>/src/data/routes.ts` 的 `ROUTES` 加 key（`ROUTES` key 归本技能；`detailPath` 归 site-design 决策、layout-body 接线，不要在此改 `detailPath`）。
-9. 跑 `npm run validate` 与 `npm run check`；开发态看各语言 URL、导航、页脚与面包屑。
+1. 选 layout：`home`、`products`、`quote`、`section`、`notFound`。栏目页（含关于页）用 `section` 并按 schema 写 `content` 的 heading/intro/current（原 about 独立版式已合并）。
+2. 新建 `apps/<id>/content/pages/<name>.json`（纯 JSON 数据），形状由 `pageSchema` 的 `safeParse` 在加载期校验；路径格式与唯一性按不变量执行。
+3. `seo` 写全 `LOCALES` 各语言 `title` / `description`，文案按 `seo-copy` 撰写。
+4. 需要进导航才写 `nav`（`order` 分配与冲突消解按 `nav-footer` 规则）。
+5. 在 `apps/<id>/src/data/pages/index.ts` 加 `import ... with { type: 'json' }` 与 `PAGES` 一项 `load(xRaw, '<name>')`（import 相对层级参照同文件现有条目）。
+6. 若栏目要列某个集合，在行业配置 `apps/<id>/content/config/vertical.json` 的 `sections` 按 `path` 登记映射（collection / fields / href / metrics）；未登记会在构建期报错，`static.ts` 不改。
+7. 仅当其他代码需要链接到新页面时，才在 `apps/<id>/src/data/routes.ts` 的 `ROUTES` 加 key（`ROUTES` key 归本技能；`detailPath` 形态决策归 `site-design`、接线归 `layout-body`）。
+8. 跑 `npm run validate` 与 `npm run check`；开发态看各语言 URL、导航、页脚与面包屑。
 
 ## 不变量
-- `path` 必须匹配 `^/$|^/[a-z0-9-]+(/[a-z0-9-]+)*/$`，去尾斜杠后唯一。
-- `seo` 不缺语言；`pageSeo()` 运行时缺语言会抛错。
-- `main` order 全局唯一；`footer` order 在各自 column 内唯一。
-- `draft: true` 不建路由、不进导航，但**仍参与 path/SEO/order 校验**。
-- `notFound` 条目必须保持发布；默认语言 404 由 `pages/404.astro` 单独产出。
+- `path` 匹配 `^/$|^/[a-z0-9-]+(/[a-z0-9-]+)*/$`（去尾斜杠后唯一）。
+- `seo` 不缺语言（`pageSeo()` 缺语言抛错）；`main` order 全局唯一、`footer` order 栏内唯一（细则见 `nav-footer`）。
+- `draft: true` 不建路由、不进导航，但**仍参与 path/SEO/order 校验**；`notFound` 条目必须保持发布（默认语言 404 由 `pages/404.astro` 产出）。
 - 一个页面一个文件；`contract.ts` 不放页面文案。
-- 改已有 `path` 是破坏性变更：先规划旧路径 301（`_redirects`）与站内链接更新，再改。
-- 删除页面前先查导航/页脚与站内链接引用；不要留下断链。
+- 改已有 `path` 是破坏性变更：先规划旧路径 301（`apps/<id>/public/_redirects`）与站内链接更新再改；删除页面前先查导航/页脚与站内链接引用，不留断链。
 - 常见失败：
-  - `路径 ... 格式不合法：须以 / 开头与结尾，段内只允许小写字母、数字与连字符`
-  - `路径 ... 与 ... 重复（去除尾斜杠后相同）`
-  - `主导航 order 30 与 ... 重复，顺序将取决于声明顺序`
+  - `路径 ... 格式不合法` / `路径 ... 与 ... 重复（去除尾斜杠后相同）`
+  - `主导航 order ... 与 ... 重复`
 
-## 模板（`apps/<id>/content/pages/<name>.json`）
-条目形状以 `apps/<id>/src/data/pages/schema.ts` 的 `pageSchema` 与同目录现有条目（如 `apps/<id>/content/pages/applications.json`）为准：`path`、`layout`、`seo`（全语言 `title`/`description`）、需要时的 `nav` 与 `content`。SEO 文案按 `seo-copy` 撰写，`order` 与现有导航避让。
-
+## 模板
+条目形状以 `apps/<id>/src/data/pages/schema.ts` 的 `pageSchema` 与样本 `apps/<id>/content/pages/applications.json` 为准；字段按 schema 填全，`seo` 各语言齐全，`nav` 与 `vertical.json` 的 `sections` 按需配。
 
 ## 验证
-- `npm run validate`：路径、SEO、导航 order 无错误。
-- `npm run check`：`PageDef` 联合与 props 类型通过。
-- `npm run test`：`packages/tests/nav.test.ts` 通过；新增导航项时同步预期。
-- 开发态检查 `/new-section/` 与 `/zh/new-section/`、Header/Footer 落点、面包屑。
-- 若接了集合列表，确认列表非空或空状态正常。
-- 写后回读 entry，确认 seo/content 各语言都完整。
+- `npm run validate`：路径、SEO、导航 order 无错误；`npm run check` 通过。
+- `npm run test`：`packages/tests/nav.test.ts` 通过（新增导航项时同步预期）。
+- 开发态检查新路径及 `/zh` 对应页、Header/Footer 落点、面包屑；若接了集合列表，确认列表数据或空状态正常。
+- 写后回读条目 JSON 与 `index.ts` 登记项，确认一一对应、各语言完整。
 
 ## 移交
 - 新版式或 Body：`layout-body`。
 - 导航顺序/页脚列：`nav-footer`。
 - 独立 SEO 文案：`seo-copy`。
 - 校验/构建报错：`validate-fix`。
-- 旧路径 301：`_redirects` 与 `model-redirects.mjs`（build-guard 构建期生成，脚本问题去 `validate-fix`）。
+- 旧路径 301：`_redirects` 与 `packages/tooling/model-redirects.mjs`（脚本问题去 `validate-fix`）。

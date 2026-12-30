@@ -1,5 +1,7 @@
 # 无障碍检查清单
 
+> 本文是无障碍检查项、走查 SOP 与记录格式的 owner；自动化门禁命令与执行时机以 `docs/上手指南.md` §8 为准，本地询盘联调环境见 [inquiry.md](../ops/deploy/cloudflare/inquiry.md)。上线前勾选入口见 [production-acceptance.md](production-acceptance.md) §3。
+
 询盘表单已具备可见标签、必填标记、`aria-invalid` / `aria-describedby` 字段级错误关联、`role="alert"` / `role="status"` 状态播报、键盘操作与错误字段自动聚焦。本清单用于全站复核与后续回归。
 
 ## 通用清单
@@ -29,13 +31,13 @@
 
 ## 自动化与人工边界
 
-自动化基线以 `package.json` 与测试代码为准，不在此固化数量：
+自动化基线以 `package.json` 与测试代码为准，不在此固化数量（命令与执行时机见 `docs/上手指南.md` §8）：
 
-- `npm run test:visual`：Playwright 检查页面可达、唯一 h1 / main、skip link、`html[lang]`、图片 alt、表单标签、tabindex、无横向溢出，以及 tabs 键盘、表格 region、提交中 `aria-busy` 等契约（`APP=<id>` 指定 app，默认 industry）。
-- `npm run check:layout -- --app <id> <viewport>`：对目标 app 手动运行 1600 / 390 两档视口布局体检。
+- `npm run test:visual`：Playwright 结构/无障碍契约（可达性、h1/main、skip link、`html[lang]`、alt、表单标签、tabindex、横向溢出、tabs 键盘、表格 region、`aria-busy` 等；`APP=<id>` 指定 app）。
+- `npm run check:layout -- --app <id> <viewport>`：布局体检（视口档位与用法见 `docs/上手指南.md` §2.2 与 §8）。
 - 像素级截图回归暂不引入，待视觉定稿后再评估。
 
-键盘 / 读屏 / 对比度逐页走查不可由自动化替代。前置：先 `npm run build -- --app <id>` 再 `npm run preview -- --app <id>`；`preview` 不执行 Pages Functions，成功态提交需在生产或临时 Pages 预览验证（预览复用生产 D1，注意不要写入测试数据），或用 `npx wrangler pages dev` + 本地 `.dev.vars`（需按 [inquiry.md](../ops/deploy/cloudflare/inquiry.md) 配置并设 `ENVIRONMENT=development` + `TURNSTILE_DEV_BYPASS=1`）。
+键盘 / 读屏 / 对比度逐页走查不可由自动化替代。`npm run preview` 不执行 Pages Functions；成功态提交验证走生产环境，或用 `npx wrangler pages dev` + 本地 `.dev.vars`（按 [inquiry.md](../ops/deploy/cloudflare/inquiry.md) §3 配置本地 `TURNSTILE_DEV_BYPASS`）。云端预览会写生产 D1，不要用云端预览做表单测试（边界见 [d1.md](../ops/deploy/cloudflare/d1.md) §1）。
 
 ## 重点页面走查 SOP
 

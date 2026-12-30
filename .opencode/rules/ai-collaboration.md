@@ -30,4 +30,4 @@
    Docs: updated/no change — <文件/章节 或 理由>
    ```
 
-7. **部署事实（用户明确要求记住）**：本仓生产环境由 **Cloudflare Pages Git 集成自动部署**——push 到 `main` 后 Cloudflare 云端自动 build + deploy（每个 app 一个 Pages 项目）。仓库另有并行两 job GitHub Actions 工作流（`.github/workflows/ci.yml`：`checks` 跑 App 配置、统一版本、内容体检、单测、文档对账、架构守卫、`lint`、新 App 验收与类型检查，`build` 跑 `build:all`），push `main` / PR 自动执行，但不负责部署、也不阻断 Pages 自动部署；推送前仍按本地命令执行检查。部署由 Cloudflare 在合并/推送 `main` 后自动完成，会以 `Cloudflare Pages: <app>` check run 形式出现在该 commit 上。因此**任何 push 之后都不得在报告里写「未部署」**；应据实说明 push 已触发自动部署（如需确认状态可查该 commit 的 Cloudflare Pages check run）。真实部署细节见 `ops/deploy/cloudflare/README.md`（owner）。
+7. **部署事实（用户明确要求记住）**：本仓生产环境由 **Cloudflare Pages Git 集成自动部署**——push 到 `main` 后 Cloudflare 云端自动 build + deploy（每个 app 一个 Pages 项目）。仓库另有并行两 job GitHub Actions 工作流（`.github/workflows/ci.yml`，两 job 明细见 `docs/上手指南.md` §8），push `main` / PR 自动执行，但不负责部署、也不阻断 Pages 自动部署；推送前仍按本地命令执行检查。部署由 Cloudflare 在合并/推送 `main` 后自动完成，会以 `Cloudflare Pages: <app>` check run 形式出现在该 commit 上。因此**任何 push 之后都不得在报告里写「未部署」**；应据实说明 push 已触发自动部署（如需确认状态可查该 commit 的 Cloudflare Pages check run）。真实部署细节见 `ops/deploy/cloudflare/README.md`（owner）。

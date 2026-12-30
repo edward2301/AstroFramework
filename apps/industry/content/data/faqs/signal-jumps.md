@@ -1,13 +1,12 @@
 ---
+draft: false
 question: "The output jumps at random. Where do I start?"
 cluster: troubleshoot
 relatedModels: ["a3"]
-relatedFaqs: []
+relatedFaqs: ["output-matching", "zero-drift"]
+image: "/images/faqs/signal-jumps.webp"
 seoTitle: "The output jumps at random. Where do I start?"
 seoDescription: "The output jumps at random. Where do I start? Grounding, cable routing and supply ripple cover most cases — in that order, before replacing the unit."
-draft: false
-image: "/images/faqs/signal-jumps.webp"
-
 ---
 
 Start with grounding and cable routing, not with the sensor.

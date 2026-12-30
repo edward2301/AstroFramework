@@ -1,13 +1,12 @@
 ---
+draft: false
 question: "How tight should the process connection be?"
 cluster: install
 relatedModels: ["b1"]
-relatedFaqs: []
+relatedFaqs: ["zero-drift", "ip-rating"]
+image: "/images/faqs/mounting-torque.webp"
 seoTitle: "How tight should a G1/4 process connection be?"
 seoDescription: "How tight should the process connection be? Torque depends on thread size and seal type. Over-torque distorts the diaphragm and shifts the zero."
-draft: false
-image: "/images/faqs/mounting-torque.webp"
-
 ---
 
 Follow the torque in the manual for the thread size, then check the zero after installation.

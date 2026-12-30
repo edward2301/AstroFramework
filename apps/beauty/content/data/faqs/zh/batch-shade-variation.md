@@ -1,10 +1,14 @@
 ---
-cluster: troubleshoot
+draft: false
 question: "为什么不同批次的色号略有差异？"
-seoTitle: "为什么不同批次的色号略有差异？： Beauty 采购说明"
-seoDescription: "为什么不同批次的色号略有差异？：面向 Beauty 采购与经销团队的简要说明，按形态、规格、适用对象、妆效与核心成分逐项核对。"
+cluster: troubleshoot
+relatedModels: []
+relatedFaqs: []
+image: "/images/faqs/batch-shade-variation.webp"
+seoTitle: "为什么不同批次的色号略有差异？"
+seoDescription: "为什么天然来源成分会带来轻微批次色差：对照批号、确认样与约定色差公差再判定批次，而不是凭印象拒收。"
 ---
 
 天然成分可能因收获批次不同而略有差异。判定前请对照批次记录与文件规定的色号公差。
 
-完整对比请打开相关型号页，按形态、规格、适用对象、妆效与核心成分的顺序核对。
+对花香调（如 D1）或摩洛哥坚果油（如 B1）等来源型成分，在一张表里同时登记批号、确认样编号与约定色差公差，让每一批都对同一基准判定。如果规格书里还没写明公差，应在大货生产前书面确认，而不是到货之后再补标准。

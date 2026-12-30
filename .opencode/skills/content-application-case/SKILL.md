@@ -13,47 +13,37 @@ description: "新增、修改或删除应用方向与客户案例（condition、
 - 不修改型号参数（去 `content-model`），不新增指南/FAQ/下载（去 `content-resources`）。
 
 ## 事实源
-- Schema：`packages/content/schema.ts` 的 `applications` 与 `cases`（经 `apps/<id>/src/content.config.ts` 注入 reference / `contentRoot`）。
+- Schema 与字段全集：`packages/content/schema.ts` 的 `applications` / `cases`；模板 owner 为 `templates/applications.jsonc` 与 `templates/cases.jsonc`。
 - 路由：`apps/<id>/src/data/routes.ts` 的 `detailPath.application` / `detailPath.caseStudy`。
-- 校验：`packages/tooling/validate-content.mjs` 第 1 节（SEO / 必填译文）与第 3 节（引用）。
-- 反向引用：`apps/<id>/src/lib/content/relations.ts` 的 `getModelBacklinks()`。
-- 渲染消费：`apps/<id>/src/components/pages/ApplicationDetailBody.astro`、`CaseDetailBody.astro`。
+- 数量与配置约束：`packages/content/schema.ts` 与 `apps/<id>/content/config/vertical.json`（如 `schema.application.recommended`）。
+- 校验：`packages/tooling/validate-content.mjs` 第 1 节（SEO / 必填译文）与第 3 节（引用）；告警分级见 `docs/上手指南.md` §8。
+- 反向引用：`apps/<id>/src/lib/content/relations.ts` 的 `getModelBacklinks()`；渲染在 `ApplicationDetailBody.astro` / `CaseDetailBody.astro`（位于 `apps/<id>/src/components/pages/`）。
 
 ## 步骤
-1. 应用方向：新建 `apps/<id>/content/data/applications/<id>.json`，写 `name`、`condition`、`criteria`、`recommended`、`cautions`、`seoTitle`、`seoDescription`；数组数量下限/上限按 `packages/content/schema.ts` 与 `apps/<id>/content/config/vertical.json` 执行。
-2. 客户案例：新建 `apps/<id>/content/data/cases/<id>.json`，写 `title`、`background`、`requirements`、`selection`、`config`、`results`、`date`、`seoTitle`、`seoDescription`；数组数量约束同上。
-3. `recommended` 与 `config` 只写已发布型号 id（文件名，如 `a1`），不写型号 `code`（如 `A1`）。
-4. 补 `locales.zh` 必填：
-   - 应用：`name`、`condition`、`criteria`、`seoTitle`、`seoDescription`。
-   - 案例：`title`、`background`、`requirements`、`selection`、`seoTitle`、`seoDescription`。
-   - `cautions`、`results` 可选；可选字段缺失时回落源语言。
-5. SEO 字段按 `seo-copy` 的检查表自检：标题只写本体、信息完整独特（无数值长度门槛）、全站标题不重复。
-6. 跑 `npm run validate`；开发态查看各语言的详情页与列表卡片，确认型号链接可点。
+1. 应用方向：按 `templates/applications.jsonc` 在 `apps/<id>/content/data/applications/` 建 `<id>.json`（数组区间按 schema 与 `vertical.json`）。
+2. 客户案例：按 `templates/cases.jsonc` 在 `apps/<id>/content/data/cases/` 建 `<id>.json`；`date` 写可被 `z.coerce.date()` 解析的 ISO 日期字符串。
+3. `recommended` 与 `config` 只写已发布型号 **id**（文件名，如 `a1`），不写型号 `code`。
+4. 补 `locales.zh` 必填字段：清单以 `apps/<id>/content/config/vertical.json` 的 `schema.requiredTranslation` 和 schema 为准；`cautions`、`results` 等可选字段缺省回落源语言。
+5. `seoTitle` / `seoDescription` 按 `seo-copy` 检查表撰写。
+6. 跑 `npm run validate`；开发态查看各语言详情页与列表卡片，确认型号链接可点。
 
 ## 不变量
-- 字段名（`condition` / `criteria` / `cautions` / `recommended` / `config` …）是架构，固定不动；换行业只换取值与显示标签（标签在 `apps/<id>/content/dict/domain.json`）。推荐型号数量区间由行业配置 `schema.application.recommended` 决定。
-- `recommended` / `config` / `criteria` / `requirements` 的数量约束由 `packages/content/schema.ts` 与 `vertical.json` 决定，本技能不写死数字。
-- 所有引用应指向已发布条目；引用草稿或失效 id 默认软告警，`REQUIRE_REAL_CONTENT=1` 升级为错误。
-- 条目 id = 文件名；引用写 id，不写 code。
-- 案例 `date` 可被 `z.coerce.date()` 解析；JSON 用 ISO 日期字符串。
-- 应用按名称排序、案例按日期倒序；不需要手写排序字段。
-- `draft: true` 不生成路由、不进列表、不能被引用。
-- 删除/改 draft 前先查引用方（型号上没有反向字段，关系只由本集合单向声明）：
-  - 应用：`guides.relatedApplications` 引用该应用；本应用自身的 `recommended` 引用型号。
-  - 案例：本案例自身的 `config` 引用型号；型号页的相关案例由 `apps/<id>/src/lib/content/relations.ts` 的 `getModelBacklinks()` 反查，不需要在型号上维护字段。
+- 字段名（`condition` / `criteria` / `cautions` / `recommended` / `config` …）是架构，固定不动；换行业只换取值与显示标签（标签在 `apps/<id>/content/dict/domain.json`）。数组数量约束以 schema 与行业配置为准，不写死数字。
+- 引用规则：只写已发布条目 id、条目 id = 文件名；失效/草稿引用的告警与 `REQUIRE_REAL_CONTENT=1` 升级规则见 `packages/tooling/validate-content.mjs` §3 和 `docs/上手指南.md` §8。
+- 应用按名称排序、案例按日期倒序，不需要手写排序字段；`draft: true` 不生成路由、不进列表、不能被引用。
+- 删除/改 draft 前先查引用方（关系只在本集合与指南侧声明，型号上不存反向字段）：
+  - 应用：`guides.relatedApplications` 是否引用该应用；本应用的 `recommended` 是否指向待删型号。
+  - 案例：本案例的 `config` 指向的型号；型号页相关案例由 `getModelBacklinks()` 反查，不在型号上维护字段。
 - 常见失败：
-  - `recommended 引用 ... 不存在`
-  - `config 引用 ... 不存在`
+  - `recommended 引用 ... 不存在` / `config 引用 ... 不存在`
   - `缺少中文译文：...` / `中文译文缺少字段 ...`
 
 ## 模板
-完整结构模板的唯一 owner 在 `templates/applications.jsonc` 与 `templates/cases.jsonc`（含字段注释与标记）；按 `templates/README.md` 复制填入当前 app，不要照抄示例 id 或 SEO 占位文本。
-
+唯一模板 owner 是 `templates/applications.jsonc` 与 `templates/cases.jsonc`（含字段注释与标记），按 `templates/README.md` 复制到当前 app，不照抄示例 id 或 SEO 占位文本。
 
 ## 验证
-- `npm run validate`：引用与译文无错误；recommended/config 引用完整性由 validate-content 统一校验。
-- 开发态查看 `/applications/<id>/`、`/case-studies/<id>/` 及各语言前缀页面。
-- 列表页卡片、详情页相关型号链接均可点。
+- `npm run validate`：引用与译文无错误。
+- 开发态查看 `/applications/<id>/`、`/case-studies/<id>/` 及各语言前缀页面，确认卡片与详情相关型号链接可点。
 - 写后回读 JSON，确认引用数组与译文块完整。
 
 ## 移交

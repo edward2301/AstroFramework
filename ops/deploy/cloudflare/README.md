@@ -28,7 +28,9 @@
 
 ### Pages 项目与 Git 集成
 
-生产发版走 **Git 集成**：本地检查通过后 push / 合并到 `main`（分支保护允许直推，仍禁止强推与删除分支），由 Cloudflare 云端 build + deploy；本地 `npm run deploy` 仅在无 Git 集成时备用。仓库根的 `.github/workflows/ci.yml` 是并行 `checks`（App 配置、统一版本、内容体检、单测、文档对账、架构守卫、lint、新 App 验收与类型检查）与 `build`（`build:all`）两 job 工程质量门，不负责部署；直接推 `main` 时 CI 与 Pages 构建并行，CI 结果不会阻断本次 Pages 部署，要阻断合并需在 GitHub 启用 PR 要求并把 `checks` / `build` 设为必需检查。
+生产发版走 **Git 集成**：本地检查通过后 push / 合并到 `main`（由 Cloudflare 云端 build + deploy）；本地 `npm run deploy` 仅在无 Git 集成时备用。仓库根 `.github/workflows/ci.yml` 是并行 `checks` 与 `build` 两 job 工程质量门（执行项明细见 `docs/上手指南.md` §8），不负责部署；直接推 `main` 时 CI 与 Pages 构建并行，CI 结果不会阻断本次 Pages 部署。
+
+**分支保护现状（本节 owner）**：当前 `main` 无 required status checks、允许直接 push（仍禁止强推与删除分支，保留 `enforce_admins=true`）。要让 CI 阻断合并，需在 GitHub 仓库 Settings → Branches 启用「Require a pull request before merging」并把 `checks` / `build` 设为必需检查。
 
 每个 app 一个 Pages 项目：
 
@@ -45,15 +47,15 @@
 
 Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置在 `apps/<id>/wrangler.toml`；`wrangler pages deploy` 不支持 `--config`，本地直传须进入 app 目录执行。
 
-**域名来源**：`apps/<id>/astro.config.mjs` 的 `site` 唯一来源，优先级为显式 `SITE_URL` > Pages 注入的 `CF_PAGES_URL`（`stableOrigin()` 稳定化后缀）> 各 app 配置内的 `https://<app>.pages.dev` 回退。自定义域绑定后按真实域名配置 `SITE_URL`；`CI=true` / `REQUIRE_REAL_DOMAIN=1` 时占位域名（`example.com` / `localhost` / `yourdomain.com`）会构建失败，`REQUIRE_REAL_DOMAIN=1` 还会把占位内容升级为错误。构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也会执行域名/占位/询盘构建变量守卫、内容体检、文档对账、链接检查、样式完整性检查、404 复制与 301 生成。
+**域名来源**：唯一来源是 `apps/<id>/astro.config.mjs` 的 `site`（解析优先级与占位域名约束见 `.opencode/rules/seo.md`）。自定义域绑定后把 `SITE_URL` 配为真实域名；构建守卫直接挂在 `astro:build:start` / `astro:build:done`，执行项与严格模式闸门见 `docs/上手指南.md` §8（直接 `astro build` 也绕不过）。
 
-逐页 `lastmod` 依赖完整 git 历史；Pages 构建若为浅克隆需关闭。Build watch paths 的 Dashboard 操作需在两个项目各配置一次。
+逐页 `lastmod` 依赖完整 git 历史；Pages 构建若为浅克隆需关闭。Build watch paths 的 Dashboard 操作需在两个项目各配置一次：通配符用 `*` 不用 `**`（Cloudflare 的 `*` 可跨目录匹配），空推送或超大变更（如 3000+ 文件或 20+ commits）可能跳过路径过滤，此时需在控制台手动重试部署。
 
 ## 2. 部署、回滚与事故处置
 
 **发布步骤**：
 
-1. 本地工程检查通过：类型检查 `npm run check:all`（各 app `astro check`，单 app 用 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build -- --app <id>`；必要时加 `npm run check:layout` / `npm run check:budget -- --strict` / `npm run test:visual`。`.github/workflows/ci.yml` 在 push `main` / PR 后自动重跑 `checks`（App 配置、统一版本、内容体检、单测、文档对账、架构守卫、lint、新 App 验收与类型检查）与 `build`（`build:all`）；layout / budget / visual 仍按需本地执行。
+1. 本地工程检查通过：按 `docs/上手指南.md` §8 完成类型检查、单测、文档对账、架构守卫、lint 与目标 app 构建（`npm run build -- --app <id>`）；CI 在 push / PR 后自动重跑（见本文 §1），布局 / 预算 / 视觉仍按需本地手动执行。
 2. 按 `docs/production-acceptance.md` 完成人工验收。
 3. push / 合并到 `main`，由 Cloudflare Pages Git 集成自动部署；核对部署 commit SHA 与预期发布 SHA 一致，并确认该 commit 的 `checks` 与 `build` 状态均通过。
 
@@ -66,7 +68,7 @@ Functions 入口在 `apps/<id>/functions/api/inquiry.ts`，D1 与 Pages 配置�
 
 **事故处置**：
 
-- 发布前检查：类型检查 `npm run check:all`（或 `npm run check`）、`npm run check:docs`、`npm run check:architecture`、`npm run lint`、`npm run test:all`、`npm run build`、`npm run check:redirects`；涉及 D1 迁移时先在本地 `--local` 或一次性临时库验证（见 [d1.md](d1.md)），再发布代码。
+- 发布前检查：先按 `docs/上手指南.md` §8 跑工程检查（含本文 §3 的 301 校验），再核对线上 smoke；涉及 D1 迁移时先在本地 `--local` 或一次性临时库验证（见 [d1.md](d1.md)），再发布代码。
 - 故障定位顺序：D1_ERROR（表 / 字段 / binding）→ Turnstile（Secret / hostname / action）→ 邮件通知（`notification_status` / `notification_error` / Activity log）→ Pages 路由 / 缓存头。
 - 数据错误或迁移失败：先导出当前 D1，按 [d1.md](d1.md) 恢复；Pages 回滚不会恢复数据。
 - 邮件失败但线索已入库：不重发前端请求，按 `notification_status='failed'` / `config_missing` 排查配置或人工补发。
@@ -136,7 +138,7 @@ npx wrangler d1 execute <DB> --remote --config apps/<id>/wrangler.toml --command
 
 替换后按 smoke 清单逐条实测；`REQUIRE_REAL_DOMAIN=1` 时占位域名或占位内容会阻断构建。`noindex` 不强制改 `false`，开放索引时改 `site.json` 并用 `REQUIRE_NOINDEX_FALSE=1` 过闸。
 
-**发布前检查（按需手动执行）**：`REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>`、`SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`、`npm run check:secrets -- --app <id>`。（命令见 `docs/上手指南.md` §2.2，质量门见 §8。）
+**发布前检查（按需手动执行）**：`REQUIRE_REAL_CONTENT=1 npm run validate -- --app <id>`、`SITE_URL=https://<domain> REQUIRE_REAL_DOMAIN=1 npm run build -- --app <id>`、`npm run check:secrets -- --app <id>`。（命令见 `docs/上手指南.md` §2.2，质量门见 `docs/上手指南.md` §8。）
 
 ## 6. 常见运维命令
 

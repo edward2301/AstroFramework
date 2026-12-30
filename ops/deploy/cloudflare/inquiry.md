@@ -1,6 +1,7 @@
 # 询盘运行：Secrets、Turnstile、邮件与限流
 
 > 适用：Pages Function `apps/<id>/functions/api/inquiry.ts`（复用 `packages/inquiry/src/handler.ts`）。D1 初始化与数据运维见 [d1.md](d1.md)；部署流程见 [README.md](README.md)。
+> 架构决策背景：[ADR 0001](../../../docs/adr/0001-pages-functions-inquiry.md)（Pages Functions 询盘）与 [ADR 0004](../../../docs/adr/0004-inquiry-shared-handler.md)（共享 handler）。
 
 ## 1. 链路与实现
 

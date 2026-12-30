@@ -11,7 +11,7 @@ B2B 多行业出口品牌站脚手架（当前实例：工业品 `industry`、�
 **一个 app = 一个独立站**：自带页面代码、内容树、D1、域名；共享底座只有 `packages/*`。
 
 - 每个 app（`apps/*`）= 一个 Cloudflare Pages 项目 = 一份 `wrangler.toml` = 一份内容树 = 一份 D1 = 一个域名；每 app 只有一份 D1，不设独立 staging / preview 库。页面代码（路由 / Body / 组件 / 布局 / lib / data / i18n / 样式）都在自己的 `apps/<id>/src/**`。
-- 共享底座仅 `packages/core`、`packages/tooling`、`packages/content`、`packages/inquiry` 与 `packages/tests`。新增 app 用 `npm run add-app` 生成（见 `docs/上手指南.md` §11 与 `.opencode/skills/add-app/SKILL.md`）。
+- 共享底座仅 `packages/core`、`packages/tooling`、`packages/content`、`packages/inquiry` 与 `packages/tests`。新增 app 用 `npm run add-app` 生成（见 [docs/上手指南.md](docs/上手指南.md) §11 与 `add-app` 技能）。
 - 改动业务事实只进对应 app 的 `content/**`；框架契约（集合、页面 id、字段名、SEO/i18n 输出链路）才动共享底座，按 `framework-arch` 判定。
 - 一次部署只产出一个 app（一个 `INDUSTRY` + 一套语言 + 一个 origin）；app 清单与路径事实源是 `packages/core/src/app-registry.ts`。
 
@@ -23,16 +23,18 @@ B2B 多行业出口品牌站脚手架（当前实例：工业品 `industry`、�
 |---|---|
 | [docs/上手指南.md](docs/上手指南.md) | 命令、改哪里、内容/页面步骤、新增 App、校验、排错 |
 | [docs/开发框架设计.md](docs/开发框架设计.md) | 分层、模块、多 app、共享边界与准入、内容/i18n/SEO/配置约束 |
-| [CHANGELOG.md](CHANGELOG.md) | 框架版本变更记录 |
+| [AGENTS.md](AGENTS.md) | AI 会话入口：边界、常用命令、技能与规则索引 |
+| [CHANGELOG.md](CHANGELOG.md) | 统一版本规则（文首）与框架版本变更记录 |
 | [ops/deploy/cloudflare/README.md](ops/deploy/cloudflare/README.md) | Pages 项目、域名、构建、部署、回滚、smoke、路由规则、上线占位 |
 | [ops/deploy/cloudflare/d1.md](ops/deploy/cloudflare/d1.md) | D1 绑定、迁移、查询、备份恢复、保留期、结构核对 |
 | [ops/deploy/cloudflare/inquiry.md](ops/deploy/cloudflare/inquiry.md) | Secrets、Turnstile、Email Sending、限流与反垃圾 |
 | [docs/production-acceptance.md](docs/production-acceptance.md) | 发布前验收清单与待人工确认项 |
-| [docs/源码深度复评.md](docs/源码深度复评.md) | 按基线提交记录：架构评分、已关闭问题与残余事项 |
+| [docs/源码深度复评.md](docs/源码深度复评.md) | 架构评估与问题关闭记录（原评分基线溯源 + 已同步的工程事实口径） |
 | [docs/运营与指标.md](docs/运营与指标.md) | 指标口径、D1 采集、性能预算、实验与内容节奏 |
 | [docs/a11y-checklist.md](docs/a11y-checklist.md) | 无障碍检查清单与走查 SOP |
-| [docs/adr/](docs/adr/) | 架构决策记录（决策理由；当前操作/约束以设计与运维文档为准） |
-| [templates/README.md](templates/README.md) | 内容模板用法 |
+| [docs/adr/](docs/adr/) | 决策理由与当前落地状态（当前约束以设计/运维为准）：[0001](docs/adr/0001-pages-functions-inquiry.md) · [0002](docs/adr/0002-multi-project-apps.md) · [0003](docs/adr/0003-template-packs.md) · [0004](docs/adr/0004-inquiry-shared-handler.md) |
+| [packages/tooling/app-templates/README.md](packages/tooling/app-templates/README.md) | `add-app` 机器模板结构、代码来源与维护规则（非运营内容模板） |
+| [templates/README.md](templates/README.md) | 运营内容录入模板用法（非脚手架模板） |
 
 ## 部署与质量门
 
@@ -54,7 +56,7 @@ Node 版本以 `.nvmrc` 为准（`package.json` 的 `engines` 同步约束）；
 | `npm run check:secrets` | 生产 Secrets 名称核验 |
 | `npm run deploy` | 构建并上传（无 Git 集成时备用） |
 
-完整命令与多 app 用法见 [docs/上手指南.md](docs/上手指南.md) §2.2，质量门见 §8；构建守卫挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过。域名与占位守卫见 `ops/deploy/cloudflare/README.md`。
+完整命令见 [docs/上手指南.md](docs/上手指南.md) §2.2，质量门与构建守卫执行时机见同文件 §8（挂在 `astro:build:start` / `astro:build:done`，直接 `astro build` 也绕不过）。域名与占位规则见 [Cloudflare 运维入口](ops/deploy/cloudflare/README.md) §5。
 
 ## 目录
 
@@ -73,8 +75,8 @@ templates/                            运营内容录入模板（非脚手架模
 
 ## 录入内容
 
-型号、品类、应用、案例、资料存 JSON，指南与问答存 Markdown；中文按 `zh/` 分文件。型号参数用 `specs` 单源，自然语言值在 `locales.<lang>.value` 覆盖；字段与校验以 `apps/<id>/src/content.config.ts`、`packages/content/schema.ts` 与 `packages/tooling/validate-content.mjs` 为准，录入步骤与技能见 `docs/上手指南.md` §6–§7 与 `.opencode/skills/content-*/SKILL.md`。
+型号、品类、应用、案例、资料存 JSON，指南与问答存 Markdown；中文按 `zh/` 分文件。型号参数用 `specs` 单源，自然语言值在 `locales.<lang>.value` 覆盖；字段与校验以 `apps/<id>/src/content.config.ts`、`packages/content/schema.ts` 与 `packages/tooling/validate-content.mjs` 为准，录入步骤与技能见 `docs/上手指南.md` §6–§7 与 `content-*` / `content-resources` 技能。
 
 ## 上线前必须替换
 
-占位资产与部署配置的完整清单见 [ops/deploy/cloudflare/README.md](ops/deploy/cloudflare/README.md) §5；发布前按 [docs/production-acceptance.md](docs/production-acceptance.md) 验收。`CI=true` 仅拒绝占位域名（`example.com` / `localhost` / `yourdomain.com`）；`REQUIRE_REAL_DOMAIN=1` 同时拒绝占位域名与占位内容。
+占位资产、部署配置与环境变量闸门的完整清单见 [ops/deploy/cloudflare/README.md](ops/deploy/cloudflare/README.md) §5（质量门索引见 [docs/上手指南.md](docs/上手指南.md) §8）；发布前按 [docs/production-acceptance.md](docs/production-acceptance.md) 验收。
